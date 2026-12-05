@@ -684,7 +684,7 @@ async function renderCompetition() {
       (x.v > 0 ? "+" + short(x.v) : "0") + "</b></div>").join("");
     const meRow = rows.findIndex(x => x.p.slug === me);
     if (meRow >= 0 && meRow < 3 && rows[meRow].v > 0) rest = "<p class='small' style='margin:0 4px 6px'>You are number " + (meRow + 1) + ". Keep it up!</p>" + rest;
-    rest += "<p class='small'>Counted from " + esc(niceDate(base.date < w.start ? w.start : base.date)) + " to " + esc(niceDate(fin.date)) + ".</p>";
+    rest += "<p class='small'>Counted from " + esc(niceDate(base.date < w.start ? w.start : addDays(base.date, 1))) + " to " + esc(niceDate(fin.date)) + ".</p>";
   }
   rest += "<div class='actions'><a class='btn primary' href='#prog' id='compFollow'>Follow my progress</a><a class='btn' href='#setup'>Next month</a></div>";
   $("rest").innerHTML = rest;
