@@ -50,6 +50,7 @@ Your corner (when you pick yourself under "I am") is one calm card: a summary li
 `#players` lists every member as a card. On phones and tablets (up to 900px) a fixed tab bar at the bottom links Home, Timeline, Players and Compare.
 New since the last visit: the timeline lines of the previous visit are kept as short keys in localStorage (`clanSeen`); lines not seen then get a
 "New" tag and a short glow, with a count next to Timeline (nav, tab bar, timeline header). The first visit shows nothing as new.
+Big moments: when gold timeline lines (99, 200M, maxed, notable drop, Finally!, Lucky!, competition win) are new since the last visit, a short confetti burst (own canvas code, off with prefers-reduced-motion) and a small toast play once. An optional soft chime is synthesised with the Web Audio API (no sound files, no game audio); it is off by default and waits for the first click or tap. Toggles and "Try it" are under Big moments in My settings (`prefs.confetti`, `prefs.sound`).
 Sync check: a small icon on the King of Clogs board (and a badge on player pages) for players who never synced with TempleOSRS (struck through)
 or did not sync for 30+ days (`SYNC_STALE_DAYS`), using `checked` from TempleOSRS.
 
