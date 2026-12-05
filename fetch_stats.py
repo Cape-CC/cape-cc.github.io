@@ -1,18 +1,27 @@
 #!/usr/bin/env python3
-"""Haalt dagelijks de Ironman-hiscores (en optioneel RuneProfile) op en bewaart ze."""
-import json, sys, urllib.parse, urllib.request
+"""Nightly snapshot of the hiscores (and RuneProfile) for every player in players.json."""
+import json, sys, time, urllib.error, urllib.parse, urllib.request
 from datetime import date
 from pathlib import Path
 
-PLAYER = "iron poedie"
-HISCORES_URL = ("https://secure.runescape.com/m=hiscore_oldschool_ironman/"
-                "index_lite.json?player=" + urllib.parse.quote(PLAYER))
-# Community-API, niet officieel: controleer of dit adres nog klopt.
-RUNEPROFILE_URL = "https://api.runeprofile.com/v1/accounts/" + urllib.parse.quote(PLAYER)
-
-DATA = Path(__file__).parent / "data"
+ROOT = Path(__file__).parent
+DATA = ROOT / "data"
 SNAP = DATA / "snapshots"
-HEADERS = {"User-Agent": "osrs-progress-tracker (persoonlijk project, 1 verzoek per dag)"}
+HEADERS = {"User-Agent": "cape-cc-progress-tracker (personal project, 1 request per player per day)"}
+
+HISCORE_URLS = {
+    "main":     "https://secure.runescape.com/m=hiscore_oldschool/index_lite.json?player=",
+    "ironman":  "https://secure.runescape.com/m=hiscore_oldschool_ironman/index_lite.json?player=",
+    "hardcore": "https://secure.runescape.com/m=hiscore_oldschool_hardcore_ironman/index_lite.json?player=",
+    "ultimate": "https://secure.runescape.com/m=hiscore_oldschool_ultimate/index_lite.json?player=",
+}
+# Community API, not official: check that this address still works.
+RUNEPROFILE_URL = "https://api.runeprofile.com/v1/accounts/"
+LEGACY_SLUG = "iron-poedie"  # snapshots from the first version had no player name in the file name
+
+
+def slug(name):
+    return "-".join(name.lower().split())
 
 
 def get_json(url):
@@ -21,72 +30,108 @@ def get_json(url):
         return json.load(r)
 
 
-def save(name, payload):
+def load_config():
+    return json.loads((ROOT / "players.json").read_text(encoding="utf-8"))
+
+
+def save(player_slug, kind, payload):
     SNAP.mkdir(parents=True, exist_ok=True)
-    (SNAP / f"{date.today().isoformat()}-{name}.json").write_text(
-        json.dumps(payload, ensure_ascii=False, indent=1), encoding="utf-8")
+    (SNAP / f"{date.today().isoformat()}-{player_slug}-{kind}.json").write_text(
+        json.dumps(payload, ensure_ascii=False), encoding="utf-8")
 
 
-def rp_extra(day):
-    """Haalt de samenvattingscijfers uit de RuneProfile-snapshot van dezelfde dag."""
-    f = SNAP / f"{day}-runeprofile.json"
-    if not f.exists():
-        return {}
-    try:
-        r = json.loads(f.read_text(encoding="utf-8"))
-    except Exception:
-        return {}
+def parse_name(filename):
+    """'2026-12-05-2-hit-timmy-hiscores.json' -> ('2026-12-05', '2-hit-timmy', 'hiscores')."""
+    stem = filename[:-5]
+    day, rest = stem[:10], stem[11:]
+    for kind in ("hiscores", "runeprofile"):
+        if rest == kind:
+            return day, LEGACY_SLUG, kind
+        if rest.endswith("-" + kind):
+            return day, rest[: -len(kind) - 1], kind
+    return None
+
+
+def compact_hiscores(d):
+    return {
+        "xp": {s["name"]: s["xp"] for s in d.get("skills", []) if s.get("xp", -1) > 0},
+        "lv": {s["name"]: s["level"] for s in d.get("skills", []) if s.get("level", -1) > 0},
+        "act": {a["name"]: a["score"] for a in d.get("activities", []) if a.get("score", -1) > 0},
+    }
+
+
+def compact_runeprofile(r):
     out = {}
     clog = r.get("collectionLog") or {}
     if clog.get("obtained") is not None:
-        out["Collection log: items"] = clog["obtained"]
+        out["clog"] = clog["obtained"]
+        out["clogTotal"] = clog.get("total")
+    cas = r.get("combatAchievements") or []
+    if cas:
+        out["ca"] = {c["name"]: c.get("completed", 0) for c in cas}
+        out["caTotal"] = {c["name"]: c.get("total", 0) for c in cas}
     q = r.get("quests") or {}
     if q.get("completed") is not None:
-        out["Quests voltooid"] = q["completed"]
-    if q.get("earnedPoints") is not None:
-        out["Quest points"] = q["earnedPoints"]
-    cas = r.get("combatAchievements") or []
-    for c in cas:
-        out["Combat achievements: " + c["name"]] = c.get("completed")
-    if cas:
-        out["Combat achievements: totaal"] = sum(c.get("completed") or 0 for c in cas)
+        out["quests"] = q["completed"]
     dia = r.get("achievementDiaries") or []
     if dia:
-        out["Diary-taken: totaal"] = sum(d.get("completed") or 0 for d in dia)
-    return {k: v for k, v in out.items() if v is not None}
+        out["diaries"] = sum(d.get("completed", 0) for d in dia)
+    out["updated"] = r.get("updatedAt")
+    return out
 
 
-def build_history():
-    """Voegt alle snapshots samen tot data/history.json voor de webpagina."""
-    days = []
-    for f in sorted(SNAP.glob("*-hiscores.json")):
-        d = json.loads(f.read_text(encoding="utf-8"))
-        days.append({
-            "date": f.name[:10],
-            "skills": {s["name"]: {"xp": s.get("xp"), "level": s.get("level"), "rank": s.get("rank")}
-                       for s in d.get("skills", [])},
-            "activities": {a["name"]: {"score": a.get("score"), "rank": a.get("rank")}
-                           for a in d.get("activities", [])},
-            "extra": rp_extra(f.name[:10]),
-        })
-    (DATA / "history.json").write_text(
-        json.dumps({"player": PLAYER, "days": days}, ensure_ascii=False), encoding="utf-8")
+def build_history(config):
+    days = {}
+    for f in sorted(SNAP.glob("*.json")):
+        parsed = parse_name(f.name)
+        if not parsed:
+            continue
+        day, pslug, kind = parsed
+        try:
+            raw = json.loads(f.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        entry = days.setdefault(day, {}).setdefault(pslug, {})
+        if kind == "hiscores":
+            entry.update(compact_hiscores(raw))
+        else:
+            entry["rp"] = compact_runeprofile(raw)
+    players = [{"name": p["name"], "type": p.get("type", "main"), "slug": slug(p["name"])}
+               for p in config["players"]]
+    out = {"clan": config.get("clan", ""), "players": players,
+           "days": [{"date": d, "p": days[d]} for d in sorted(days)]}
+    DATA.mkdir(parents=True, exist_ok=True)
+    (DATA / "history.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")),
+                                       encoding="utf-8")
 
 
 def main():
-    ok = True
+    config = load_config()
     SNAP.mkdir(parents=True, exist_ok=True)
-    try:
-        save("hiscores", get_json(HISCORES_URL))
-    except Exception as e:
-        print("Hiscores mislukt:", e, file=sys.stderr)
-        ok = False
-    try:
-        save("runeprofile", get_json(RUNEPROFILE_URL))
-    except Exception as e:  # mag falen zonder de rest te breken
-        print("RuneProfile mislukt (wordt overgeslagen):", e, file=sys.stderr)
-    build_history()
-    sys.exit(0 if ok else 1)
+    failed = []
+    for p in config["players"]:
+        name, ptype = p["name"], p.get("type", "main")
+        if ptype not in HISCORE_URLS:
+            print(f"{name}: unknown type '{ptype}'", file=sys.stderr)
+            failed.append(name)
+            continue
+        q = urllib.parse.quote(name)
+        try:
+            save(slug(name), "hiscores", get_json(HISCORE_URLS[ptype] + q))
+        except Exception as e:
+            print(f"{name}: hiscores failed ({e})", file=sys.stderr)
+            failed.append(name)
+        time.sleep(1.5)
+        try:
+            save(slug(name), "runeprofile", get_json(RUNEPROFILE_URL + q))
+        except urllib.error.HTTPError as e:
+            if e.code != 404:
+                print(f"{name}: RuneProfile failed ({e})", file=sys.stderr)
+        except Exception as e:
+            print(f"{name}: RuneProfile failed ({e})", file=sys.stderr)
+        time.sleep(1.5)
+    build_history(config)
+    sys.exit(1 if failed else 0)
 
 
 if __name__ == "__main__":

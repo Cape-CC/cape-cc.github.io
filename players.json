@@ -1,0 +1,12 @@
+{
+  "clan": "Cape CC",
+  "players": [
+    { "name": "iron poedie",  "type": "ironman" },
+    { "name": "2 hit timmy",  "type": "ironman" },
+    { "name": "bunker boef",  "type": "ironman" },
+    { "name": "dutch quin",   "type": "main" },
+    { "name": "timmuuh",      "type": "main" },
+    { "name": "volviers",     "type": "main" },
+    { "name": "moisty guy",   "type": "main" }
+  ]
+}

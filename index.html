@@ -1,114 +1,435 @@
 <!doctype html>
-<html lang="nl">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>OSRS-voortgang</title>
+<title>Clan leaderboards</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
 <style>
-  :root { --bg:#f6f5f1; --card:#fff; --ink:#1d2320; --muted:#667068; --line:#dcdad2; --accent:#2f6b4f; }
-  @media (prefers-color-scheme: dark) {
-    :root { --bg:#161a18; --card:#1e2421; --ink:#e8ece9; --muted:#97a39b; --line:#2e3631; --accent:#6fc79b; }
+  :root {
+    color-scheme: dark;
+    --bg: #2b261d; --panel: #4a4234; --inset: #3a3328; --well: #2a2419; --ink: #14110c;
+    --hi: #7b6c52; --lo: #231e16; --line: #5d513c;
+    --text: #efe6cf; --text-2: #cdc3a8; --gold: #ff981f; --yellow: #ffff00;
+    --series: #f2b134; --bar: #4cb02c; --gain: #8fe36b;
+    --pixel: "Pixelify Sans", "Trebuchet MS", Georgia, serif;
   }
-  * { box-sizing:border-box; }
-  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 system-ui,sans-serif; }
-  main { max-width:960px; margin:0 auto; padding:24px 16px 48px; }
-  h1 { font-size:1.6rem; margin:0 0 4px; }
-  .sub { color:var(--muted); margin:0 0 20px; }
-  .panel { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px; margin-bottom:16px; }
-  .row { display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin-bottom:12px; }
-  select { font:inherit; padding:6px 8px; border:1px solid var(--line); border-radius:6px; background:var(--card); color:var(--ink); }
-  .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; }
-  .stats div span { display:block; color:var(--muted); font-size:.85rem; }
-  .stats div strong { font-size:1.3rem; }
-  .wrap { overflow-x:auto; }
-  table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
-  th,td { text-align:right; padding:6px 8px; border-bottom:1px solid var(--line); white-space:nowrap; }
-  th:first-child, td:first-child { text-align:left; }
-  .pos { color:var(--accent); }
-  canvas { max-height:340px; }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 90px; }
+  body { margin: 0; color: var(--text); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+         background: var(--bg) repeating-linear-gradient(45deg, rgba(255,255,255,.018) 0 2px, transparent 2px 4px); }
+  main { max-width: 1100px; margin: 0 auto; padding: 24px 16px 56px; }
+  h1, h2 { font-family: var(--pixel); font-weight: 700; margin: 0; color: var(--gold); text-shadow: 2px 2px 0 #000; letter-spacing: .5px; }
+  h1 { font-size: 2.3rem; line-height: 1.15; }
+  h2 { font-size: 1.45rem; }
+  .sub { color: var(--text-2); margin: 6px 0 18px; }
+  .num { font-variant-numeric: tabular-nums; }
+  .bevel-out { border: 3px solid; border-color: var(--hi) var(--lo) var(--lo) var(--hi); box-shadow: 0 0 0 2px var(--ink); }
+  .bevel-in  { border: 3px solid; border-color: var(--lo) var(--hi) var(--hi) var(--lo); box-shadow: 0 0 0 2px var(--ink); }
+
+  .toolbar { background: var(--panel); padding: 10px 12px; margin-bottom: 20px; display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; z-index: 5; }
+  @media (min-width: 760px) { .toolbar { position: sticky; top: 8px; } }
+  .toolbar .grp { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .toolbar .lbl { color: var(--text-2); font-size: .85rem; }
+  .nav a { color: var(--yellow); text-decoration: none; padding: 4px 8px; font-family: var(--pixel); font-size: 1.05rem; text-shadow: 1px 1px 0 #000; }
+  .nav a:hover { background: var(--inset); }
+  .seg { display: inline-flex; gap: 4px; }
+  .seg button, .btn { font: inherit; font-size: .95rem; min-height: 36px; padding: 4px 12px; color: var(--text); background: var(--panel); cursor: pointer;
+                      border: 2px solid; border-color: var(--hi) var(--lo) var(--lo) var(--hi); }
+  .seg button:hover, .btn:hover { background: #5a5040; }
+  .seg button[aria-pressed="true"] { background: var(--well); color: var(--yellow); border-color: var(--lo) var(--hi) var(--hi) var(--lo); }
+  button:focus-visible, select:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid var(--yellow); outline-offset: 2px; }
+  select, input { font: inherit; min-height: 36px; padding: 4px 8px; color: var(--text); background: var(--well); border: 2px solid; border-color: var(--lo) var(--hi) var(--hi) var(--lo); }
+
+  .grid { display: grid; gap: 18px; grid-template-columns: 1fr; }
+  @media (min-width: 900px) { .grid { grid-template-columns: 1fr 1fr; } }
+  .card { background: var(--panel); padding: 14px 14px 10px; border: 3px solid; border-color: var(--hi) var(--lo) var(--lo) var(--hi); box-shadow: 0 0 0 2px var(--ink); }
+  .holder { color: var(--text-2); font-size: .92rem; margin: 2px 0 10px; }
+  .holder b { color: var(--yellow); text-shadow: 1px 1px 0 #000; }
+  ol { list-style: none; margin: 0; padding: 0; background: var(--inset); border: 2px solid; border-color: var(--lo) var(--hi) var(--hi) var(--lo); }
+  .row { display: grid; grid-template-columns: 2rem minmax(0, 10.5rem) 1fr auto 1rem; gap: 8px; align-items: center; width: 100%; min-height: 46px;
+         font: inherit; color: inherit; text-align: left; background: transparent; border: 0; border-top: 1px solid var(--line); padding: 6px 8px; cursor: pointer; }
+  li:first-child > .row { border-top: 0; }
+  .row:hover:not(.plain) { background: rgba(255,255,255,.07); }
+  .row.plain { cursor: default; }
+  .row.me { background: rgba(255,255,0,.09); box-shadow: inset 4px 0 0 var(--yellow); }
+  .row.me .who { color: var(--yellow); }
+  .rank { text-align: center; color: var(--text-2); font-family: var(--pixel); font-weight: 700; }
+  .rank.r1, .rank.r2, .rank.r3 { color: #1b1710; width: 1.7rem; height: 1.7rem; line-height: 1.7rem; border: 2px solid #000; }
+  .rank.r1 { background: #f5c431; } .rank.r2 { background: #c7cbd1; } .rank.r3 { background: #c07a43; }
+  .who { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .who small { color: var(--text-2); margin-left: 6px; font-size: .75rem; }
+  .bar { height: 12px; background: var(--ink); border: 1px solid #000; }
+  .bar i { display: block; height: 100%; background: var(--bar); box-shadow: inset 0 3px 0 rgba(255,255,255,.28); }
+  .val { text-align: right; min-width: 4.8rem; font-weight: 600; }
+  .val em { display: block; font-style: normal; font-weight: 400; font-size: .78rem; color: var(--gain); }
+  .val em.warn { color: var(--text-2); }
+  .chev { color: var(--text-2); transition: transform .12s; text-align: center; }
+  .row[aria-expanded="true"] .chev { transform: rotate(90deg); }
+  .detail { padding: 6px 10px 10px 2.6rem; background: var(--well); border-top: 1px solid var(--line); }
+  .detail table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+  .detail td { padding: 4px 4px; border-top: 1px solid var(--line); }
+  .detail td:last-child { text-align: right; white-space: nowrap; }
+  .detail tr:first-child td { border-top: 0; }
+  .muted { color: var(--text-2); }
+  .gain { color: var(--gain); }
+  section { margin-top: 40px; }
+  .note { color: var(--text-2); font-size: .88rem; margin: 10px 0 0; }
+  .form { display: grid; gap: 10px 16px; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); margin: 12px 0; }
+  .form label { display: flex; flex-direction: column; gap: 4px; color: var(--text-2); font-size: .9rem; }
+  pre { background: var(--well); border: 2px solid; border-color: var(--lo) var(--hi) var(--hi) var(--lo); padding: 10px 12px; overflow-x: auto; margin: 8px 0; font-size: .85rem; color: var(--text); }
+  details summary { cursor: pointer; color: var(--yellow); padding: 6px 0; }
+  .chartbox { background: var(--inset); padding: 12px; border: 2px solid; border-color: var(--lo) var(--hi) var(--hi) var(--lo); }
+  canvas { max-height: 320px; }
+  .wrap { overflow-x: auto; }
+  .prog table { width: 100%; border-collapse: collapse; font-size: .92rem; margin-top: 12px; }
+  .prog th, .prog td { text-align: right; padding: 6px 8px; border-top: 1px solid var(--line); }
+  .prog th:first-child, .prog td:first-child { text-align: left; }
+  footer { margin-top: 44px; color: var(--text-2); font-size: .82rem; }
+  @media (max-width: 520px) { .row { grid-template-columns: 1.8rem minmax(0, 7.5rem) 1fr auto 0.8rem; gap: 6px; } h1 { font-size: 1.8rem; } }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .chev { transition: none; } }
 </style>
 </head>
 <body>
 <main>
-  <h1 id="title">OSRS-voortgang</h1>
-  <p class="sub" id="sub">Gegevens laden…</p>
+  <h1 id="title">Clan leaderboards</h1>
+  <p class="sub" id="sub">Loading data…</p>
 
-  <div class="panel">
-    <div class="stats" id="stats"></div>
+  <div class="toolbar bevel-out" id="controls" hidden>
+    <nav class="grp nav" aria-label="Sections">
+      <a href="#boards">Leaderboards</a><a href="#comp">Competition</a><a href="#prog">Progress</a>
+    </nav>
+    <div class="grp"><span class="lbl">Period</span><div class="seg" role="group" aria-label="Period" id="periodSeg"></div></div>
+    <div class="grp"><span class="lbl">Show</span><div class="seg" role="group" aria-label="View" id="viewSeg"></div></div>
+    <div class="grp"><label class="lbl" for="meSel">I am</label><select id="meSel"></select></div>
+    <div class="grp"><button class="btn" type="button" id="expandAll">Expand all</button></div>
   </div>
 
-  <div class="panel">
-    <div class="row">
-      <label for="metric">Weergave</label>
-      <select id="metric"></select>
+  <div class="grid" id="boards"></div>
+
+  <section id="comp">
+    <h2>Weekly competition</h2>
+    <div id="compBody"></div>
+  </section>
+
+  <section class="prog" id="prog" hidden>
+    <h2>Player progress</h2>
+    <div class="form" style="margin-top:12px">
+      <label>Player <select id="pPlayer"></select></label>
+      <label>Metric <select id="pMetric"></select></label>
     </div>
-    <canvas id="chart" aria-label="Grafiek van de voortgang"></canvas>
-  </div>
-
-  <div class="panel">
-    <strong>Winst per dag</strong>
-    <div class="wrap"><table id="table"></table></div>
-  </div>
+    <div class="chartbox"><canvas id="chart" role="img" aria-label="Progress of the selected metric over time"></canvas></div>
+    <div class="wrap"><table id="pTable"></table></div>
+  </section>
+  <footer>
+    <p id="updated"></p>
+    <p>Fan-made tracker. Not affiliated with or endorsed by Jagex. Data comes from the official Old School RuneScape hiscores and from RuneProfile.</p>
+  </footer>
 </main>
 
 <script>
-const fmt = n => n == null ? "–" : Number(n).toLocaleString("nl-NL");
-let history, chart;
+"use strict";
+const RAID_RE = /chambers of xeric|theatre of blood|tombs of amascut/i;
+const NOT_BOSS_RE = /clue|bounty hunter|\blms\b|last man|pvp arena|soul wars|rifts|glory|league|deadman|collections logged|tournament|grid/i;
+const isRaid = n => RAID_RE.test(n);
+const isBoss = n => !NOT_BOSS_RE.test(n);
+const TYPE_LABEL = { ironman: "Ironman", hardcore: "HCIM", ultimate: "UIM", main: "Main" };
+const fmt = n => Math.round(n).toLocaleString("en-US");
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const $ = id => document.getElementById(id);
 
-fetch("data/history.json").then(r => r.json()).then(h => {
-  history = h;
-  if (!h.days.length) { document.getElementById("sub").textContent = "Nog geen snapshots. Start de workflow één keer handmatig."; return; }
-  document.getElementById("title").textContent = h.player + " – voortgang";
-  const last = h.days[h.days.length - 1];
-  document.getElementById("sub").textContent = h.days.length + " dagen, laatste snapshot " + last.date;
-
-  const sel = document.getElementById("metric");
-  const opts = [];
-  Object.keys(last.skills).forEach(s => opts.push(["skill:" + s, s + " (xp)"]));
-  Object.keys(last.activities).forEach(a => opts.push(["act:" + a, a]));
-  const allExtra = new Set(); h.days.forEach(d => Object.keys(d.extra || {}).forEach(k => allExtra.add(k)));
-  allExtra.forEach(k => opts.push(["extra:" + k, k + " (RuneProfile)"]));
-  opts.forEach(([v, t]) => sel.add(new Option(t, v)));
-  sel.value = "skill:Overall";
-  sel.onchange = draw;
-  summary(last); draw();
-}).catch(() => document.getElementById("sub").textContent = "Kon data/history.json niet laden.");
-
-const value = (day, key) => {
-  const i = key.indexOf(":"), kind = key.slice(0, i), name = key.slice(i + 1);
-  if (kind === "extra") { const v = (day.extra || {})[name]; return v == null ? null : v; }
-  const o = kind === "skill" ? day.skills[name] : day.activities[name];
-  return o ? (kind === "skill" ? o.xp : o.score) : null;
-};
-
-function summary(last) {
-  const o = last.skills.Overall || {};
-  const cl = last.activities["Collections Logged"] || {};
-  document.getElementById("stats").innerHTML =
-    `<div><span>Total level</span><strong>${fmt(o.level)}</strong></div>
-     <div><span>Total xp</span><strong>${fmt(o.xp)}</strong></div>
-     <div><span>Rang (overall)</span><strong>${fmt(o.rank)}</strong></div>
-     <div><span>Collections logged</span><strong>${fmt(cl.score)}</strong></div>`;
+let H, state = { period: 7, view: "period" }, me = "";
+try { me = localStorage.getItem("clanMe") || ""; } catch (e) {}
+(function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  if ([1, 7, 30].includes(Number(q.get("p")))) state.period = Number(q.get("p"));
+  if (["period", "total"].includes(q.get("v"))) state.view = q.get("v");
+})();
+function writeHash() {
+  try { history.replaceState(null, "", "#p=" + state.period + "&v=" + state.view); } catch (e) {}
 }
 
-function draw() {
-  const key = document.getElementById("metric").value;
-  const pts = history.days.map(d => ({ x: d.date, y: value(d, key) })).filter(p => p.y != null && p.y >= 0);
-  if (chart) chart.destroy();
-  chart = new Chart(document.getElementById("chart"), {
-    type: "line",
-    data: { labels: pts.map(p => p.x), datasets: [{ data: pts.map(p => p.y), borderColor: "#2f6b4f", tension: .2, pointRadius: 2 }] },
-    options: { plugins: { legend: { display: false } }, scales: { y: { ticks: { callback: v => fmt(v) } } } }
+/* ---------- data access ---------- */
+const pd = (day, p) => (day.p[p] || {});
+const xp  = (day, p, n) => (pd(day, p).xp  || {})[n] || 0;
+const lv  = (day, p, n) => (pd(day, p).lv  || {})[n] || 0;
+const act = (day, p, n) => (pd(day, p).act || {})[n] || 0;
+const hasData = (day, p) => !!(day.p[p] && day.p[p].xp);
+
+function actNames(p, ...ds) {
+  const s = new Set();
+  ds.forEach(d => Object.keys(pd(d, p).act || {}).forEach(k => s.add(k)));
+  return [...s];
+}
+function sumAct(day, p, filter) {
+  return Object.entries(pd(day, p).act || {}).filter(([n]) => filter(n)).reduce((a, [, v]) => a + v, 0);
+}
+function addDays(iso, n) {
+  const d = new Date(iso + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+function latestRp(p, uptoIdx) {
+  for (let i = uptoIdx; i >= 0; i--) { const r = pd(H.days[i], p).rp; if (r && r.ca) return r; }
+  return null;
+}
+function pickRange(period) {
+  const eIdx = H.days.length - 1, target = addDays(H.days[eIdx].date, -period);
+  let sIdx = 0;
+  H.days.forEach((d, i) => { if (d.date <= target) sIdx = i; });
+  return { s: H.days[sIdx], e: H.days[eIdx], sIdx, eIdx };
+}
+
+/* ---------- boards ---------- */
+// every board returns, per player: { total, delta, parts: [{name,total,delta}], missing? }
+function activityBoard(filter) {
+  return (p, r) => {
+    const names = actNames(p.slug, r.s, r.e).filter(filter);
+    const parts = names.map(n => ({ name: n, total: act(r.e, p.slug, n), delta: Math.max(0, act(r.e, p.slug, n) - act(r.s, p.slug, n)) }));
+    return { total: parts.reduce((a, x) => a + x.total, 0), delta: parts.reduce((a, x) => a + x.delta, 0), parts };
+  };
+}
+const BOARDS = [
+  { id: "raids", title: "Queen of Raids", what: "Raid completions", fixed: false,
+    calc: activityBoard(isRaid) },
+  { id: "clogs", title: "King of Clogs", what: "Collection log slots", fixed: false,
+    calc: (p, r) => { const t = act(r.e, p.slug, "Collections Logged"), s = act(r.s, p.slug, "Collections Logged");
+      return { total: t, delta: Math.max(0, t - s), parts: [] }; } },
+  { id: "xp", title: "Princess of XP", what: "Experience", fixed: false,
+    calc: (p, r) => {
+      const names = Object.keys(pd(r.e, p.slug).xp || {}).filter(n => n !== "Overall");
+      const parts = names.map(n => ({ name: n, total: xp(r.e, p.slug, n), delta: Math.max(0, xp(r.e, p.slug, n) - xp(r.s, p.slug, n)) }));
+      return { total: xp(r.e, p.slug, "Overall"), delta: Math.max(0, xp(r.e, p.slug, "Overall") - xp(r.s, p.slug, "Overall")), parts }; } },
+  { id: "levels", title: "Prince of Levels", what: "Total level", fixed: true,
+    calc: (p, r) => {
+      const names = Object.keys(pd(r.e, p.slug).lv || {}).filter(n => n !== "Overall");
+      const parts = names.map(n => ({ name: n, total: lv(r.e, p.slug, n), delta: Math.max(0, lv(r.e, p.slug, n) - lv(r.s, p.slug, n)) }));
+      return { total: lv(r.e, p.slug, "Overall"), delta: Math.max(0, lv(r.e, p.slug, "Overall") - lv(r.s, p.slug, "Overall")), parts, showAll: true }; } },
+  { id: "bosses", title: "Boss of Bosses", what: "Boss kills (raids included)", fixed: false,
+    calc: activityBoard(isBoss) },
+  { id: "ca", title: "Baby of CA's", what: "Combat achievements", fixed: true,
+    calc: (p, r) => {
+      const re = latestRp(p.slug, r.eIdx);
+      if (!re) return { missing: true, total: 0, delta: 0, parts: [] };
+      const rs = latestRp(p.slug, r.sIdx);
+      const parts = Object.keys(re.ca).map(n => ({ name: n, total: re.ca[n], delta: rs && rs.ca[n] != null ? Math.max(0, re.ca[n] - rs.ca[n]) : 0, of: (re.caTotal || {})[n] }));
+      return { total: parts.reduce((a, x) => a + x.total, 0), delta: parts.reduce((a, x) => a + x.delta, 0), parts, showAll: true }; } },
+];
+
+function renderBoards() {
+  writeHash();
+  const r = pickRange(state.period);
+  const span = Math.round((new Date(r.e.date) - new Date(r.s.date)) / 864e5);
+  $("sub").textContent = span === 0
+    ? "Only one snapshot so far (" + r.e.date + "). Gains appear after the next nightly run."
+    : "Gains from " + r.s.date + " to " + r.e.date + " (" + span + (span === 1 ? " day" : " days") +
+      (span < state.period ? ", all data available so far" : "") + ").";
+  const host = $("boards"); host.innerHTML = "";
+  BOARDS.forEach(b => host.appendChild(renderBoard(b, r)));
+}
+
+function renderBoard(b, r) {
+  const useDelta = !b.fixed && state.view === "period";
+  const rows = H.players.map(p => ({ p, d: b.calc(p, r) }));
+  const key = x => useDelta ? x.d.delta : x.d.total;
+  rows.sort((a, c) => (!!a.d.missing - !!c.d.missing) || key(c) - key(a) || a.p.name.localeCompare(c.p.name));
+  const live = rows.filter(x => !x.d.missing);
+  const top = live.length ? key(live[0]) : 0;
+  const holders = top > 0 ? live.filter(x => key(x) === top).map(x => x.p.name) : [];
+
+  const card = document.createElement("div"); card.className = "card";
+  const sub = b.fixed ? b.what + ", current" : useDelta ? b.what + " gained in the period" : b.what + ", all-time";
+  card.innerHTML = "<h2>" + esc(b.title) + "</h2><div class='holder'><b>" +
+    (holders.length ? esc(holders.join(" & ")) : "Nobody yet") + "</b> · " + esc(sub) + "</div>";
+  const ol = document.createElement("ol");
+  let place = 0, last = null;
+  rows.forEach((x, i) => {
+    const li = document.createElement("li");
+    const v = key(x);
+    if (!x.d.missing && v !== last) { place = i + 1; last = v; }
+    const rank = x.d.missing || (v === 0 && useDelta) ? "–" : place;
+    const rc = rank === 1 ? "r1" : rank === 2 ? "r2" : rank === 3 ? "r3" : "";
+    const pct = top > 0 && !x.d.missing ? Math.max(2, v / top * 100) : 0;
+    const sec = x.d.missing ? "no RuneProfile" : (!useDelta && x.d.delta > 0 ? "+" + fmt(x.d.delta) : "");
+    const canOpen = x.d.parts.length > 0;
+    const row = document.createElement(canOpen ? "button" : "div");
+    row.className = "row" + (canOpen ? "" : " plain") + (x.p.slug === me ? " me" : "");
+    if (canOpen) { row.type = "button"; row.setAttribute("aria-expanded", "false"); }
+    row.innerHTML = "<span class='rank num " + rc + "'>" + rank + "</span><span class='who'>" + esc(x.p.name) +
+      "<small>" + (TYPE_LABEL[x.p.type] || "") + "</small></span><span class='bar'><i style='width:" + pct + "%'></i></span>" +
+      "<span class='val num'>" + (x.d.missing ? "<span class='muted'>–</span>" : fmt(v)) + "<em class='" + (x.d.missing ? "warn" : "") + "'>" + sec + "</em></span><span class='chev' aria-hidden='true'>" + (canOpen ? "▸" : "") + "</span>";
+    li.appendChild(row);
+    if (canOpen) {
+      const det = document.createElement("div"); det.className = "detail"; det.hidden = true;
+      const byDelta = useDelta;
+      const shown = x.d.parts.filter(q => b.showAll || (byDelta ? q.delta : q.total) > 0)
+        .filter(q => !byDelta || q.delta > 0)
+        .sort((a, c) => (byDelta ? c.delta - a.delta : c.total - a.total) || a.name.localeCompare(c.name));
+      det.innerHTML = shown.length
+        ? "<table>" + shown.map(q => "<tr><td>" + esc(q.name) + "</td><td class='num'>" +
+            fmt(byDelta ? q.delta : q.total) + (q.of && !byDelta ? "<span class='muted'> / " + fmt(q.of) + "</span>" : "") +
+            (!byDelta && q.delta > 0 ? " <span class='gain'>+" + fmt(q.delta) + "</span>" : "") + "</td></tr>").join("") + "</table>"
+        : "<span class='muted'>Nothing in this period.</span>";
+      li.appendChild(det);
+      row.addEventListener("click", () => { det.hidden = !det.hidden; row.setAttribute("aria-expanded", String(!det.hidden)); });
+    }
+    ol.appendChild(li);
   });
-
-  const rows = history.days.map((d, i) => {
-    const v = value(d, key), p = i ? value(history.days[i - 1], key) : null;
-    const diff = (v != null && p != null && v >= 0 && p >= 0) ? v - p : null;
-    return `<tr><td>${d.date}</td><td>${fmt(v)}</td><td class="${diff > 0 ? "pos" : ""}">${diff == null ? "–" : (diff > 0 ? "+" : "") + fmt(diff)}</td></tr>`;
-  }).reverse().join("");
-  document.getElementById("table").innerHTML = "<tr><th>Datum</th><th>Waarde</th><th>Verschil</th></tr>" + rows;
+  card.appendChild(ol);
+  if (b.id === "ca") {
+    const p = document.createElement("p"); p.className = "note";
+    p.textContent = "Combat achievements are not in the official hiscores. They come from RuneProfile, so each player needs the plugin and has to update their profile.";
+    card.appendChild(p);
+  }
+  return card;
 }
+
+/* ---------- competition ---------- */
+function metricValue(day, slug, metric) {
+  const i = metric.indexOf(":"), kind = i < 0 ? metric : metric.slice(0, i), name = i < 0 ? "" : metric.slice(i + 1);
+  switch (kind) {
+    case "xp": return xp(day, slug, "Overall");
+    case "skill": return xp(day, slug, name);
+    case "level": return lv(day, slug, name || "Overall");
+    case "activity": return act(day, slug, name);
+    case "raids": return sumAct(day, slug, isRaid);
+    case "bosses": return sumAct(day, slug, isBoss);
+    case "clogs": return act(day, slug, "Collections Logged");
+    default: return 0;
+  }
+}
+function metricLabel(m) {
+  const i = m.indexOf(":"), kind = i < 0 ? m : m.slice(0, i), name = i < 0 ? "" : m.slice(i + 1);
+  return { xp: "Total xp gained", skill: name + " xp gained", activity: name + " gained", raids: "Raid completions",
+           bosses: "Boss kills", clogs: "Collection log slots", level: "Levels gained" }[kind] || m;
+}
+function metricOptions() {
+  const ref = H.days[H.days.length - 1], skills = new Set(), acts = new Set();
+  H.players.forEach(p => { Object.keys(pd(ref, p.slug).xp || {}).forEach(n => n !== "Overall" && skills.add(n));
+                           Object.keys(pd(ref, p.slug).act || {}).forEach(n => acts.add(n)); });
+  const opt = (v, t) => "<option value='" + esc(v) + "'>" + esc(t) + "</option>";
+  return opt("xp", "Total xp (all skills)") + opt("raids", "Raid completions (all raids)") + opt("bosses", "Boss kills (all bosses)") + opt("clogs", "Collection log slots") +
+    "<optgroup label='Skill xp'>" + [...skills].sort().map(n => opt("skill:" + n, n)).join("") + "</optgroup>" +
+    "<optgroup label='Single boss or activity'>" + [...acts].sort().map(n => opt("activity:" + n, n)).join("") + "</optgroup>";
+}
+async function renderCompetition() {
+  const body = $("compBody");
+  let c = null;
+  try { const res = await fetch("competition.json", { cache: "no-store" }); if (res.ok) c = await res.json(); } catch (e) {}
+  let html = "";
+  if (!c || !c.metric || !H.days.length) {
+    html += "<p class='muted'>No competition set.</p>";
+  } else {
+    const today = new Date().toISOString().slice(0, 10);
+    const status = today < c.start ? "Starts " + c.start : today > c.end ? "Finished" : "Running until " + c.end;
+    const base = H.days.find(d => d.date >= c.start);
+    let fin = null; H.days.forEach(d => { if (d.date <= c.end) fin = d; });
+    html += "<div class='card' style='margin-top:14px'><h2>" + esc(c.name || "Competition") + "</h2><div class='holder'>" + esc(metricLabel(c.metric)) + " · " +
+      esc(c.start) + " to " + esc(c.end) + " · <b>" + esc(status) + "</b></div>";
+    if (!base || !fin || fin.date < base.date) {
+      html += "<p class='muted'>No standings yet. The first snapshot on or after " + esc(c.start) + " becomes the starting point.</p>";
+    } else {
+      const rows = H.players.map(p => ({ p, v: Math.max(0, metricValue(fin, p.slug, c.metric) - metricValue(base, p.slug, c.metric)) }))
+        .sort((a, b) => b.v - a.v || a.p.name.localeCompare(b.p.name));
+      const top = rows[0].v; let place = 0, last = null;
+      html += "<ol>" + rows.map((x, i) => { if (x.v !== last) { place = i + 1; last = x.v; }
+        const pl = x.v === 0 ? "–" : place, rc = pl === 1 ? "r1" : pl === 2 ? "r2" : pl === 3 ? "r3" : "";
+        return "<li><div class='row plain" + (x.p.slug === me ? " me" : "") + "'><span class='rank num " + rc + "'>" + pl + "</span><span class='who'>" + esc(x.p.name) +
+          "<small>" + (TYPE_LABEL[x.p.type] || "") + "</small></span><span class='bar'><i style='width:" + (top > 0 && x.v > 0 ? Math.max(2, x.v / top * 100) : 0) +
+          "%'></i></span><span class='val num'>" + fmt(x.v) + "</span><span class='chev'></span></div></li>"; }).join("") + "</ol>";
+      html += "<p class='note'>Counted from the snapshot of " + base.date + " to the snapshot of " + fin.date +
+        (status === "Finished" && top > 0 ? ". Winner: " + esc(rows.filter(x => x.v === top).map(x => x.p.name).join(" & ")) + "." : ".") + "</p>";
+    }
+    html += "</div>";
+  }
+  if (H.days.length) {
+    html += "<details style='margin-top:14px'><summary>Set up a new competition</summary>" +
+      "<div class='form'><label>Name<input id='cName' value='Weekly competition'></label>" +
+      "<label>Metric<select id='cMetric'>" + metricOptions() + "</select></label>" +
+      "<label>Start date<input id='cStart' type='date'></label><label>End date<input id='cEnd' type='date'></label></div>" +
+      "<pre id='cJson'></pre><button class='btn' id='cCopy' type='button'>Copy</button>" +
+      "<p class='note'>Snapshots are taken around 03:00, so a competition from Monday to the next Monday counts everything played during that week. " +
+      "To publish it: open <b>competition.json</b> in your GitHub repository, click the pencil icon, replace the contents with the text above and commit.</p></details>";
+  }
+  body.innerHTML = html;
+  if (!H.days.length) return;
+  const mon = new Date(); mon.setDate(mon.getDate() + ((8 - mon.getDay()) % 7 || 7));
+  const startIso = mon.toISOString().slice(0, 10);
+  $("cStart").value = startIso; $("cEnd").value = addDays(startIso, 7);
+  const upd = () => { $("cJson").textContent = JSON.stringify({ name: $("cName").value, metric: $("cMetric").value, start: $("cStart").value, end: $("cEnd").value }, null, 2); };
+  ["cName", "cMetric", "cStart", "cEnd"].forEach(id => $(id).addEventListener("input", upd)); upd();
+  $("cCopy").addEventListener("click", () => { if (navigator.clipboard) navigator.clipboard.writeText($("cJson").textContent); $("cCopy").textContent = "Copied"; setTimeout(() => $("cCopy").textContent = "Copy", 1500); });
+}
+
+/* ---------- player progress ---------- */
+let chart;
+function progressValue(day, slug, m) {
+  if (m === "level:Overall") return lv(day, slug, "Overall");
+  if (m === "rp:clog") { const r = pd(day, slug).rp; return r && r.clog != null ? r.clog : null; }
+  if (m === "rp:ca") { const r = pd(day, slug).rp; return r && r.ca ? Object.values(r.ca).reduce((a, b) => a + b, 0) : null; }
+  return metricValue(day, slug, m);
+}
+function initProgress() {
+  $("prog").hidden = false;
+  $("pPlayer").innerHTML = H.players.map(p => "<option value='" + esc(p.slug) + "'>" + esc(p.name) + "</option>").join("");
+  $("pMetric").innerHTML = "<option value='level:Overall'>Total level</option><option value='rp:clog'>Collection log items (RuneProfile)</option><option value='rp:ca'>Combat achievements (RuneProfile)</option>" + metricOptions();
+  $("pMetric").value = "xp";
+  $("pPlayer").onchange = $("pMetric").onchange = drawProgress; drawProgress();
+}
+function drawProgress() {
+  const slug = $("pPlayer").value, m = $("pMetric").value;
+  const pts = H.days.filter(d => hasData(d, slug)).map(d => ({ x: d.date, y: progressValue(d, slug, m) })).filter(q => q.y != null);
+  const css = getComputedStyle(document.documentElement);
+  if (chart) chart.destroy();
+  if (window.Chart) chart = new Chart($("chart"), {
+    type: "line",
+    data: { labels: pts.map(q => q.x), datasets: [{ label: $("pMetric").selectedOptions[0].text, data: pts.map(q => q.y),
+      borderColor: css.getPropertyValue("--series").trim(), borderWidth: 2, tension: .15, pointRadius: pts.length < 20 ? 3 : 0, pointHoverRadius: 5 }] },
+    options: { interaction: { mode: "index", intersect: false }, plugins: { legend: { display: false } },
+      scales: { x: { grid: { display: false }, ticks: { color: css.getPropertyValue("--text-2").trim() } },
+                y: { grid: { color: css.getPropertyValue("--line").trim() }, ticks: { color: css.getPropertyValue("--text-2").trim(), callback: v => fmt(v) } } } }
+  });
+  $("pTable").innerHTML = "<tr><th>Date</th><th>Value</th><th>Change</th></tr>" + pts.map((q, i) => {
+    const diff = i ? q.y - pts[i - 1].y : null;
+    return "<tr><td>" + q.x + "</td><td class='num'>" + fmt(q.y) + "</td><td class='num " + (diff > 0 ? "gain" : "") + "'>" + (diff == null ? "–" : (diff > 0 ? "+" : "") + fmt(diff)) + "</td></tr>";
+  }).reverse().join("");
+}
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { if (H && !$("prog").hidden) drawProgress(); });
+
+/* ---------- start ---------- */
+function seg(id, items, key) {
+  const el = $(id); el.innerHTML = "";
+  items.forEach(([val, label]) => {
+    const b = document.createElement("button"); b.type = "button"; b.textContent = label;
+    b.setAttribute("aria-pressed", String(state[key] === val));
+    b.addEventListener("click", () => { state[key] = val; [...el.children].forEach((c, i) => c.setAttribute("aria-pressed", String(items[i][0] === val))); renderBoards(); });
+    el.appendChild(b);
+  });
+}
+fetch("data/history.json", { cache: "no-store" }).then(r => r.json()).then(h => {
+  H = h;
+  $("title").textContent = (h.clan ? h.clan + " " : "") + "leaderboards";
+  document.title = $("title").textContent;
+  if (!h.days.length) { $("sub").textContent = "No snapshots yet. Start the workflow once under Actions."; renderCompetition(); return; }
+  $("controls").hidden = false;
+  $("updated").textContent = "Last snapshot: " + h.days[h.days.length - 1].date + " (taken every night around 03:00).";
+  const sel = $("meSel");
+  sel.innerHTML = "<option value=''>Nobody</option>" + h.players.map(p => "<option value='" + esc(p.slug) + "'>" + esc(p.name) + "</option>").join("");
+  if (!h.players.some(p => p.slug === me)) me = "";
+  sel.value = me;
+  sel.addEventListener("change", () => { me = sel.value; try { localStorage.setItem("clanMe", me); } catch (e) {} renderBoards(); renderCompetition(); });
+  $("expandAll").addEventListener("click", () => {
+    const rows = [...document.querySelectorAll("#boards .row[aria-expanded]")];
+    const open = rows.some(r => r.getAttribute("aria-expanded") === "false");
+    rows.forEach(r => { r.setAttribute("aria-expanded", String(open)); r.nextElementSibling.hidden = !open; });
+    $("expandAll").textContent = open ? "Collapse all" : "Expand all";
+  });
+  seg("periodSeg", [[1, "24 hours"], [7, "7 days"], [30, "30 days"]], "period");
+  seg("viewSeg", [["period", "Gained in period"], ["total", "All-time total"]], "view");
+  renderBoards(); renderCompetition(); initProgress();
+}).catch(e => { $("sub").textContent = "Could not load data/history.json."; console.error(e); });
 </script>
 </body>
 </html>
