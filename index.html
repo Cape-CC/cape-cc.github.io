@@ -100,6 +100,24 @@
   .rest .actions { display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
   .rest .small { color: var(--muted); font-size: 13px; margin: 6px 4px 0; }
 
+  /* drop of the month */
+  .dotm { display: flex; flex-wrap: wrap; align-items: stretch; gap: 10px; }
+  .dotm[hidden] { display: none; }
+  .dotm-h { display: flex; flex-direction: column; justify-content: center; padding-right: 6px; }
+  .dotm-h span { font: 600 12px var(--display); letter-spacing: .08em; text-transform: uppercase; color: var(--gold); }
+  .dotm-h small { color: var(--muted); font-size: 12px; }
+  .dcard { flex: 0 1 300px; min-width: 240px; display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 16px;
+           background: rgba(12,35,40,.88); border: 1px solid rgba(242,201,76,.38); box-shadow: 0 0 22px rgba(242,201,76,.10); }
+  .dcard.none { border-color: var(--line-2); box-shadow: none; }
+  .dcard .ic { width: 34px; height: 34px; flex: none; border-radius: 10px; display: grid; place-items: center; font-size: 17px; background: rgba(242,201,76,.14); color: var(--gold); }
+  .dcard.none .ic { background: var(--surface-2); color: var(--muted); }
+  .dcard .t { min-width: 0; line-height: 1.25; }
+  .dcard .k { font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .dcard b { display: block; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dcard.none b { color: var(--muted); font-weight: 500; }
+  .dcard .m { font-size: 13px; color: var(--text-2); }
+  .dcard .m em { font-style: normal; color: var(--gold); font-weight: 600; }
+
   /* buttons */
   .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 20px; border-radius: 999px; font-weight: 600; text-decoration: none; cursor: pointer;
          border: 1px solid var(--line-2); background: transparent; color: var(--text); flex: 1; white-space: nowrap; }
@@ -296,6 +314,7 @@
       <h1 id="compTitle" style="margin-top:14px">Cape CC</h1>
       <p class="lead" id="compLead">Loading the latest snapshot…</p>
     </div>
+    <div class="dotm" id="dotm" aria-label="Drop of the month" hidden></div>
     <div class="stage" id="stage" hidden>
       <div class="podium" id="podium" aria-label="Top three"></div>
       <div class="rest" id="rest"></div>
@@ -1211,6 +1230,33 @@ function navHighlight() {
   };
   addEventListener("scroll", onScroll, { passive: true }); onScroll();
 }
+// Drop of the month: the rarest drop (by its Wiki drop rate) and the most valuable drop (GE price
+// when we first saw it) of this Dutch calendar month. Until somebody gets a drop this month, last
+// month's winners are shown. Untradeable items (price 0) only compete for the rarest drop.
+const gpShort = v => v >= 1e9 ? (v / 1e9).toFixed(2).replace(/\.?0+$/, "") + "B" : v >= 1e6 ? (v / 1e6).toFixed(1).replace(/\.0$/, "") + "M"
+  : v >= 1e3 ? Math.round(v / 1e3) + "K" : String(v);
+function renderDropOfMonth() {
+  const box = $("dotm"), drops = H.drops || [];
+  if (!Object.keys(H.clogs || {}).length) { box.hidden = true; return; }
+  const ym = todayNL().slice(0, 7);
+  const prevYm = (() => { const [y, m] = ym.split("-").map(Number); return m === 1 ? (y - 1) + "-12" : y + "-" + String(m - 1).padStart(2, "0"); })();
+  let month = ym, list = drops.filter(d => d.d.slice(0, 7) === ym);
+  if (!list.length && drops.some(d => d.d.slice(0, 7) === prevYm)) { month = prevYm; list = drops.filter(d => d.d.slice(0, 7) === prevYm); }
+  const best = (arr, key) => arr.filter(d => d[key] > 0).sort((a, b) => b[key] - a[key] || a.d.localeCompare(b.d))[0];
+  const rare = best(list, "n"), rich = best(list, "gp");
+  const who = slug => { const p = H.players.find(q => q.slug === slug); return p ? p.name : slug; };
+  const item = d => (H.clogNames || {})[d.id] || ("Item " + d.id);
+  const card = (kind, icon, d, value, title) => d
+    ? "<div class='dcard' title='" + esc(title) + "'><div class='ic' aria-hidden='true'>" + icon + "</div><div class='t'><div class='k'>" + kind + "</div><b>" + esc(item(d)) + "</b>" +
+      "<div class='m'><em>" + value + "</em> &middot; " + esc(who(d.p)) + " &middot; " + niceDate(d.d) + "</div></div></div>"
+    : "<div class='dcard none'><div class='ic' aria-hidden='true'>" + icon + "</div><div class='t'><div class='k'>" + kind + "</div><b>No drop yet</b>" +
+      "<div class='m'>Synced players only (TempleOSRS)</div></div></div>";
+  const monthName = MONTHS[Number(month.slice(5)) - 1] + (month === ym ? "" : " (last month)");
+  box.innerHTML = "<div class='dotm-h'><span>Drop of the month</span><small>" + monthName + "</small></div>" +
+    card("Rarest drop", "&#9670;", rare, rare ? "1/" + fmt(rare.n) : "", rare ? "Drop rate from the OSRS Wiki" + (rare.src ? " (" + rare.src + ")" : "") : "") +
+    card("Most valuable drop", "&#9679;", rich, rich ? gpShort(rich.gp) + " gp" : "", "Grand Exchange price (OSRS Wiki) when the drop was seen");
+  box.hidden = false;
+}
 fetch("data/history.json", { cache: "no-store" }).then(r => r.json()).then(h => {
   H = h;
   if (h.clan) { $("clanName").textContent = h.clan; document.title = h.clan + " leaderboards"; }
@@ -1229,7 +1275,7 @@ fetch("data/history.json", { cache: "no-store" }).then(r => r.json()).then(h => 
   document.addEventListener("keydown", ev => { if (ev.key === "Escape" && !$("prefs").hidden) { openPrefs(false); $("prefsBtn").focus(); } });
   document.addEventListener("click", ev => { if (ev.target.isConnected && !$("prefs").hidden && !$("prefs").contains(ev.target) && !ev.target.closest("#prefsBtn, #cornerPrefs")) openPrefs(false); });
   periodButtons();
-  renderBoards(); renderInsights(); renderTimeline(); initProgress(); renderCompetition(); navHighlight();
+  renderBoards(); renderInsights(); renderTimeline(); initProgress(); renderCompetition(); renderDropOfMonth(); navHighlight();
 }).catch(e => { $("sub").textContent = "Could not load data/history.json."; console.error(e); });
 </script>
 </body>
