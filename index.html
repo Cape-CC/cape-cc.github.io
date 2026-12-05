@@ -171,6 +171,37 @@
   .hidden-note { margin-top: 14px; color: var(--muted); font-size: 14px; }
   .linkbtn { border: 0; background: none; padding: 0; color: var(--lime); font-weight: 600; cursor: pointer; text-decoration: underline; }
 
+  /* your corner: one calm card */
+  .ccard { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; display: flex; flex-direction: column; gap: 14px; }
+  .ctop { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .ctop .avatar { width: 48px; height: 48px; font-size: 17px; background: var(--lime); border-width: 2px; flex: none; }
+  .cwho { flex: 1 1 260px; min-width: 0; }
+  .cwho h2 { font-size: 24px; }
+  .cwho p { margin: 2px 0 0; color: var(--text-2); }
+  .cacts { display: flex; gap: 8px; align-items: center; }
+  .cchips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .cchip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: var(--bg); border: 1px solid var(--line-2); color: var(--text-2); font-size: 13px; text-decoration: none; }
+  .cchip b { color: var(--text); }
+  .cchip b.crowned { color: var(--gold); }
+  .cchip.lead { border-color: rgba(184,242,92,.45); color: var(--text-2); }
+  .cchip.lead b { color: var(--lime); }
+  a.cchip:hover { color: var(--text); border-color: var(--lime); }
+  .cbottom { display: flex; flex-wrap: wrap; gap: 10px 28px; align-items: center; border-top: 1px solid var(--line); padding-top: 12px; font-size: 14px; }
+  .cms { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .cbottom .t { color: var(--muted); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; }
+  .cbar { width: 120px; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; display: inline-block; }
+  .cbar i { display: block; height: 100%; background: var(--lime); border-radius: 3px; }
+  .cfr { display: flex; align-items: center; gap: 6px 14px; flex-wrap: wrap; color: var(--text-2); }
+  .cfr .me { color: var(--lime); font-weight: 600; }
+  .cfr b { color: var(--text); }
+  @media (max-width: 640px) {
+    .ccard { padding: 16px; }
+    .cwho { flex: 1 1 0; }
+    .cacts { width: 100%; }
+    .cacts .btn { flex: 1; }
+    .cchip .gap { display: none; }  /* on a phone the chips only say the place */
+    .cchip.lead .gap { display: inline; }
+  }
   /* your corner */
   .corner .grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
   .tile { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
@@ -932,62 +963,70 @@ function renderCorner() {
   const p = H && H.days.length && H.players.find(x => x.slug === me);
   if (!p) { host.hidden = true; host.innerHTML = ""; return; }
   host.hidden = false;
-  const r = pickRange(state.period), e = H.days[H.days.length - 1];
-  const when = state.view === "total" ? "all-time" : r.span === 0 ? "so far" : "over the last " + (state.period === 1 ? "24 hours" : state.period + " days");
-  let tiles = "";
+  // One calm card: a summary line, chips for the places you actually hold, your next milestone and (only when
+  // someone moved) your friends. Everything else lives on your own player page.
+  const r = pickRange(state.period), e = H.days[H.days.length - 1], total = state.view === "total";
+  const label = total ? "All time" : state.period === 1 ? "Today" : state.period === 7 ? "This week" : "Last 30 days";
+  const quiet = state.period === 1 ? "Quiet day so far." : state.period === 7 ? "Quiet week so far." : "Quiet month so far.";
+  const SHORT = { raids: "Raids", clogs: "Clogs", xp: "XP", levels: "Levels", bosses: "Bosses" };
 
-  if (comp) {
-    const { w, rows } = compStandings(comp), unit = metricUnit(comp.metric);
-    const i = rows ? rows.findIndex(x => x.p.slug === me) : -1;
-    let place = "–", gap = "Standings appear after the first snapshot of the month.";
-    if (i >= 0) {
-      const mine = rows[i];
-      if (mine.v > 0) {
-        place = (i + 1) + "<small>of " + rows.length + "</small>";
-        const above = rows.slice(0, i).filter(x => x.v > mine.v).pop();
-        gap = above ? "<b>" + short(above.v - mine.v) + " " + unit + "</b> behind " + esc(above.p.name)
-          : rows[1] && rows[1].p !== mine.p ? "Leading by <b>" + short(mine.v - rows[1].v) + " " + unit + "</b>" : "In the lead";
-        gap = "+" + short(mine.v) + " " + unit + " · " + gap;
-      } else gap = "Nothing gained yet this month. Time to grind!";
-    }
-    tiles += "<a class='tile lead-tile' href='#comp' style='text-decoration:none;color:inherit'><span class='t'>" + esc(comp.name || (w.monthName + " competition")) + "</span>" +
-      "<span class='place num'>" + place + "</span><span class='gap'>" + gap + "</span></a>";
+  // summary sentence
+  const g = (get) => Math.max(0, get(r.e, me) - get(r.s, me));
+  let line;
+  if (total) line = "All time: " + short(xp(e, me, "Overall")) + " XP, total level " + fmt(lv(e, me, "Overall")) + ".";
+  else {
+    const parts = [], gx = g((d, s) => xp(d, s, "Overall")), gl = g((d, s) => lv(d, s, "Overall")), gk = g((d, s) => sumAct(d, s, isBoss)), gc = g((d, s) => act(d, s, "Collections Logged"));
+    if (gx) parts.push("+" + short(gx) + " XP");
+    if (gl) parts.push("+" + gl + (gl === 1 ? " level" : " levels"));
+    if (gk) parts.push("+" + fmt(gk) + (gk === 1 ? " kill" : " kills"));
+    if (gc) parts.push("+" + gc + (gc === 1 ? " log slot" : " log slots"));
+    line = parts.length ? label + ": " + listText(parts) + "." : quiet;
   }
 
-  boardOrder().forEach(b => {
-    const st = boardStandings(b, r), rows = st.rows, i = rows.findIndex(x => x.p.slug === me), x = rows[i], unit = BOARD_UNIT[b.id] || "";
-    let place, gap;
-    if (x.d.missing) { place = "–"; gap = "No data yet"; }
-    else if (x.rank === "–") { place = "–"; gap = "Nothing gained " + when; }
-    else {
-      place = x.rank + "<small>of " + rows.filter(y => !y.d.missing).length + "</small>";
-      const above = rows.slice(0, i).filter(y => !y.d.missing && y.v > x.v).pop();
-      const val = (st.useDelta ? "+" : "") + short(x.v) + " " + unit;
-      gap = val + " · " + (above ? "<b>" + short(above.v - x.v) + "</b> behind " + esc(above.p.name)
-        : st.holders.length > 1 ? "Sharing the crown" : "You wear the crown");
+  // chips: only where you really have a place
+  const chips = [];
+  if (comp) {
+    const { w, rows } = compStandings(comp), unit = metricUnit(comp.metric), pl = placed(rows), mine = pl.find(x => x.p.slug === me);
+    if (mine) {
+      const above = pl.filter(x => x.v > mine.v).pop();
+      chips.push("<a class='cchip lead' href='#comp'><b>#" + mine.place + "</b> " + esc(comp.name || w.monthName + " competition") +
+        "<span class='gap'>" + (above ? " · " + short(above.v - mine.v) + " " + unit + " behind " + esc(above.p.name) : mine.place === 1 ? " · in the lead" : "") + "</span></a>");
     }
-    tiles += "<div class='tile'><span class='t'>" + (prefs.fav.includes(b.id) ? "★ " : "") + esc(b.title) + "</span><span class='place num'>" + place + "</span><span class='gap'>" + gap + "</span></div>";
+  }
+  boardOrder().forEach(b => {
+    const st = boardStandings(b, r), rows = st.rows, i = rows.findIndex(x => x.p.slug === me), x = rows[i];
+    if (!x || x.d.missing || x.rank === "–") return;
+    const above = rows.slice(0, i).filter(y => !y.d.missing && y.v > x.v).pop();
+    chips.push("<span class='cchip'>" + (st.holders.includes(p.name) ? "<b class='crowned'>♛</b> " + SHORT[b.id] : "<b>#" + x.rank + "</b> " + SHORT[b.id] +
+      "<span class='gap'>" + (above ? " · " + short(above.v - x.v) + " behind " + esc(above.p.name) : "") + "</span>") + "</span>");
   });
 
+  // next milestone with a progress bar
+  let msHtml = "";
   const ms = hasData(e, me) ? playerMilestones(p, e)[0] : null;
   if (ms) {
+    const skill = ms.label.replace(/^\d+ /, ""), lvNow = lv(e, me, skill), target = Number(ms.label.split(" ")[0]);
+    const from = XP_FOR[Math.min(lvNow, target - 1)] || 0, to = XP_FOR[target], pct = to > from ? Math.min(100, Math.max(2, (xp(e, me, skill) - from) / (to - from) * 100)) : 0;
     const eta = etaText(ms.days);
-    tiles += "<div class='tile'><span class='t'>Next milestone</span><span class='place' style='font-size:24px'>" + esc(ms.label) + "</span>" +
-      "<span class='gap'><b>" + short(ms.need) + " XP</b> to go" + (eta ? " · " + eta : "") + "</span></div>";
+    msHtml = "<div class='cms'><span class='t'>Next up</span><b>" + esc(ms.label) + "</b><span class='cbar' role='img' aria-label='" + pct.toFixed(0) + "% of the way'><i style='width:" + pct.toFixed(1) + "%'></i></span>" +
+      "<span class='muted'>" + short(ms.need) + " to go" + (eta ? " · " + eta : "") + "</span></div>";
   }
 
+  // friends: only when somebody actually moved
+  let frHtml = "";
   const fr = prefs.friends.map(s => H.players.find(q => q.slug === s)).filter(q => q && q.slug !== me);
-  if (fr.length) {
-    const xpOf = slug => state.view === "total" ? xp(r.e, slug, "Overall") : Math.max(0, xp(r.e, slug, "Overall") - xp(r.s, slug, "Overall"));
-    const pre = state.view === "total" ? "" : "+";
-    tiles += "<div class='tile'><span class='t'>You vs friends, XP " + esc(when) + "</span><div class='vs'>" +
-      [p].concat(fr).map(q => ({ q, v: xpOf(q.slug) })).sort((a, b) => b.v - a.v)
-        .map(o => "<div><span" + (o.q === p ? " style='color:var(--lime);font-weight:600'" : "") + ">" + (o.q === p ? "You" : nameLink(o.q)) + "</span><b class='num'>" + pre + short(o.v) + "</b></div>").join("") +
-      "</div></div>";
+  if (fr.length && !total) {
+    const list = [p].concat(fr).map(q => ({ q, v: Math.max(0, xp(r.e, q.slug, "Overall") - xp(r.s, q.slug, "Overall")) })).sort((a, b) => b.v - a.v);
+    if (list.some(o => o.v > 0)) frHtml = "<div class='cfr'><span class='t'>Friends, XP " + esc(label.toLowerCase()) + "</span>" +
+      list.map(o => "<span" + (o.q === p ? " class='me'" : "") + ">" + (o.q === p ? "You" : nameLink(o.q)) + " <b class='num'>+" + short(o.v) + "</b></span>").join("") + "</div>";
   }
 
-  host.innerHTML = "<div class='head'><div><h2 id='cornerTitle'>Your corner</h2><p>Hi " + esc(p.name) + ", this is where you stand " + esc(when) +
-    ".</p></div><button type='button' class='btn slim' id='cornerPrefs'>My settings</button></div><div class='grid'>" + tiles + "</div>";
+  host.innerHTML = "<div class='ccard'><div class='ctop'><span class='avatar' aria-hidden='true'>" + esc(initials(p.name)) + "</span>" +
+    "<div class='cwho'><h2 id='cornerTitle'>Hi " + esc(p.name) + "</h2><p>" + esc(line) + "</p></div>" +
+    "<div class='cacts'><a class='btn primary slim' href='#player/" + esc(p.slug) + "'>View my page</a>" +
+    "<button type='button' class='gear' id='cornerPrefs' title='My settings' aria-label='My settings'>" + $("prefsBtn").innerHTML + "</button></div></div>" +
+    (chips.length ? "<div class='cchips'>" + chips.join("") + "</div>" : "") +
+    (msHtml || frHtml ? "<div class='cbottom'>" + msHtml + frHtml + "</div>" : "") + "</div>";
   $("cornerPrefs").addEventListener("click", () => openPrefs(true));
 }
 
