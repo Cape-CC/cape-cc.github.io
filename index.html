@@ -214,7 +214,41 @@
   footer .wrap { padding-top: 24px; padding-bottom: 32px; }
   footer p { margin: 0 0 6px; }
 
+
+  /* timeline */
+  .layout { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+  .tl { margin-top: 24px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); display: flex; flex-direction: column; min-width: 0; }
+  .tl-head { padding: 18px 18px 12px; display: flex; flex-direction: column; gap: 12px; border-bottom: 1px solid var(--line); }
+  .tl-head h2 { font-size: 24px; }
+  .tl-head p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+  .tl .chips { gap: 5px; }
+  .tl .chip { min-height: 32px; padding: 0 11px; font-size: 13px; }
+  .tl-list { list-style: none; margin: 0; padding: 6px 12px 12px; }
+  .tl-day { position: sticky; top: 0; z-index: 1; background: var(--surface); padding: 12px 6px 6px; color: var(--muted); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
+  .ev { position: relative; display: grid; grid-template-columns: 14px minmax(0, 1fr); gap: 10px; padding: 7px 6px 7px 6px; border-radius: 12px; font-size: 14px; color: var(--text-2); }
+  .ev::before { content: ""; position: absolute; left: 12px; top: 0; bottom: 0; width: 2px; background: var(--line); }
+  .ev .dot { position: relative; width: 14px; height: 14px; margin-top: 3px; border-radius: 50%; background: var(--c, var(--teal)); box-shadow: 0 0 0 3px var(--surface); }
+  .ev b { color: var(--text); font-weight: 600; }
+  .ev .k { display: block; color: var(--c, var(--teal)); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 1px; }
+  .ev.big { background: linear-gradient(90deg, rgba(242,201,76,.13), rgba(242,201,76,.02)); }
+  .ev.big .dot { box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px rgba(242,201,76,.55); }
+  .ev.you { background: rgba(184,242,92,.08); }
+  .ev.friend { background: rgba(54,211,194,.07); }
+  .tl-empty { padding: 16px 8px; color: var(--muted); font-size: 14px; margin: 0; }
+  .tl-more { margin: 0 12px 14px; }
+  .tl-more[hidden] { display: none; }
+  @media (min-width: 1180px) {
+    .wrap { max-width: 1580px; }
+    .layout { max-width: 1580px; display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 32px; align-items: start; }
+    .tl { position: sticky; top: 84px; max-height: calc(100vh - 100px); }
+    .tl-list { overflow-y: auto; overscroll-behavior: contain; flex: 1; }
+    .tl-more { display: none; }
+    .nav a.tl-link { display: none; }
+  }
+  @media (max-width: 1179px) { .tl-list.short .ev.extra, .tl-list.short .tl-day.extra { display: none; } }
+
   @media (max-width: 640px) {
+    .layout { padding: 0 16px; }
     .wrap { padding: 0 16px; }
     .top { position: relative; }
     .hero { margin-top: 0; padding-top: 48px; }
@@ -233,7 +267,7 @@
   <div class="wrap">
     <a class="brand" href="#"><span class="mark" aria-hidden="true">CC</span><b id="clanName">Cape CC</b></a>
     <nav class="nav" aria-label="Sections">
-      <a href="#comp" class="on">Competition</a><a href="#boards">Leaderboards</a><a href="#insights">Insights</a><a href="#prog">Progress</a>
+      <a href="#comp" class="on">Competition</a><a href="#timeline" class="tl-link">Timeline</a><a href="#boards">Leaderboards</a><a href="#insights">Insights</a><a href="#prog">Progress</a>
     </nav>
     <div class="me-wrap">
       <label class="me">I am <select id="meSel"><option value="">Nobody</option></select></label>
@@ -259,7 +293,16 @@
   </div>
 </section>
 
-<main class="wrap">
+<div class="layout">
+<aside class="tl" id="timeline" aria-labelledby="tlTitle">
+  <div class="tl-head">
+    <div><h2 id="tlTitle">Clan timeline</h2><p>Level-ups, kills, drops and more, newest first.</p></div>
+    <div class="chips" id="tlFilters" role="group" aria-label="Show in the timeline"></div>
+  </div>
+  <ol class="tl-list" id="tlList"><li class="tl-empty">Loading…</li></ol>
+  <button type="button" class="btn slim tl-more" id="tlMore" hidden>Show more</button>
+</aside>
+<main>
   <section class="corner" id="corner" aria-labelledby="cornerTitle" hidden></section>
 
   <section id="boards" aria-labelledby="boardsTitle">
@@ -289,6 +332,7 @@
 
   <section id="setup" aria-label="Competition setup"></section>
 </main>
+</div>
 
 <footer>
   <div class="wrap">
@@ -598,6 +642,7 @@ async function renderCompetition() {
   });
   renderSetup(c);
   renderCorner();
+  renderTimeline();
 }
 
 /* ---------- your corner (personal view) ---------- */
@@ -890,6 +935,166 @@ function renderInsights() {
   host.innerHTML = html;
 }
 
+
+/* ---------- clan timeline ---------- */
+const TL_TYPES = {
+  level:   { label: "Level up",       c: "var(--teal)",   f: "levels" },
+  skill99: { label: "Level 99",       c: "var(--gold)",   f: "levels" },
+  total:   { label: "Total level",    c: "var(--teal)",   f: "levels" },
+  xp:      { label: "XP milestone",   c: "var(--lime)",   f: "levels" },
+  boss:    { label: "Boss kills",     c: "#e0795a",       f: "bosses" },
+  raid:    { label: "Raids",          c: "#b18cf0",       f: "raids" },
+  clog:    { label: "Collection log", c: "#5fb7f0",       f: "clog" },
+  drop:    { label: "Notable drop",   c: "var(--gold)",   f: "clog" },
+  clue:    { label: "Clue scrolls",   c: "#e8b36a",       f: "bosses" },
+  pass:    { label: "Overtake",       c: "var(--silver)", f: "clan" },
+  comp:    { label: "Competition",    c: "var(--gold)",   f: "clan" },
+};
+const TL_FILTERS = [["all", "All"], ["levels", "Levels"], ["bosses", "Bosses"], ["raids", "Raids"], ["clog", "Collection log"], ["clan", "Clan"]];
+const TL_SHORT = 8;
+let tlFilter = "all", tlMine = false, tlOpen = false;
+
+// 1, 10, 50, 100, 250, 500, 1000, then every 500
+const bossSteps = v => [1, 10, 50, 100, 250, 500, 1000].filter(x => x <= v).concat(v >= 1500 ? Array.from({ length: Math.floor(v / 500) - 2 }, (_, i) => 1500 + i * 500) : []);
+const highestCrossed = (steps, a, b) => steps(b).filter(x => x > a && x <= b).pop();
+const listText = a => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
+const TOTAL_STEPS = [500, 750, 1000, 1250, 1500, 1750, 2000, 2100, 2200, 2300];
+
+function timelineEvents() {
+  const out = [];
+  const add = (date, p, type, html, big) => out.push({ date, p, type, html, big: !!big });
+  for (let i = 1; i < H.days.length; i++) {
+    const a = H.days[i - 1], b = H.days[i];
+    // A snapshot is taken around 03:00 Dutch time, so what it shows happened the day before.
+    const when = addDays(b.date, -1);
+    H.players.forEach(p => {
+      const s = p.slug;
+      if (!hasData(a, s) || !hasData(b, s)) return;
+      // levels: one line per player per day, 99s on their own
+      const ups = [];
+      Object.keys(pd(b, s).lv || {}).forEach(k => {
+        if (k === "Overall") return;
+        const la = lv(a, s, k), lb = lv(b, s, k);
+        if (!la || lb <= la) return;
+        if (lb >= 99) add(when, p, "skill99", "reached <b>99 " + esc(k) + "</b>", true);
+        else ups.push("<b>" + esc(k) + " " + lb + "</b>" + (lb - la > 1 ? " <span class='muted'>(+" + (lb - la) + ")</span>" : ""));
+        if (xp(a, s, k) < 2e8 && xp(b, s, k) >= 2e8) add(when, p, "skill99", "hit <b>200M " + esc(k) + " XP</b>", true);
+      });
+      if (ups.length) add(when, p, "level", "levelled up " + listText(ups));
+      const ta = lv(a, s, "Overall"), tb = lv(b, s, "Overall"), skills = Object.keys(pd(b, s).lv || {}).filter(k => k !== "Overall").length;
+      if (skills && tb >= skills * 99 && ta < skills * 99) add(when, p, "total", "<b>maxed their account</b>, total level " + fmt(tb), true);
+      else { const t = TOTAL_STEPS.filter(x => x > ta && x <= tb).pop(); if (t) add(when, p, "total", "passed <b>" + fmt(t) + " total level</b>", t >= 2000); }
+      const xa = xp(a, s, "Overall"), xb = xp(b, s, "Overall");
+      if (Math.floor(xb / 1e7) > Math.floor(xa / 1e7)) add(when, p, "xp", "passed <b>" + Math.floor(xb / 1e7) * 10 + "M total XP</b>", xb >= 1e8 && Math.floor(xb / 1e8) > Math.floor(xa / 1e8));
+      // bosses and raids
+      actNames(s, a, b).forEach(n => {
+        const va = act(a, s, n), vb = act(b, s, n);
+        if (vb <= va) return;
+        if (isRaid(n)) {
+          const t = Math.floor(vb / 10) * 10;
+          if (t > va && t >= 10) add(when, p, "raid", "completed <b>" + fmt(t) + " " + esc(n) + "</b>", t % 100 === 0);
+        } else if (/^clue scrolls \(all\)$/i.test(n)) {
+          const t = Math.floor(vb / 50) * 50;
+          if (t > va && t >= 50) add(when, p, "clue", "completed <b>" + fmt(t) + " clue scrolls</b>");
+        } else if (/^collections logged$/i.test(n)) {
+          const t = Math.floor(vb / 10) * 10;
+          if (t > va && t >= 10) add(when, p, "clog", "logged <b>" + fmt(t) + " collection log slots</b>", t % 100 === 0);
+        } else if (isBoss(n)) {
+          if (!va) add(when, p, "boss", "showed up on the hiscores for <b>" + esc(n) + "</b> <span class='muted'>(" + fmt(vb) + (vb === 1 ? " kill" : " kills") + ")</span>");
+          else { const t = highestCrossed(bossSteps, va, vb); if (t) add(when, p, "boss", "reached <b>" + fmt(t) + " " + esc(n) + "</b> kills", t >= 1000); }
+        }
+      });
+    });
+    // overtakes on the leaderboards
+    RIVAL_METRICS.forEach(m => {
+      const ps = H.players.filter(p => hasData(a, p.slug) && hasData(b, p.slug));
+      ps.forEach(x => ps.forEach(y => {
+        if (x === y) return;
+        const xa = m.get(a, x.slug), ya = m.get(a, y.slug), xb = m.get(b, x.slug), yb = m.get(b, y.slug);
+        if (ya > 0 && xa < ya && xb > yb) add(when, x, "pass", "passed <b>" + esc(y.name) + "</b> on " + esc(m.board));
+      }));
+    });
+    if (comp) compEvents(i, when, add);
+  }
+  templeEvents(add);
+  const order = Object.keys(TL_TYPES);
+  return out.sort((x, y) => y.date.localeCompare(x.date) || y.big - x.big || order.indexOf(x.type) - order.indexOf(y.type));
+}
+function compLeaderAt(idx) {
+  const w = compWindow(comp), fin = H.days[idx];
+  if (fin.date < w.start || fin.date > w.end) return null;
+  const rows = H.players.map(p => {
+    const b = H.days.find(d => d.date >= w.start && d.date <= fin.date && hasData(d, p.slug));
+    return { p, v: b ? Math.max(0, metricValue(fin, p.slug, comp.metric) - metricValue(b, p.slug, comp.metric)) : 0 };
+  }).sort((a, b) => b.v - a.v);
+  return rows[0] && rows[0].v > 0 && (!rows[1] || rows[1].v < rows[0].v) ? rows[0].p : null;
+}
+function compEvents(i, when, add) {
+  const w = compWindow(comp), name = esc(comp.name || "the competition");
+  const now = compLeaderAt(i), before = compLeaderAt(i - 1);
+  if (H.days[i].date === w.end || (H.days[i].date > w.end && H.days[i - 1].date < w.end)) {
+    if (now) add(when, now, "comp", "<b>won " + name + "</b>", true);
+  } else if (now && now !== before) add(when, now, "comp", "took the lead in <b>" + name + "</b>");
+}
+// TempleOSRS collection log: real drop dates. Notable drops (pets, rare items) get their own line.
+function templeEvents(add) {
+  const names = H.clogNames || {};
+  Object.entries(H.clogs || {}).forEach(([slug, c]) => {
+    const p = H.players.find(q => q.slug === slug);
+    if (!p || !c || !Array.isArray(c.recent)) return;
+    const perDay = {};
+    c.recent.forEach(r => {
+      const date = String(r.date || "").slice(0, 10), item = esc(names[r.id] || ("item " + r.id));
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return;
+      if (r.notable) { add(date, p, "drop", "got <b>" + item + "</b>", true); }
+      else (perDay[date] = perDay[date] || []).push("<b>" + item + "</b>");
+    });
+    Object.entries(perDay).forEach(([date, items]) =>
+      add(date, p, "clog", "added " + (items.length > 4 ? listText(items.slice(0, 3).concat([(items.length - 3) + " more"])) : listText(items)) + " to their collection log"));
+  });
+}
+function tlLabel(date) {
+  const today = new Date().toISOString().slice(0, 10), diff = daysBetween(date, today);
+  if (diff === 0) return "Today";
+  if (diff === 1) return "Yesterday";
+  const d = new Date(date + "T00:00:00Z");
+  return (diff < 7 ? ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][d.getUTCDay()] + " " : "") + niceDate(date) +
+    (d.getUTCFullYear() !== new Date().getUTCFullYear() ? " " + d.getUTCFullYear() : "");
+}
+function renderTimeline() {
+  if (!H) return;
+  const fhost = $("tlFilters");
+  const mineOk = !!me || prefs.friends.length > 0;
+  if (!mineOk) tlMine = false;
+  fhost.innerHTML = TL_FILTERS.map(([id, label]) => "<button type='button' class='chip lime' data-f='" + id + "' aria-pressed='" + (tlFilter === id) + "'>" + label + "</button>").join("") +
+    (mineOk ? "<button type='button' class='chip' data-mine='1' aria-pressed='" + tlMine + "'>" + (me ? "Me &amp; friends" : "Friends") + "</button>" : "");
+  fhost.querySelectorAll("[data-f]").forEach(b => b.addEventListener("click", () => { tlFilter = b.dataset.f; renderTimeline(); }));
+  const mb = fhost.querySelector("[data-mine]");
+  if (mb) mb.addEventListener("click", () => { tlMine = !tlMine; renderTimeline(); });
+
+  const evs = timelineEvents().filter(e => (tlFilter === "all" || TL_TYPES[e.type].f === tlFilter) && (!tlMine || e.p.slug === me || isFriend(e.p.slug)));
+  const list = $("tlList");
+  if (!evs.length) {
+    list.innerHTML = "<li class='tl-empty'>" + (H.days.length < 2 && !Object.keys(H.clogs || {}).length
+      ? "The timeline fills up from the second nightly snapshot: every night the new level-ups, kills and drops are added here."
+      : "Nothing here yet for this filter.") + "</li>";
+    $("tlMore").hidden = true; return;
+  }
+  let html = "", last = null;
+  evs.slice(0, 250).forEach((e, i) => {
+    const extra = i >= TL_SHORT ? " extra" : "", t = TL_TYPES[e.type];
+    if (e.date !== last) { html += "<li class='tl-day" + extra + "'>" + tlLabel(e.date) + "</li>"; last = e.date; }
+    html += "<li class='ev" + (e.big ? " big" : "") + rowMark(e.p.slug) + extra + "' style='--c:" + t.c + "'><span class='dot' aria-hidden='true'></span>" +
+      "<span><span class='k'>" + t.label + "</span><b>" + nameHtml(e.p) + "</b> " + e.html + "</span></li>";
+  });
+  list.innerHTML = html;
+  list.classList.toggle("short", !tlOpen);
+  const more = $("tlMore");
+  more.hidden = evs.length <= TL_SHORT;
+  more.textContent = tlOpen ? "Show less" : "Show more (" + (Math.min(evs.length, 250) - TL_SHORT) + ")";
+  more.onclick = () => { tlOpen = !tlOpen; renderTimeline(); if (!tlOpen) $("timeline").scrollIntoView({ block: "start" }); };
+}
+
 /* ---------- player progress ---------- */
 let chart;
 function progressValue(day, slug, m) {
@@ -945,8 +1150,9 @@ function periodButtons() {
 function navHighlight() {
   const links = [...document.querySelectorAll(".nav a")];
   const secs = links.map(a => document.querySelector(a.getAttribute("href")));
+  const shown = i => links[i].offsetParent !== null;
   const onScroll = () => {
-    let cur = 0; secs.forEach((s, i) => { if (s && !s.hidden && s.getBoundingClientRect().top < 140) cur = i; });
+    let cur = 0; secs.forEach((s, i) => { if (s && !s.hidden && shown(i) && s.getBoundingClientRect().top < 140) cur = i; });
     links.forEach((a, i) => a.classList.toggle("on", i === cur));
   };
   addEventListener("scroll", onScroll, { passive: true }); onScroll();
@@ -962,12 +1168,12 @@ fetch("data/history.json", { cache: "no-store" }).then(r => r.json()).then(h => 
   sel.value = me;
   prefs.friends = prefs.friends.filter(s => h.players.some(p => p.slug === s));
   sel.addEventListener("change", () => { me = sel.value; try { localStorage.setItem("clanMe", me); } catch (e) {}
-    if (me) $("pPlayer").value = me; drawProgress(); renderBoards(); renderCompetition(); renderPrefs(); });
+    if (me) $("pPlayer").value = me; drawProgress(); renderBoards(); renderCompetition(); renderPrefs(); renderTimeline(); });
   $("prefsBtn").addEventListener("click", () => openPrefs($("prefs").hidden));
   document.addEventListener("keydown", ev => { if (ev.key === "Escape" && !$("prefs").hidden) { openPrefs(false); $("prefsBtn").focus(); } });
   document.addEventListener("click", ev => { if (ev.target.isConnected && !$("prefs").hidden && !$("prefs").contains(ev.target) && !ev.target.closest("#prefsBtn, #cornerPrefs")) openPrefs(false); });
   periodButtons();
-  renderBoards(); renderInsights(); initProgress(); renderCompetition(); navHighlight();
+  renderBoards(); renderInsights(); renderTimeline(); initProgress(); renderCompetition(); navHighlight();
 }).catch(e => { $("sub").textContent = "Could not load data/history.json."; console.error(e); });
 </script>
 </body>
