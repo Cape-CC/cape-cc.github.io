@@ -459,6 +459,19 @@
   .drop .r { color: var(--gold); font-weight: 700; text-align: right; }
   .drop small { color: var(--muted); font-size: 12px; }
   .drop small:last-child { text-align: right; }
+  .drys { display: flex; flex-direction: column; }
+  .dry { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; padding: 10px 2px; border-top: 1px solid var(--line); }
+  .dry:first-child { border-top: 0; }
+  .dry .dn { display: flex; align-items: center; min-width: 0; }
+  .dry .dn > span { display: flex; flex-direction: column; min-width: 0; }
+  .dry .dn b, .dry .dn small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .dry small { color: var(--muted); font-size: 12px; }
+  .dry .dv { display: flex; flex-direction: column; align-items: flex-end; text-align: right; }
+  .dry .dv b { color: var(--dc); }
+  .dry .dbar { grid-column: 1 / -1; height: 5px; border-radius: 99px; background: var(--line); overflow: hidden; }
+  .dry .dbar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, hsl(110 72% 58%), var(--dc)); }
+  .dryboard { margin-top: 16px; }
+  .dryboard .drys { padding: 4px 6px 8px; }
   .medals { display: flex; flex-wrap: wrap; gap: 8px; }
   .medal { display: inline-flex; align-items: center; gap: 7px; padding: 5px 12px 5px 5px; border-radius: 999px; background: var(--bg); border: 1px solid var(--line); font-size: 13px; color: var(--text-2); }
   .medal i { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font: 700 12px var(--display); font-style: normal; color: var(--bg); }
@@ -625,6 +638,7 @@
       <div class="seg" role="group" aria-label="Period" id="periodSeg"></div>
     </div>
     <div class="boards" id="boardGrid"></div>
+    <article class="card dryboard" id="dryBoard" aria-label="Driest of the clan" hidden></article>
   </section>
 
   <section id="insights" aria-labelledby="insTitle">
@@ -1317,6 +1331,7 @@ const TL_TYPES = {
   raid:    { label: "Raids",          c: "#b18cf0",       f: "raids" },
   clog:    { label: "Collection log", c: "#5fb7f0",       f: "clog" },
   drop:    { label: "Notable drop",   c: "var(--gold)",   f: "clog" },
+  dry:     { label: "Finally!",       c: "#e0795a",       f: "clog" },
   clue:    { label: "Clue scrolls",   c: "#e8b36a",       f: "bosses" },
   pass:    { label: "Overtake",       c: "var(--silver)", f: "clan" },
   comp:    { label: "Competition",    c: "var(--gold)",   f: "clan" },
@@ -1395,6 +1410,7 @@ function timelineEvents() {
     if (comp) compEvents(i, when, add);
   }
   templeEvents(add);
+  dryEvents(add);
   const order = Object.keys(TL_TYPES);
   return out.sort((x, y) => y.date.localeCompare(x.date) || y.big - x.big || order.indexOf(x.type) - order.indexOf(y.type));
 }
@@ -1713,6 +1729,7 @@ function renderPlayerPage(slug) {
     return "<div><span><b style='color:var(--text)'>" + esc(x.label) + "</b> · " + short(x.need) + " XP to go</span><b class='" + (eta ? "gain" : "muted") + "'>" + (eta || "pace soon") + "</b></div>"; }).join("") + "</div>"
     : "<p class='empty-note'>Every skill is 99. Respect.</p>") + "</article>";
   right += "<article class='card'><h3>Best drops</h3>" + dropsHtml(slug) + "</article>";
+  right += dryCard(slug);
   const bosses = Object.entries(pd(e, slug).act || {}).filter(([n, v]) => isBoss(n) && v > 0).sort((a, b) => b[1] - a[1]);
   right += "<article class='card'><div class='ch'><h3>Bosses and raids</h3><span class='muted' style='font-size:13px'>" + bosses.length + " on the hiscores</span></div>" + (bosses.length
     ? "<div class='kv' style='max-height:420px;overflow-y:auto'>" + bosses.map(([n, v]) => { const g = r7 ? act(r7.e, slug, n) - act(r7.s, slug, n) : 0;
@@ -1746,6 +1763,139 @@ function dropsHtml(slug) {
   }
   if (s.k !== "ok") out += "<p class='empty-note' style='display:flex;gap:8px;align-items:flex-start'>" + syncSvg(s.k) + "<span>" + esc(s.text) + ". " + esc(SYNC_HOW) + "</span></p>";
   return out;
+}
+
+/* ---------- dry streaks ---------- */
+// Boss uniques with their drop rate (1 in N per kill), from the OSRS Wiki drop tables. An entry is
+// [label, hiscores KC names, items]; an item's rate is one number, or a list with one rate per KC name.
+// Raid rates are estimates: the Wiki's share of each purple times an assumed personal purple chance
+// (CoX 1/29, ToB 1/36, ToA 1/25, the same as Drop of the month). Add or fix bosses here.
+const DRY_TABLE = [
+  ["Vorkath", ["Vorkath"], [["Vorkath's head", 50], ["Draconic visage", 5000], ["Skeletal visage", 5000], ["Jar of decay", 3000], ["Vorki", 3000]]],
+  ["Zulrah", ["Zulrah"], [["Tanzanite fang", 512], ["Magic fang", 512], ["Serpentine visage", 512], ["Uncut onyx", 512], ["Tanzanite mutagen", 6554], ["Magma mutagen", 6554], ["Jar of swamp", 3000], ["Pet snakeling", 4000]]],
+  ["Cerberus", ["Cerberus"], [["Primordial crystal", 520], ["Pegasian crystal", 520], ["Eternal crystal", 520], ["Smouldering stone", 520], ["Jar of souls", 2000], ["Hellpuppy", 3000]]],
+  ["Alchemical Hydra", ["Alchemical Hydra"], [["Hydra's eye", 181], ["Hydra's fang", 181], ["Hydra's heart", 181], ["Hydra tail", 513], ["Hydra leather", 514], ["Hydra's claw", 1001], ["Jar of chemicals", 2000], ["Ikkle hydra", 3000]]],
+  ["Araxxor", ["Araxxor"], [["Noxious point", 200], ["Noxious blade", 200], ["Noxious pommel", 200], ["Araxyte fang", 600], ["Nid", 3000]]],
+  ["Kraken", ["Kraken"], [["Kraken tentacle", 400], ["Trident of the seas", 512], ["Jar of dirt", 1000], ["Pet kraken", 3000]]],
+  ["Thermonuclear Smoke Devil", ["Thermonuclear Smoke Devil"], [["Occult necklace", 350], ["Smoke battlestaff", 512], ["Dragon chainbody", 2000], ["Jar of smoke", 2000], ["Pet smoke devil", 3000]]],
+  ["Grotesque Guardians", ["Grotesque Guardians"], [["Granite maul", 250], ["Granite gloves", 500], ["Granite ring", 500], ["Granite hammer", 750], ["Black tourmaline core", 1000], ["Jar of stone", 5000], ["Noon", 3000]]],
+  ["Sarachnis", ["Sarachnis"], [["Sarachnis cudgel", 384], ["Jar of eyes", 2000], ["Sraracha", 3000]]],
+  ["Phantom Muspah", ["Phantom Muspah"], [["Ancient icon", 50], ["Venator shard", 100], ["Muphin", 2500]]],
+  ["The Royal Titans", ["The Royal Titans"], [["Fire element staff crown", 75], ["Ice element staff crown", 75], ["Bran", 3000]]],
+  ["Yama", ["Yama"], [["Oathplate helm", 600], ["Oathplate chest", 600], ["Oathplate legs", 600], ["Soulflame horn", 300], ["Yami", 2500]]],
+  ["Duke Sucellus", ["Duke Sucellus"], [["Magus vestige", 720], ["Eye of the duke", 720], ["Virtus mask", 2160], ["Virtus robe top", 2160], ["Virtus robe bottom", 2160]]],
+  ["Vardorvis", ["Vardorvis"], [["Ultor vestige", 1088], ["Executioner's axe head", 1088], ["Virtus mask", 3264], ["Virtus robe top", 3264], ["Virtus robe bottom", 3264], ["Butch", 3000]]],
+  ["The Gauntlet", ["The Corrupted Gauntlet", "The Gauntlet"], [["Enhanced crystal weapon seed", [400, 2000]], ["Crystal armour seed", [50, 120]], ["Crystal weapon seed", [50, 120]], ["Youngllef", [800, 2000]]]],
+  ["General Graardor", ["General Graardor"], [["Bandos chestplate", 381], ["Bandos tassets", 381], ["Bandos boots", 381], ["Bandos hilt", 508], ["Pet general graardor", 5000]]],
+  ["Commander Zilyana", ["Commander Zilyana"], [["Saradomin sword", 127], ["Saradomin's light", 254], ["Armadyl crossbow", 508], ["Saradomin hilt", 508], ["Pet zilyana", 5000]]],
+  ["Kree'Arra", ["Kree'Arra"], [["Armadyl helmet", 381], ["Armadyl chestplate", 381], ["Armadyl chainskirt", 381], ["Armadyl hilt", 508], ["Pet kree'arra", 5000]]],
+  ["K'ril Tsutsaroth", ["K'ril Tsutsaroth"], [["Zamorakian spear", 127], ["Steam battlestaff", 127], ["Staff of the dead", 508], ["Zamorak hilt", 508], ["Pet k'ril tsutsaroth", 5000]]],
+  ["Dagannoth Rex", ["Dagannoth Rex"], [["Berserker ring", 128], ["Warrior ring", 128], ["Pet dagannoth rex", 5000]]],
+  ["Dagannoth Prime", ["Dagannoth Prime"], [["Seers ring", 128], ["Pet dagannoth prime", 5000]]],
+  ["Dagannoth Supreme", ["Dagannoth Supreme"], [["Archers ring", 128], ["Pet dagannoth supreme", 5000]]],
+  ["Kalphite Queen", ["Kalphite Queen"], [["Kq head", 128], ["Dragon chainbody", 128], ["Jar of sand", 2000], ["Kalphite princess", 3000]]],
+  ["King Black Dragon", ["King Black Dragon"], [["Kbd heads", 128], ["Draconic visage", 5000], ["Prince black dragon", 3000]]],
+  ["Corporeal Beast", ["Corporeal Beast"], [["Spirit shield", 64], ["Holy elixir", 171], ["Spectral sigil", 1365], ["Arcane sigil", 1365], ["Elysian sigil", 4095], ["Pet dark core", 5000]]],
+  ["Zalcano", ["Zalcano"], [["Crystal tool seed", 200], ["Zalcano shard", 1500], ["Smolcano", 2250]]],
+  ["Chambers of Xeric", ["Chambers of Xeric", "Chambers of Xeric: Challenge Mode"], [["Dexterous prayer scroll", 100], ["Arcane prayer scroll", 100], ["Twisted buckler", 500], ["Dragon hunter crossbow", 500],
+    ["Dinh's bulwark", 667], ["Ancestral hat", 667], ["Ancestral robe top", 667], ["Ancestral robe bottom", 667], ["Dragon claws", 667], ["Elder maul", 1000], ["Kodai insignia", 1000], ["Twisted bow", 1000], ["Olmlet", 1537]]],
+  ["Theatre of Blood", ["Theatre of Blood", "Theatre of Blood: Hard Mode"], [["Avernic defender hilt", 86], ["Ghrazi rapier", 342], ["Sanguinesti staff", 342], ["Justiciar faceguard", 342],
+    ["Justiciar chestguard", 342], ["Justiciar legguards", 342], ["Scythe of vitur", 684], ["Lil' zik", 650]]],
+  ["Tombs of Amascut", ["Tombs of Amascut", "Tombs of Amascut: Expert Mode"], [["Osmumten's fang", 86], ["Lightbearer", 86], ["Elidinis' ward", 200], ["Masori mask", 300], ["Masori body", 300],
+    ["Masori chaps", 300], ["Tumeken's shadow", 600], ["Tumeken's guardian", 3500]]],
+];
+const dryKey = n => String(n).toLowerCase().replace(/\s*\([^)]*\)\s*$/, "").trim();  // "Scythe of vitur (uncharged)" -> "scythe of vitur"
+const isRaidTable = t => isRaid(t[0]);
+// Per item: who drops it, with which KC names and rates. Items on two tables (Draconic visage) add up.
+const DRY_ITEMS = (() => { const m = {};
+  DRY_TABLE.forEach(t => t[2].forEach(([item, rate]) => { const k = dryKey(item);
+    (m[k] = m[k] || { item, src: [] }).src.push({ boss: t[0], raid: isRaidTable(t), kc: t[1].map((n, i) => [n, Array.isArray(rate) ? rate[i] : rate]) }); }));
+  return m; })();
+// How dry a kill count is: x = expected drops (kc / rate, added up over every source), and the chance
+// that you would have had the item by now, 1 - (1 - 1/rate)^kc, which is "drier than X% of players".
+function dryness(day, slug, key) {
+  const it = DRY_ITEMS[key], bosses = []; let x = 0, logMiss = 0, kc = 0, boss = "", best = 0, est = false;
+  it.src.forEach(s => s.kc.forEach(([n, r]) => { const k = act(day, slug, n); if (!k || !r) return;
+    x += k / r; logMiss += k * Math.log1p(-1 / r); kc += k; if (k / r > best) { best = k / r; boss = s.boss; } est = est || s.raid;
+    if (!bosses.includes(s.boss)) bosses.push(s.boss); }));
+  // boss = the source that counts most (for grouping); label names every boss that counts.
+  return x > 0 ? { item: it.item, key, boss, bosses, label: listText(bosses), kc, x, pct: 1 - Math.exp(logMiss), est } : null;
+}
+// The KC that goes with the collection log: the snapshot of the day of the last TempleOSRS sync
+// (a later kill may already have dropped the item). Null when the player did not sync, or synced before tracking.
+function dryDay(slug) {
+  const c = (H.clogs || {})[slug];
+  if (!c || !c.items || !Object.keys(c.items).length) return null;
+  const d = String(c.checked || "").slice(0, 10);
+  let day = null;
+  for (let i = H.days.length - 1; i >= 0; i--) if (hasData(H.days[i], slug) && (!/^\d{4}-/.test(d) || H.days[i].date <= d)) { day = H.days[i]; break; }
+  return day;
+}
+// Every missing boss unique of a player with a known kill count, driest first.
+function dryList(slug) {
+  const day = dryDay(slug); if (!day) return null;
+  const have = new Set(Object.keys(H.clogs[slug].items).map(id => dryKey(itemName(id))));
+  const out = [], by = {};
+  // Items of one boss with the same rate (the three noxious pieces) share one row.
+  Object.keys(DRY_ITEMS).filter(k => !have.has(k)).map(k => dryness(day, slug, k)).filter(Boolean).forEach(d => {
+    const g = d.label + "|" + d.x.toFixed(6);
+    if (by[g]) by[g].more.push(d.item); else out.push(by[g] = Object.assign(d, { more: [] }));
+  });
+  return out.sort((a, b) => b.x - a.x);
+}
+// Colour from green (lucky so far) through gold (about the rate) to red (very dry).
+const dryColor = x => "hsl(" + Math.round(Math.max(0, Math.min(110, 110 - (x - 0.5) * 44))) + " 72% 58%)";
+const dryX = x => (x >= 10 ? Math.round(x) : x.toFixed(1)) + "×";
+const dryPct = p => p >= 0.995 ? "99%+" : Math.round(p * 100) + "%";
+function dryRow(d, p) {
+  const ic = "<img class='wicon sm' src='" + wikiFile(d.item) + "' alt='' loading='lazy' referrerpolicy='no-referrer' onerror='this.remove()'>";
+  return "<div class='dry' style='--dc:" + dryColor(d.x) + "'><span class='dn'>" + ic + "<span><b title='" + esc(listText([d.item].concat(d.more || []))) + "'>" + esc(d.item) + (d.more && d.more.length ? " <span class='muted' style='font-weight:500'>+" + d.more.length + " more</span>" : "") + "</b><small>" + (p ? nameLink(p) + " · " : "") + fmt(d.kc) + " " + esc(d.label) + " kc" + (d.est ? " · estimate" : "") + "</small></span></span>" +
+    "<span class='dv num'><b>" + dryX(d.x) + " dry</b><small>drier than " + dryPct(d.pct) + "</small></span>" +
+    "<span class='dbar' role='img' aria-label='" + esc("Drier than " + dryPct(d.pct) + " of players") + "'><i style='width:" + (d.pct * 100).toFixed(1) + "%'></i></span></div>";
+}
+const DRY_NOTE = "“2× dry” means twice the drop rate in kills without the item. Kill counts come from the hiscores (they only show after a minimum), the log from TempleOSRS, rates from the OSRS Wiki. Raid items are estimates.";
+function dryCard(slug) {
+  const list = dryList(slug), s = syncInfo(slug);
+  if (!list) return "<article class='card'><h3>Dry streaks</h3><p class='empty-note' style='display:flex;gap:8px;align-items:flex-start'>" + syncSvg(s.k) + "<span>" +
+    esc(s.k === "none" ? "Needs a TempleOSRS sync: without the collection log we can't tell which uniques are still missing. " + SYNC_HOW : "The last TempleOSRS sync is older than our snapshots, so the kill counts don't match the log. Sync again to see the dry streaks.") + "</span></p></article>";
+  return "<article class='card'><div class='ch'><h3>Dry streaks</h3><span class='muted' style='font-size:13px'>" + (list.length ? list.reduce((n, d) => n + 1 + d.more.length, 0) + " uniques still missing" : "") + "</span></div>" +
+    (list.length ? "<div class='drys'>" + list.slice(0, 5).map(d => dryRow(d)).join("") + "</div>" : "<p class='empty-note'>No missing uniques at the bosses we track. Spooned.</p>") +
+    (s.k === "old" ? "<p class='note'>" + esc(s.text) + ": kill counts are from that day.</p>" : "") + "<p class='note' style='margin-top:10px'>" + esc(DRY_NOTE) + "</p></article>";
+}
+// Main page: the three driest player-item pairs of the clan.
+function renderDryBoard() {
+  const host = $("dryBoard"); if (!host) return;
+  const all = [], off = [];
+  H.players.forEach(p => { const l = dryList(p.slug); if (l) l.forEach(d => all.push({ d, p })); else off.push(p.name); });
+  all.sort((a, b) => b.d.x - a.d.x);
+  host.hidden = !all.length && !Object.keys(H.clogs || {}).length;
+  host.innerHTML = "<div class='card-top'><div><h3>Driest of " + esc(H.clan || "Cape CC") + "</h3><div class='what'>Uniques still missing, against the kill count</div></div></div>" +
+    (all.length ? "<div class='drys'>" + all.slice(0, 3).map(x => dryRow(x.d, x.p)).join("") + "</div>" : "<p class='empty-note'>No dry streaks yet.</p>") +
+    (off.length ? "<p class='bfoot'><span>Not counted (no recent TempleOSRS sync): " + esc(listText(off)) + "</span></p>" : "");
+}
+// Timeline: a tracked unique that finally dropped, with the kill count of that day.
+function dryEvents(add) {
+  (H.drops || []).forEach(dr => {
+    const key = dryKey(itemName(dr.id)); if (!DRY_ITEMS[key]) return;
+    const p = H.players.find(q => q.slug === dr.p); if (!p) return;
+    let day = null; for (let i = H.days.length - 1; i >= 0; i--) if (H.days[i].date <= dr.d && hasData(H.days[i], dr.p)) { day = H.days[i]; break; }
+    const d = day && dryness(day, dr.p, key);
+    if (d && d.x >= 1) add(dr.d, p, "dry", "finally got " + wikiIcon(dr.id, "xs") + "<b>" + esc(itemName(dr.id)) + "</b> after " + fmt(d.kc) + " kc <span class='muted'>(" + dryX(d.x) + " the drop rate)</span>", true);
+  });
+}
+// Compare: the driest item of each on the bosses both have killed.
+function dryCompare(A, B) {
+  const la = dryList(A.slug), lb = dryList(B.slug);
+  if (!la || !lb) return "<article class='card'><h3>Dry streaks</h3><p class='empty-note'>Needs a recent TempleOSRS sync from both. " + esc(listText([A, B].filter(P => !dryList(P.slug)).map(P => P.name))) + " can't be counted yet.</p></article>";
+  const ea = lastDay(A.slug), eb = lastDay(B.slug);
+  const shared = new Set(DRY_TABLE.filter(t => t[1].some(n => act(ea, A.slug, n) > 0) && t[1].some(n => act(eb, B.slug, n) > 0)).map(t => t[0]));
+  const fa = la.filter(d => shared.has(d.boss)), fb = lb.filter(d => shared.has(d.boss));
+  const ta = fa[0], tb = fb[0];
+  if (!ta && !tb) return "<article class='card'><h3>Dry streaks</h3><p class='empty-note'>No dry streaks on bosses they both killed.</p></article>";
+  const win = !tb || (ta && ta.x > tb.x) ? A : B;
+  return "<article class='card'><div class='ch'><h3>Dry streaks</h3><span class='muted' style='font-size:13px'>on " + shared.size + " shared bosses</span></div>" +
+    "<p style='margin:0 0 6px;color:var(--text-2)'><b style='color:var(--text)'>" + esc(win.name) + "</b> is the driest of the two.</p>" +
+    "<div class='drys'>" + [[ta, A], [tb, B]].filter(x => x[0]).map(([d, P]) => dryRow(d, P)).join("") + "</div></article>";
 }
 
 /* ---------- compare page ---------- */
@@ -1811,6 +1961,7 @@ function renderComparePage(a, b) {
         "<table class='h2h'><tr><th>Month</th><th class='n'>" + esc(A.name) + "</th><th class='n'>" + esc(B.name) + "</th></tr>" + months.join("") + "</table>"
       : "<p class='empty-note'>No monthly competitions yet.</p>") + "</article>" +
     "<article class='card'><div class='ch'><h3>Bosses and raids</h3><span class='muted' style='font-size:13px'>" + bn.length + " bosses</span></div>" + (bn.length ? "<div style='max-height:640px;overflow-y:auto'>" + bossRows + "</div>" : "<p class='empty-note'>No boss kills yet.</p>") + "</article>" +
+    dryCompare(A, B) +
     "<article class='card'><h3>Collection log sync</h3><div class='kv'><div><span>" + nameHtml(A) + "</span>" + syncBadge(A.slug) + "</div><div><span>" + nameHtml(B) + "</span>" + syncBadge(B.slug) + "</div></div></article>";
   html += "<div class='pgrid'><div class='col'>" + left + "</div><div class='col'>" + right + "</div></div>";
   $("pageIn").innerHTML = html;
@@ -2126,7 +2277,7 @@ fetch("data/history.json", { cache: "no-store" }).then(r => r.json()).then(h => 
   document.addEventListener("keydown", ev => { if (ev.key === "Escape" && !$("prefs").hidden) { openPrefs(false); $("prefsBtn").focus(); } });
   document.addEventListener("click", ev => { if (ev.target.isConnected && !$("prefs").hidden && !$("prefs").contains(ev.target) && !ev.target.closest("#prefsBtn, #cornerPrefs")) openPrefs(false); });
   periodButtons();
-  renderBoards(); renderInsights(); renderTimeline(); renderMilestones(); renderClanProgress(); renderDropOfMonth(); navHighlight();
+  renderBoards(); renderDryBoard(); renderInsights(); renderTimeline(); renderMilestones(); renderClanProgress(); renderDropOfMonth(); navHighlight();
   // the pages use the current competition, so they open once competition.json is in
   renderCompetition().then(() => { checkSeen(); addEventListener("hashchange", route); route(); });
 }).catch(e => { $("sub").textContent = "Could not load data/history.json."; console.error(e); });
