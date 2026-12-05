@@ -236,6 +236,7 @@
   .ev.friend { background: rgba(54,211,194,.07); }
   .tl-empty { padding: 16px 8px; color: var(--muted); font-size: 14px; margin: 0; }
   .tl-more { margin: 0 12px 14px; }
+  .tl-more[hidden] { display: none; }
   @media (min-width: 1180px) {
     .wrap { max-width: 1580px; }
     .layout { max-width: 1580px; display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 32px; align-items: start; }
@@ -1074,7 +1075,7 @@ function renderTimeline() {
   const evs = timelineEvents().filter(e => (tlFilter === "all" || TL_TYPES[e.type].f === tlFilter) && (!tlMine || e.p.slug === me || isFriend(e.p.slug)));
   const list = $("tlList");
   if (!evs.length) {
-    list.innerHTML = "<li class='tl-empty'>" + (H.days.length < 2 && !H.clogs
+    list.innerHTML = "<li class='tl-empty'>" + (H.days.length < 2 && !Object.keys(H.clogs || {}).length
       ? "The timeline fills up from the second nightly snapshot: every night the new level-ups, kills and drops are added here."
       : "Nothing here yet for this filter.") + "</li>";
     $("tlMore").hidden = true; return;
