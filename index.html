@@ -599,7 +599,15 @@
     .nav::-webkit-scrollbar { display: none; }
     .nav a { flex: none; }
   }
-  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .chev { transition: none; } .ev.new { animation: none; } }
+  /* big-moment celebration: confetti canvas and a small toast */
+  .confetti { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 60; }
+  .cele { position: fixed; left: 50%; top: 16px; transform: translate(-50%, -12px); opacity: 0; z-index: 61; max-width: min(520px, calc(100vw - 24px));
+    display: flex; align-items: center; gap: 10px; padding: 10px 14px 10px 16px; border-radius: 14px; background: var(--surface); color: var(--text);
+    border: 1px solid rgba(242,201,76,.55); box-shadow: 0 10px 30px rgba(0,0,0,.45); font-size: 14px; transition: opacity .35s, transform .35s; cursor: pointer; }
+  .cele.on { opacity: 1; transform: translate(-50%, 0); }
+  .cele b { color: var(--gold); }
+  .cele .x { background: none; border: 0; color: var(--muted); font-size: 16px; cursor: pointer; padding: 2px 4px; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .chev { transition: none; } .ev.new { animation: none; } .cele { transition: none; } }
 </style>
 </head>
 <body>
@@ -715,7 +723,7 @@ const niceDate = iso => { const d = new Date(iso + "T00:00:00Z"); return d.getUT
 let H, state = { period: 7, view: "period", board: null }, me = "", comp = null, boardsOpen = false;
 try { me = localStorage.getItem("clanMe") || ""; } catch (e) {}
 // Personal settings, kept in localStorage (no accounts).
-const PREF_KEY = "clanPrefs", PREF_DEFAULT = () => ({ friends: [], fav: [], hidden: [], period: null, view: null, metric: null });
+const PREF_KEY = "clanPrefs", PREF_DEFAULT = () => ({ friends: [], fav: [], hidden: [], period: null, view: null, metric: null, confetti: true, sound: false });
 let prefs = PREF_DEFAULT();
 try { Object.assign(prefs, JSON.parse(localStorage.getItem(PREF_KEY)) || {}); } catch (e) {}
 const savePrefs = () => { try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {} };
@@ -1147,9 +1155,20 @@ function renderPrefs() {
       BOARDS.map(b => chip("fav", b.id, "★ " + esc(b.title), prefs.fav.includes(b.id), false, " lime")).join("") + "</div></div>" +
     "<div><span class='subhead'>Show these leaderboards</span><div class='chips' style='margin-top:8px'>" +
       BOARDS.map(b => chip("show", b.id, esc(b.title), !prefs.hidden.includes(b.id))).join("") + "</div></div>" +
+    "<div><span class='subhead'>Big moments</span><div class='chips' style='margin-top:8px'>" +
+      "<button type='button' class='chip lime' data-fx='confetti' aria-pressed='" + (prefs.confetti !== false) + "'>Confetti</button>" +
+      "<button type='button' class='chip lime' data-fx='sound' aria-pressed='" + !!prefs.sound + "'>" + (prefs.sound ? "🔊" : "🔈") + " Sound</button>" +
+      "<button type='button' class='chip' id='fxTry'>Try it</button></div>" +
+      "<p class='note' style='margin:6px 0 0'>Plays once when a 99, pet, lucky drop or other gold moment is new since your last visit.</p></div>" +
     "<p class='note' style='margin:0'>Your period (" + esc(periodName) + ") and the last chart you looked at are remembered automatically.</p>" +
     "<button type='button' class='btn slim' id='prefsReset'>Reset my settings</button>";
-  el.querySelectorAll(".chip").forEach(c => c.addEventListener("click", () => {
+  el.querySelectorAll("[data-fx]").forEach(c => c.addEventListener("click", () => {
+    const k = c.dataset.fx; prefs[k] = k === "confetti" ? prefs.confetti === false : !prefs.sound; savePrefs();
+    if (k === "sound" && prefs.sound) chime("big");
+    renderPrefs();
+  }));
+  $("fxTry").addEventListener("click", () => celebrate(null, true));
+  el.querySelectorAll(".chip[data-g]").forEach(c => c.addEventListener("click", () => {
     const g = c.dataset.g, id = c.dataset.id;
     if (g === "show") togglePref("hidden", id); else togglePref(g, id);
     renderBoards(); if (g === "friends") renderCompetition(); renderPrefs();
@@ -2156,6 +2175,73 @@ function checkSeen() {
   const n = newEv.size, txt = n > 99 ? "99+" : String(n);
   [["navNew", txt + " new"], ["tlNew", txt + " new"], ["tabNew", txt]].forEach(([id, t]) => { $(id).hidden = !n; $(id).textContent = t; });
   renderTimeline();
+  const big = timelineEvents().filter(e => e.big && newEv.has(evKey(e)));
+  if (big.length) setTimeout(() => celebrate(big), 600);
+}
+
+/* ---------- big moments: confetti and a soft chime ---------- */
+// Plays once per visit when gold timeline lines (99, 200M, max, pet/notable drop, Finally!, Lucky!, competition win) are new.
+// Confetti is our own small canvas animation; the chime is synthesised with the Web Audio API (no sound files).
+// Sound is off by default and browsers only allow it after a click or tap, so it waits for the first one.
+const reducedMotion = () => window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+let audioCtx = null;
+function chime(kind) {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return;
+  try { audioCtx = audioCtx || new AC(); } catch (e) { return; }
+  const play = () => {
+    const t0 = audioCtx.currentTime + 0.03, out = audioCtx.createGain();
+    out.gain.value = 0.16; out.connect(audioCtx.destination);
+    // a rising major arpeggio for big moments, a quick two-note sparkle for drops
+    const notes = kind === "drop" ? [[1318.5, 0], [1975.5, 0.09], [2637, 0.18]] : [[784, 0], [987.8, 0.11], [1174.7, 0.22], [1568, 0.36]];
+    notes.forEach(([f, at]) => [[1, 1], [2.76, 0.18], [5.4, 0.05]].forEach(([mul, vol]) => { // bell: a sine plus two soft overtones
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain(), t = t0 + at, len = mul === 1 ? 1.4 : 0.5;
+      o.type = "sine"; o.frequency.value = f * mul;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+      o.connect(g); g.connect(out); o.start(t); o.stop(t + len + 0.05);
+    }));
+  };
+  if (audioCtx.state === "running") return play();
+  audioCtx.resume().then(() => audioCtx.state === "running" && play()).catch(() => {});
+  if (audioCtx.state !== "running") {
+    // blocked until the visitor clicks or taps; play then, but only within half a minute
+    const until = Date.now() + 30000, once = () => { removeEventListener("pointerdown", once, true); removeEventListener("keydown", once, true);
+      if (Date.now() < until) audioCtx.resume().then(play).catch(() => {}); };
+    addEventListener("pointerdown", once, true); addEventListener("keydown", once, true);
+  }
+}
+function confetti() {
+  if (reducedMotion()) return;
+  const cv = document.createElement("canvas"); cv.className = "confetti"; cv.setAttribute("aria-hidden", "true");
+  document.body.appendChild(cv);
+  const dpr = Math.min(2, devicePixelRatio || 1), W = innerWidth, Hh = innerHeight, cx = cv.getContext("2d");
+  cv.width = W * dpr; cv.height = Hh * dpr; cx.scale(dpr, dpr);
+  const cols = ["#f2c94c", "#b8f25c", "#36d3c2", "#ffffff", "#e8b36a"], N = W < 600 ? 70 : 130;
+  const ps = Array.from({ length: N }, (_, i) => { const left = i % 2 === 0, a = (left ? -60 : -120) * Math.PI / 180 + (Math.random() - .5) * 0.9, v = 9 + Math.random() * 8;
+    return { x: left ? -10 : W + 10, y: Hh * 0.55, vx: Math.cos(a) * v * (W < 600 ? .7 : 1), vy: Math.sin(a) * v * 1.25, w: 5 + Math.random() * 5, h: 8 + Math.random() * 6,
+      r: Math.random() * 6, vr: (Math.random() - .5) * 0.35, c: cols[i % cols.length], wob: Math.random() * 6 }; });
+  const start = performance.now();
+  (function frame(now) {
+    const t = now - start; cx.clearRect(0, 0, W, Hh);
+    ps.forEach(p => { p.vy += 0.32; p.vx *= 0.985; p.vy *= 0.985; p.x += p.vx; p.y += p.vy; p.r += p.vr; p.wob += 0.15;
+      cx.save(); cx.globalAlpha = Math.max(0, Math.min(1, (3200 - t) / 700)); cx.translate(p.x, p.y); cx.rotate(p.r); cx.scale(1, Math.cos(p.wob));
+      cx.fillStyle = p.c; cx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); cx.restore(); });
+    if (t < 3200) requestAnimationFrame(frame); else cv.remove();
+  })(start);
+}
+function celebrate(big, test) {
+  if (prefs.confetti !== false || test) confetti();
+  if (prefs.sound) chime(big && big.every(e => ["drop", "lucky", "dry"].includes(e.type)) ? "drop" : "big");
+  if (!big || !big.length) return;
+  const first = big[0], more = big.length - 1;
+  const el = document.createElement("div"); el.className = "cele"; el.setAttribute("role", "status");
+  el.innerHTML = "<span aria-hidden='true'>🎉</span><span><b>" + nameHtml(first.p) + "</b> " + first.html.replace(/<img[^>]*>/g, "") +
+    (more ? " <span class='muted'>and " + more + " more big moment" + (more > 1 ? "s" : "") + "</span>" : "") + "</span><button type='button' class='x' aria-label='Close'>✕</button>";
+  document.body.appendChild(el);
+  requestAnimationFrame(() => el.classList.add("on"));
+  const close = () => { el.classList.remove("on"); setTimeout(() => el.remove(), 400); };
+  el.addEventListener("click", ev => { if (!ev.target.closest(".x")) { location.hash = ""; $("timeline").scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "start" }); } close(); });
+  setTimeout(close, 8000);
 }
 
 /* ---------- collection log over time (TempleOSRS) ---------- */
