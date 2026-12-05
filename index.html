@@ -459,7 +459,7 @@
   .drop .r { color: var(--gold); font-weight: 700; text-align: right; }
   .drop small { color: var(--muted); font-size: 12px; }
   .drop small:last-child { text-align: right; }
-  .drys { display: flex; flex-direction: column; }
+  .drys { display: flex; flex-direction: column; max-height: 760px; overflow-y: auto; }
   .dry { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; padding: 10px 2px; border-top: 1px solid var(--line); }
   .dry:first-child { border-top: 0; }
   .dry .dn { display: flex; align-items: center; min-width: 0; }
@@ -470,6 +470,21 @@
   .dry .dv b { color: var(--dc); }
   .dry .dbar { grid-column: 1 / -1; height: 5px; border-radius: 99px; background: var(--line); overflow: hidden; }
   .dry .dbar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, hsl(110 72% 58%), var(--dc)); }
+  .dry .drymore { font-size: 13px; font-weight: 500; margin-left: 4px; }
+  .dry .dmore { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; color: var(--text-2); padding: 2px 0 2px 30px; }
+  .dry .dmore small { flex-basis: 100%; }
+  .dry .dmore span { display: inline-flex; align-items: center; }
+  .dryinfo { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 10px; }
+  .dryinfo summary { cursor: pointer; color: var(--lime); font-size: 14px; font-weight: 600; }
+  .dryinfo .note { margin: 8px 0; }
+  .dinfo { display: flex; flex-direction: column; max-height: 420px; overflow-y: auto; }
+  .dinfo > div { display: flex; flex-direction: column; gap: 4px; padding: 8px 2px; border-top: 1px solid var(--line); font-size: 13px; }
+  .dinfo > div:first-child { border-top: 0; }
+  .dinfo > div > span { display: flex; flex-wrap: wrap; gap: 2px 14px; color: var(--text-2); }
+  .dinfo small { color: var(--muted); }
+  .dinfo .got { color: var(--lime); }
+  .dryboard .dryinfo { margin: 4px 8px 0; }
+  .dry[hidden], .dry .dmore[hidden] { display: none; }
   .dryboard { margin-top: 16px; }
   .dryboard .drys { padding: 4px 6px 8px; }
   .medals { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -1845,22 +1860,45 @@ function dryList(slug) {
 }
 // Colour from green (lucky so far) through gold (about the rate) to red (very dry).
 const dryColor = x => "hsl(" + Math.round(Math.max(0, Math.min(110, 110 - (x - 0.5) * 44))) + " 72% 58%)";
-const dryX = x => (x >= 10 ? Math.round(x) : x.toFixed(1)) + "×";
-const dryPct = p => p >= 0.995 ? "99%+" : Math.round(p * 100) + "%";
+const dryX = x => (x >= 10 ? Math.round(x) : x < 0.1 ? "<0.1" : x.toFixed(1)) + "×";
+const dryPct = p => p >= 0.995 ? "99%+" : p < 0.01 ? "<1%" : Math.round(p * 100) + "%";
 function dryRow(d, p) {
   const ic = "<img class='wicon sm' src='" + wikiFile(d.item) + "' alt='' loading='lazy' referrerpolicy='no-referrer' onerror='this.remove()'>";
-  return "<div class='dry' style='--dc:" + dryColor(d.x) + "'><span class='dn'>" + ic + "<span><b title='" + esc(listText([d.item].concat(d.more || []))) + "'>" + esc(d.item) + (d.more && d.more.length ? " <span class='muted' style='font-weight:500'>+" + d.more.length + " more</span>" : "") + "</b><small>" + (p ? nameLink(p) + " · " : "") + fmt(d.kc) + " " + esc(d.label) + " kc" + (d.est ? " · estimate" : "") + "</small></span></span>" +
+  return "<div class='dry' style='--dc:" + dryColor(d.x) + "'><span class='dn'>" + ic + "<span><b title='" + esc(listText([d.item].concat(d.more || []))) + "'>" + esc(d.item) + (d.more && d.more.length ? " <button type='button' class='linkbtn drymore' aria-expanded='false'>+" + d.more.length + " more</button>" : "") + "</b><small>" + (p ? nameLink(p) + " · " : "") + fmt(d.kc) + " " + esc(d.label) + " kc" + (d.est ? " · estimate" : "") + "</small></span></span>" +
     "<span class='dv num'><b>" + dryX(d.x) + " dry</b><small>drier than " + dryPct(d.pct) + "</small></span>" +
-    "<span class='dbar' role='img' aria-label='" + esc("Drier than " + dryPct(d.pct) + " of players") + "'><i style='width:" + (d.pct * 100).toFixed(1) + "%'></i></span></div>";
+    "<span class='dbar' role='img' aria-label='" + esc("Drier than " + dryPct(d.pct) + " of players") + "'><i style='width:" + (d.pct * 100).toFixed(1) + "%'></i></span>" +
+    (d.more && d.more.length ? "<div class='dmore' hidden><small>Same boss and rate, so the same numbers:</small>" + d.more.map(n => "<span>" + dryImg(n) + esc(n) + "</span>").join("") + "</div>" : "") + "</div>";
 }
+const dryImg = n => "<img class='wicon xs' src='" + wikiFile(n) + "' alt='' loading='lazy' referrerpolicy='no-referrer' onerror='this.remove()'>";
+const rateTxt = n => "1/" + fmt(n);
+// "Which items count?": every tracked boss with its uniques and rates; with a player, the ones they have are ticked.
+function dryInfo(slug) {
+  const have = slug && (H.clogs || {})[slug] ? new Set(Object.keys(H.clogs[slug].items || {}).map(id => dryKey(itemName(id)))) : null;
+  return "<details class='dryinfo'><summary>Which items count?</summary><p class='note'>Boss uniques and pets, with the drop rate per kill from the OSRS Wiki" + (have ? ". ✓ = already in your log" : "") +
+    ". Items that drop almost everywhere (Dragon warhammer, zenytes) and non-boss logs (skilling, minigames, clues) are left out.</p><div class='dinfo'>" +
+    DRY_TABLE.map(t => "<div><b>" + topicIcon(t[1][0], "xs") + esc(t[0]) + (isRaidTable(t) ? " <span class='muted' style='font-weight:500'>(estimate)</span>" : "") + "</b><span>" +
+      t[2].map(([n, r]) => "<span class='" + (have && have.has(dryKey(n)) ? "got" : "") + "'>" + (have && have.has(dryKey(n)) ? "✓ " : "") + esc(n) + " <small>" +
+        (Array.isArray(r) ? r.map((x, i) => rateTxt(x) + " " + esc(t[1][i].replace(/^The /, ""))).join(", ") : rateTxt(r)) + "</small></span>").join("") + "</span></div>").join("") +
+    "</div></details>";
+}
+// One click handler for every dry streak list: "+N more" and "Show all".
+document.addEventListener("click", ev => {
+  const m = ev.target.closest(".drymore");
+  if (m) { const box = m.closest(".dry").querySelector(".dmore"), open = box.hidden; box.hidden = !open; m.setAttribute("aria-expanded", String(open)); return; }
+  const a = ev.target.closest(".dryall");
+  if (a) { const rows = a.closest(".card").querySelectorAll(".dry.dextra"), open = rows[0] && rows[0].hidden;
+    rows.forEach(r => r.hidden = !open); a.setAttribute("aria-expanded", String(open)); a.textContent = open ? "Show less" : a.dataset.label; }
+});
 const DRY_NOTE = "“2× dry” means twice the drop rate in kills without the item. Kill counts come from the hiscores (they only show after a minimum), the log from TempleOSRS, rates from the OSRS Wiki. Raid items are estimates.";
 function dryCard(slug) {
   const list = dryList(slug), s = syncInfo(slug);
   if (!list) return "<article class='card'><h3>Dry streaks</h3><p class='empty-note' style='display:flex;gap:8px;align-items:flex-start'>" + syncSvg(s.k) + "<span>" +
     esc(s.k === "none" ? "Needs a TempleOSRS sync: without the collection log we can't tell which uniques are still missing. " + SYNC_HOW : "The last TempleOSRS sync is older than our snapshots, so the kill counts don't match the log. Sync again to see the dry streaks.") + "</span></p></article>";
   return "<article class='card'><div class='ch'><h3>Dry streaks</h3><span class='muted' style='font-size:13px'>" + (list.length ? list.reduce((n, d) => n + 1 + d.more.length, 0) + " uniques still missing" : "") + "</span></div>" +
-    (list.length ? "<div class='drys'>" + list.slice(0, 5).map(d => dryRow(d)).join("") + "</div>" : "<p class='empty-note'>No missing uniques at the bosses we track. Spooned.</p>") +
-    (s.k === "old" ? "<p class='note'>" + esc(s.text) + ": kill counts are from that day.</p>" : "") + "<p class='note' style='margin-top:10px'>" + esc(DRY_NOTE) + "</p></article>";
+    (list.length ? "<div class='drys'>" + list.map((d, i) => i < 5 ? dryRow(d) : dryRow(d).replace("<div class='dry'", "<div hidden class='dry dextra'")).join("") + "</div>" +
+      (list.length > 5 ? "<p class='bfoot' style='margin-top:6px'><button type='button' class='linkbtn dryall' aria-expanded='false' data-label='Show all " + list.length + " rows'>Show all " + list.length + " rows</button></p>" : "")
+      : "<p class='empty-note'>No missing uniques at the bosses we track. Spooned.</p>") +
+    (s.k === "old" ? "<p class='note'>" + esc(s.text) + ": kill counts are from that day.</p>" : "") + "<p class='note' style='margin-top:10px'>" + esc(DRY_NOTE) + "</p>" + dryInfo(slug) + "</article>";
 }
 // Main page: the three driest player-item pairs of the clan.
 function renderDryBoard() {
@@ -1871,7 +1909,7 @@ function renderDryBoard() {
   host.hidden = !all.length && !Object.keys(H.clogs || {}).length;
   host.innerHTML = "<div class='card-top'><div><h3>Driest of " + esc(H.clan || "Cape CC") + "</h3><div class='what'>Uniques still missing, against the kill count</div></div></div>" +
     (all.length ? "<div class='drys'>" + all.slice(0, 3).map(x => dryRow(x.d, x.p)).join("") + "</div>" : "<p class='empty-note'>No dry streaks yet.</p>") +
-    (off.length ? "<p class='bfoot'><span>Not counted (no recent TempleOSRS sync): " + esc(listText(off)) + "</span></p>" : "");
+    (off.length ? "<p class='bfoot'><span>Not counted (no recent TempleOSRS sync): " + esc(listText(off)) + "</span></p>" : "") + dryInfo(null);
 }
 // Timeline: a tracked unique that finally dropped, with the kill count of that day.
 function dryEvents(add) {
