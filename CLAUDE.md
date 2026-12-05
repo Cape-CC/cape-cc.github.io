@@ -15,11 +15,11 @@ It is hosted on GitHub Pages and updated every hour by a GitHub Action. Not affi
   It then rebuilds `data/history.json`, which the page reads; `updated` is the time of the last change. `history.json` has `clogs` (per player slug: `total`, `of`, `checked`, `changed`,
   `items` as item id -> [count, date, category], `recent` drops with a `notable` flag) and `clogNames` (item id -> name). Items from a player's first sync all carry that sync date;
   only `recent` has real drop dates. Old snapshots without a player name in the file name belong to `iron poedie`.
-- `index.html` is the whole site: a hero with the monthly competition and its podium (top 3), five leaderboards, Clan insights (rivalry watch, milestone radar, clan pulse) and a per-player progress chart. Plain HTML/JS, Chart.js from a CDN, no build step. The hero image is `assets/hydra-banner.jpg`, supplied by the owner.
+- `index.html` is the whole site: a hero with the monthly competition and its podium (top 3, with places 4+ underneath; players without progress are left out), five leaderboards, Clan insights (rivalry watch, milestone radar, clan pulse) and a per-player progress chart. Plain HTML/JS, Chart.js from a CDN, no build step. The hero image is `assets/hydra-banner.jpg`, supplied by the owner.
 - `competition.json` holds the current competition, one per calendar month (`name`, `metric`, `month` as `YYYY-MM`; old `start`/`end` files still work). Metrics: `xp`, `skill:<Skill>`, `activity:<Name>`, `raids`, `bosses`, `clogs`, `level`.
 
 ## Drop of the month
-A small strip in the hero with two winners for the Dutch calendar month: the rarest drop and the most valuable drop. A drop is a new item or a higher count
+Two small podiums (top 3, best drop per player) in a panel next to the competition podium, for for the Dutch calendar month: the rarest drop and the most valuable drop. A drop is a new item or a higher count
 between two TempleOSRS snapshots of a player (so only synced players, and never items from a first sync). `fetch_stats.py` (`find_drops`) works these out;
 `history.json` has `drops` (this and last month: `p`, `id`, `d` date, `q`, `n` = 1 in n, `src`, `gp`). Rates come from the OSRS Wiki drop tables
 (`dropsline` bucket), chosen by the item's collection log category: clue items use the casket of that tier, raid purples are the Wiki's per-purple rate
