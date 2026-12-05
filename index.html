@@ -700,7 +700,7 @@ async function renderCompetition() {
     else if (meRow >= 0 && meRow < 3 && rows[meRow].v > 0) rest += "<p class='small'>You are number " + (meRow + 1) + ". Keep it up!</p>";
     if (others.length) rest += "<div class='others'>" + others.map((x, i) => "<div class='r" + rowMark(x.p.slug) + "'><span class='n'>" + (onPodium.size + i + 1) + "</span>" +
       "<span class='ini' aria-hidden='true'>" + esc(initials(x.p.name)) + "</span><span class='who'>" + nameHtml(x.p) + "</span><b class='num'>+" + short(x.v) + "</b></div>").join("") + "</div>";
-    if (onPodium.size) rest += "<p class='small'>Counted from " + esc(niceDate(base.date < w.start ? w.start : base.date)) + " to " + esc(niceDate(fin.date)) + ".</p>";
+    if (onPodium.size) rest += "<p class='small'>Counted from " + esc(niceDate(base.date < w.start ? w.start : addDays(base.date, 1))) + " to " + esc(niceDate(fin.date)) + ".</p>";
   }
   rest += "<div class='actions'><a class='btn primary slim' href='#prog' id='compFollow'>Follow my progress</a><a class='btn slim' href='#setup'>Next month</a></div>";
   $("rest").innerHTML = rest;
