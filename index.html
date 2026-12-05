@@ -1814,10 +1814,12 @@ const DRY_ITEMS = (() => { const m = {};
 // How dry a kill count is: x = expected drops (kc / rate, added up over every source), and the chance
 // that you would have had the item by now, 1 - (1 - 1/rate)^kc, which is "drier than X% of players".
 function dryness(day, slug, key) {
-  const it = DRY_ITEMS[key]; let x = 0, logMiss = 0, kc = 0, boss = "", best = 0, est = false;
+  const it = DRY_ITEMS[key], bosses = []; let x = 0, logMiss = 0, kc = 0, boss = "", best = 0, est = false;
   it.src.forEach(s => s.kc.forEach(([n, r]) => { const k = act(day, slug, n); if (!k || !r) return;
-    x += k / r; logMiss += k * Math.log1p(-1 / r); kc += k; if (k / r > best) { best = k / r; boss = s.boss; } est = est || s.raid; }));
-  return x > 0 ? { item: it.item, key, boss, kc, x, pct: 1 - Math.exp(logMiss), est } : null;
+    x += k / r; logMiss += k * Math.log1p(-1 / r); kc += k; if (k / r > best) { best = k / r; boss = s.boss; } est = est || s.raid;
+    if (!bosses.includes(s.boss)) bosses.push(s.boss); }));
+  // boss = the source that counts most (for grouping); label names every boss that counts.
+  return x > 0 ? { item: it.item, key, boss, bosses, label: listText(bosses), kc, x, pct: 1 - Math.exp(logMiss), est } : null;
 }
 // The KC that goes with the collection log: the snapshot of the day of the last TempleOSRS sync
 // (a later kill may already have dropped the item). Null when the player did not sync, or synced before tracking.
@@ -1836,7 +1838,7 @@ function dryList(slug) {
   const out = [], by = {};
   // Items of one boss with the same rate (the three noxious pieces) share one row.
   Object.keys(DRY_ITEMS).filter(k => !have.has(k)).map(k => dryness(day, slug, k)).filter(Boolean).forEach(d => {
-    const g = d.boss + "|" + d.x.toFixed(6);
+    const g = d.label + "|" + d.x.toFixed(6);
     if (by[g]) by[g].more.push(d.item); else out.push(by[g] = Object.assign(d, { more: [] }));
   });
   return out.sort((a, b) => b.x - a.x);
@@ -1847,7 +1849,7 @@ const dryX = x => (x >= 10 ? Math.round(x) : x.toFixed(1)) + "×";
 const dryPct = p => p >= 0.995 ? "99%+" : Math.round(p * 100) + "%";
 function dryRow(d, p) {
   const ic = "<img class='wicon sm' src='" + wikiFile(d.item) + "' alt='' loading='lazy' referrerpolicy='no-referrer' onerror='this.remove()'>";
-  return "<div class='dry' style='--dc:" + dryColor(d.x) + "'><span class='dn'>" + ic + "<span><b title='" + esc(listText([d.item].concat(d.more || []))) + "'>" + esc(d.item) + (d.more && d.more.length ? " <span class='muted' style='font-weight:500'>+" + d.more.length + " more</span>" : "") + "</b><small>" + (p ? nameLink(p) + " · " : "") + fmt(d.kc) + " " + esc(d.boss) + " kc" + (d.est ? " · estimate" : "") + "</small></span></span>" +
+  return "<div class='dry' style='--dc:" + dryColor(d.x) + "'><span class='dn'>" + ic + "<span><b title='" + esc(listText([d.item].concat(d.more || []))) + "'>" + esc(d.item) + (d.more && d.more.length ? " <span class='muted' style='font-weight:500'>+" + d.more.length + " more</span>" : "") + "</b><small>" + (p ? nameLink(p) + " · " : "") + fmt(d.kc) + " " + esc(d.label) + " kc" + (d.est ? " · estimate" : "") + "</small></span></span>" +
     "<span class='dv num'><b>" + dryX(d.x) + " dry</b><small>drier than " + dryPct(d.pct) + "</small></span>" +
     "<span class='dbar' role='img' aria-label='" + esc("Drier than " + dryPct(d.pct) + " of players") + "'><i style='width:" + (d.pct * 100).toFixed(1) + "%'></i></span></div>";
 }

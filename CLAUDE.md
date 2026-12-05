@@ -30,7 +30,7 @@ Until someone gets a drop this month, last month's winners are shown.
 ## Dry streaks
 How dry a player is on the boss uniques they still miss, worked out in the browser (`dryList` in `index.html`). `DRY_TABLE` lists per boss the hiscores
 KC names and the uniques with their rate (1 in N per kill, from the OSRS Wiki; raid items are estimates with the same purple chances as `RAID_PURPLE`).
-Dryness = KC / rate (added up when an item has more sources), and "drier than X%" = 1 − (1 − 1/rate)^KC. Only for players with a TempleOSRS sync since
+Dryness = KC / rate, added up over every boss that drops the item (Draconic visage: Vorkath and KBD; the row then names both), and "drier than X%" = 1 − (1 − 1/rate)^KC. Only for players with a TempleOSRS sync since
 tracking started; the KC is taken from the snapshot of the sync day. Items of one boss with the same rate share a row. Shown as "Dry streaks" on the
 player page (top 5), "Driest of Cape CC" under the leaderboards (top 3), a card on the compare page (driest item on shared bosses) and a
 "Finally!" timeline line when a tracked unique drops at 1× the rate or more. Add or fix bosses in `DRY_TABLE`.
