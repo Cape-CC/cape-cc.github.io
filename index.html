@@ -75,7 +75,11 @@
   .pill.off i { background: var(--muted); }
   .hero h1 { font-size: clamp(40px, 7vw, 68px); line-height: 1; letter-spacing: -.035em; font-weight: 700; text-shadow: 0 2px 24px rgba(0,0,0,.4); }
   .hero .lead { margin: 12px 0 0; font-size: 18px; color: var(--text-2); max-width: 640px; }
-  .stage { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-end; }
+  .stage { display: grid; grid-template-columns: minmax(0, 640px) minmax(0, 400px); justify-content: space-between; gap: 28px 40px; align-items: end; }
+  .stage.solo { grid-template-columns: minmax(0, 640px); }
+  .standing { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  .standing .podium { flex: none; max-width: none; }
+  @media (max-width: 1000px) { .stage, .stage.solo { grid-template-columns: minmax(0, 1fr); } }
   .podium { flex: 1 1 480px; max-width: 640px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: end; }
   .step { display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 0; text-align: center; }
   .avatar { border-radius: 50%; display: grid; place-items: center; font-weight: 700; color: var(--bg); border: 3px solid var(--bg); }
@@ -91,32 +95,40 @@
   .p3 .block { height: 92px; font-size: 30px; color: var(--bronze); background: linear-gradient(180deg, rgba(208,138,82,.38), rgba(208,138,82,.08)); border: 1px solid rgba(208,138,82,.45); }
   .step.empty .avatar { background: var(--surface-2); color: var(--muted); box-shadow: 0 0 0 2px var(--line-2); }
   .step.empty b { color: var(--muted); font-weight: 500; }
-  .rest { flex: 1 1 320px; max-width: 440px; background: rgba(12,35,40,.88); border: 1px solid var(--line-2); border-radius: 20px; padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 2px; }
-  .rest .r { display: flex; align-items: center; gap: 12px; padding: 7px 4px; }
-  .rest .r .n { width: 22px; color: var(--muted); font-weight: 600; }
-  .rest .r .ini { width: 34px; height: 34px; flex: none; border-radius: 50%; background: var(--line); display: grid; place-items: center; font-size: 13px; font-weight: 600; }
-  .rest .r .who { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .rest .r.you { background: rgba(184,242,92,.08); border-radius: 12px; }
-  .rest .actions { display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
-  .rest .small { color: var(--muted); font-size: 13px; margin: 6px 4px 0; }
+  .rest { background: rgba(12,35,40,.86); border: 1px solid var(--line-2); border-radius: 0 0 18px 18px; margin-top: -14px; padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 10px; }
+  .rest .others { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 4px 12px; }
+  .rest .r { display: flex; align-items: center; gap: 10px; padding: 5px 6px; min-width: 0; }
+  .rest .r .n { width: 20px; flex: none; color: var(--muted); font-weight: 600; font-size: 14px; text-align: right; }
+  .rest .r .ini { width: 28px; height: 28px; flex: none; border-radius: 50%; background: var(--line); display: grid; place-items: center; font-size: 11px; font-weight: 600; }
+  .rest .r .who { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; }
+  .rest .r b { font-size: 14px; color: var(--text-2); }
+  .rest .r.you { background: rgba(184,242,92,.08); border-radius: 10px; }
+  .rest .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  .rest .small { color: var(--muted); font-size: 13px; margin: 0 4px; }
 
-  /* drop of the month */
-  .dotm { display: flex; flex-wrap: wrap; align-items: stretch; gap: 10px; }
-  .dotm[hidden] { display: none; }
-  .dotm-h { display: flex; flex-direction: column; justify-content: center; padding-right: 6px; }
-  .dotm-h span { font: 600 12px var(--display); letter-spacing: .08em; text-transform: uppercase; color: var(--gold); }
-  .dotm-h small { color: var(--muted); font-size: 12px; }
-  .dcard { flex: 0 1 300px; min-width: 240px; display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 16px;
-           background: rgba(12,35,40,.88); border: 1px solid rgba(242,201,76,.38); box-shadow: 0 0 22px rgba(242,201,76,.10); }
-  .dcard.none { border-color: var(--line-2); box-shadow: none; }
-  .dcard .ic { width: 34px; height: 34px; flex: none; border-radius: 10px; display: grid; place-items: center; font-size: 17px; background: rgba(242,201,76,.14); color: var(--gold); }
-  .dcard.none .ic { background: var(--surface-2); color: var(--muted); }
-  .dcard .t { min-width: 0; line-height: 1.25; }
-  .dcard .k { font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
-  .dcard b { display: block; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .dcard.none b { color: var(--muted); font-weight: 500; }
-  .dcard .m { font-size: 13px; color: var(--text-2); }
-  .dcard .m em { font-style: normal; color: var(--gold); font-weight: 600; }
+  /* drop of the month: two small podiums */
+  .dotm { background: rgba(12,35,40,.86); border: 1px solid rgba(242,201,76,.32); border-radius: 20px; padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 16px; }
+  .dotm[hidden], .standing[hidden] { display: none; }
+  .dotm-h { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+  .dotm-h span { font: 600 13px var(--display); letter-spacing: .08em; text-transform: uppercase; color: var(--gold); }
+  .dotm-h small { color: var(--muted); font-size: 13px; }
+  .dotm .cat { display: flex; flex-direction: column; gap: 8px; }
+  .dotm .cat h3 { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .dotm .none { margin: 0; color: var(--muted); font-size: 14px; padding: 10px 12px; border: 1px dashed var(--line-2); border-radius: 12px; }
+  .mini { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; align-items: end; }
+  .mstep { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; text-align: center; }
+  .mstep .avatar { width: 34px; height: 34px; font-size: 12px; border-width: 2px; margin-bottom: 3px; }
+  .mstep b { font-size: 13px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mstep .it { font-size: 12px; color: var(--text-2); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mstep .v { font-size: 12px; font-weight: 600; color: var(--gold); }
+  .mstep .mb { width: 100%; border-radius: 10px 10px 0 0; display: flex; justify-content: center; padding-top: 4px; font: 700 15px var(--display); margin-top: 4px; }
+  .mstep.m1 .avatar { width: 40px; height: 40px; background: var(--gold); box-shadow: 0 0 0 2px var(--gold); }
+  .mstep.m2 .avatar { background: var(--silver); box-shadow: 0 0 0 2px var(--silver); }
+  .mstep.m3 .avatar { background: var(--bronze); box-shadow: 0 0 0 2px var(--bronze); }
+  .mstep.m1 .mb { height: 46px; color: var(--gold); background: linear-gradient(180deg, rgba(242,201,76,.35), rgba(242,201,76,.06)); border: 1px solid rgba(242,201,76,.4); }
+  .mstep.m2 .mb { height: 34px; color: var(--silver); background: linear-gradient(180deg, rgba(201,211,218,.3), rgba(201,211,218,.06)); border: 1px solid rgba(201,211,218,.3); }
+  .mstep.m3 .mb { height: 26px; color: var(--bronze); background: linear-gradient(180deg, rgba(208,138,82,.32), rgba(208,138,82,.06)); border: 1px solid rgba(208,138,82,.4); }
+  .mstep.empty .mb { opacity: .35; }
 
   /* buttons */
   .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 20px; border-radius: 999px; font-weight: 600; text-decoration: none; cursor: pointer;
@@ -314,10 +326,12 @@
       <h1 id="compTitle" style="margin-top:14px">Cape CC</h1>
       <p class="lead" id="compLead">Loading the latest snapshot…</p>
     </div>
-    <div class="dotm" id="dotm" aria-label="Drop of the month" hidden></div>
     <div class="stage" id="stage" hidden>
-      <div class="podium" id="podium" aria-label="Top three"></div>
-      <div class="rest" id="rest"></div>
+      <div class="standing">
+        <div class="podium" id="podium" aria-label="Top three"></div>
+        <div class="rest" id="rest"></div>
+      </div>
+      <aside class="dotm" id="dotm" aria-labelledby="dotmTitle" hidden></aside>
     </div>
   </div>
 </section>
@@ -651,6 +665,7 @@ async function renderCompetition() {
     pill.classList.add("off"); pillText.textContent = "No competition this month";
     $("compTitle").textContent = (H && H.clan) || "Cape CC";
     $("compLead").textContent = "Set one up below, under Competition setup.";
+    document.querySelector(".standing").hidden = true;  // no podium; Drop of the month can still show
     renderSetup(); return;
   }
   const { w, base, fin, rows } = compStandings(c);
@@ -664,7 +679,7 @@ async function renderCompetition() {
   $("compLead").textContent = "Most " + metricLabel(c.metric) + " from " + w.label + ". " +
     (running ? (left <= 1 ? "Last day!" : left + " days left.") : today < w.start ? "Starts " + niceDate(w.start) + "." : "");
 
-  $("stage").hidden = false;
+  $("stage").hidden = false; document.querySelector(".standing").hidden = false;
   const unit = metricUnit(c.metric);
   const top3 = [0, 1, 2].map(i => rows && rows[i] && rows[i].v > 0 ? rows[i] : null);
   const step = (x, cls, n) => "<div class='step " + cls + (x ? "" : " empty") + "'>" +
@@ -673,20 +688,21 @@ async function renderCompetition() {
     "<div class='block' aria-label='Place " + n + "'>" + n + "</div></div>";
   $("podium").innerHTML = step(top3[1], "p2", 2) + step(top3[0], "p1", 1) + step(top3[2], "p3", 3);
 
+  // Places 4 and lower sit under the podium; players without progress are left out.
   let rest = "";
   if (!rows) {
-    rest = "<p class='small' style='margin-top:0'>No standings yet. The first snapshot on or after " + esc(niceDate(w.start)) + " is the starting point.</p>";
+    rest = "<p class='small'>No standings yet. The first snapshot on or after " + esc(niceDate(w.start)) + " is the starting point.</p>";
   } else {
     const onPodium = new Set(top3.filter(Boolean).map(x => x.p.slug));
-    const others = rows.filter(x => !onPodium.has(x.p.slug));
-    rest = others.map((x, i) => "<div class='r" + rowMark(x.p.slug) + "'><span class='n'>" + (x.v > 0 ? onPodium.size + i + 1 : "–") + "</span>" +
-      "<span class='ini' aria-hidden='true'>" + esc(initials(x.p.name)) + "</span><span class='who'>" + nameHtml(x.p) + "</span><b class='num'>" +
-      (x.v > 0 ? "+" + short(x.v) : "0") + "</b></div>").join("");
+    const others = rows.filter(x => x.v > 0 && !onPodium.has(x.p.slug));
     const meRow = rows.findIndex(x => x.p.slug === me);
-    if (meRow >= 0 && meRow < 3 && rows[meRow].v > 0) rest = "<p class='small' style='margin:0 4px 6px'>You are number " + (meRow + 1) + ". Keep it up!</p>" + rest;
-    rest += "<p class='small'>Counted from " + esc(niceDate(base.date < w.start ? w.start : base.date)) + " to " + esc(niceDate(fin.date)) + ".</p>";
+    if (!onPodium.size) rest += "<p class='small'>Nobody has gained any " + esc(metricLabel(c.metric).replace(/ gained$/, "")) + " yet. The first to do so takes the top spot.</p>";
+    else if (meRow >= 0 && meRow < 3 && rows[meRow].v > 0) rest += "<p class='small'>You are number " + (meRow + 1) + ". Keep it up!</p>";
+    if (others.length) rest += "<div class='others'>" + others.map((x, i) => "<div class='r" + rowMark(x.p.slug) + "'><span class='n'>" + (onPodium.size + i + 1) + "</span>" +
+      "<span class='ini' aria-hidden='true'>" + esc(initials(x.p.name)) + "</span><span class='who'>" + nameHtml(x.p) + "</span><b class='num'>+" + short(x.v) + "</b></div>").join("") + "</div>";
+    if (onPodium.size) rest += "<p class='small'>Counted from " + esc(niceDate(base.date < w.start ? w.start : base.date)) + " to " + esc(niceDate(fin.date)) + ".</p>";
   }
-  rest += "<div class='actions'><a class='btn primary' href='#prog' id='compFollow'>Follow my progress</a><a class='btn' href='#setup'>Next month</a></div>";
+  rest += "<div class='actions'><a class='btn primary slim' href='#prog' id='compFollow'>Follow my progress</a><a class='btn slim' href='#setup'>Next month</a></div>";
   $("rest").innerHTML = rest;
   $("compFollow").addEventListener("click", () => {
     if (me && $("pPlayer").querySelector("option[value='" + me + "']")) $("pPlayer").value = me;
@@ -1230,32 +1246,41 @@ function navHighlight() {
   };
   addEventListener("scroll", onScroll, { passive: true }); onScroll();
 }
-// Drop of the month: the rarest drop (by its Wiki drop rate) and the most valuable drop (GE price
-// when we first saw it) of this Dutch calendar month. Until somebody gets a drop this month, last
+// Drop of the month: two small podiums for this Dutch calendar month, the rarest drop (by its Wiki
+// drop rate) and the most valuable drop (GE price when we first saw it). Each player counts once, with
+// their best drop; players without drops are left out. Until somebody gets a drop this month, last
 // month's winners are shown. Untradeable items (price 0) only compete for the rarest drop.
 const gpShort = v => v >= 1e9 ? (v / 1e9).toFixed(2).replace(/\.?0+$/, "") + "B" : v >= 1e6 ? (v / 1e6).toFixed(1).replace(/\.0$/, "") + "M"
   : v >= 1e3 ? Math.round(v / 1e3) + "K" : String(v);
 function renderDropOfMonth() {
   const box = $("dotm"), drops = H.drops || [];
-  if (!Object.keys(H.clogs || {}).length) { box.hidden = true; return; }
+  if (!Object.keys(H.clogs || {}).length) { box.hidden = true; $("stage").classList.add("solo"); return; }
   const ym = todayNL().slice(0, 7);
   const prevYm = (() => { const [y, m] = ym.split("-").map(Number); return m === 1 ? (y - 1) + "-12" : y + "-" + String(m - 1).padStart(2, "0"); })();
   let month = ym, list = drops.filter(d => d.d.slice(0, 7) === ym);
   if (!list.length && drops.some(d => d.d.slice(0, 7) === prevYm)) { month = prevYm; list = drops.filter(d => d.d.slice(0, 7) === prevYm); }
-  const best = (arr, key) => arr.filter(d => d[key] > 0).sort((a, b) => b[key] - a[key] || a.d.localeCompare(b.d))[0];
-  const rare = best(list, "n"), rich = best(list, "gp");
-  const who = slug => { const p = H.players.find(q => q.slug === slug); return p ? p.name : slug; };
+  const player = slug => H.players.find(q => q.slug === slug) || { slug, name: slug };
   const item = d => (H.clogNames || {})[d.id] || ("Item " + d.id);
-  const card = (kind, icon, d, value, title) => d
-    ? "<div class='dcard' title='" + esc(title) + "'><div class='ic' aria-hidden='true'>" + icon + "</div><div class='t'><div class='k'>" + kind + "</div><b>" + esc(item(d)) + "</b>" +
-      "<div class='m'><em>" + value + "</em> &middot; " + esc(who(d.p)) + " &middot; " + niceDate(d.d) + "</div></div></div>"
-    : "<div class='dcard none'><div class='ic' aria-hidden='true'>" + icon + "</div><div class='t'><div class='k'>" + kind + "</div><b>No drop yet</b>" +
-      "<div class='m'>Synced players only (TempleOSRS)</div></div></div>";
-  const monthName = MONTHS[Number(month.slice(5)) - 1] + (month === ym ? "" : " (last month)");
-  box.innerHTML = "<div class='dotm-h'><span>Drop of the month</span><small>" + monthName + "</small></div>" +
-    card("Rarest drop", "&#9670;", rare, rare ? "1/" + fmt(rare.n) : "", rare ? "Drop rate from the OSRS Wiki" + (rare.src ? " (" + rare.src + ")" : "") : "") +
-    card("Most valuable drop", "&#9679;", rich, rich ? gpShort(rich.gp) + " gp" : "", "Grand Exchange price (OSRS Wiki) when the drop was seen");
+  const top3 = key => {
+    const best = {};
+    list.filter(d => d[key] > 0).forEach(d => { const b = best[d.p]; if (!b || d[key] > b[key] || (d[key] === b[key] && d.d < b.d)) best[d.p] = d; });
+    return Object.values(best).sort((a, b) => b[key] - a[key] || a.d.localeCompare(b.d)).slice(0, 3);
+  };
+  const cat = (title, key, value, tip) => {
+    const t = top3(key);
+    if (!t.length) return "<div class='cat'><h3>" + title + "</h3><p class='none'>No drops yet this month.</p></div>";
+    const step = (d, n) => "<div class='mstep m" + n + (d ? "" : " empty") + "'" + (d ? " title='" + esc(item(d) + " · " + niceDate(d.d) + " · " + tip(d)) + "'" : "") + ">" +
+      (d ? "<span class='avatar' aria-hidden='true'>" + esc(initials(player(d.p).name)) + "</span><b>" + nameHtml(player(d.p)) + "</b>" +
+           "<span class='it'>" + esc(item(d)) + "</span><span class='v num'>" + value(d) + "</span>" : "") +
+      "<div class='mb' aria-label='Place " + n + "'>" + n + "</div></div>";
+    return "<div class='cat'><h3>" + title + "</h3><div class='mini'>" + step(t[1], 2) + step(t[0], 1) + step(t[2], 3) + "</div></div>";
+  };
+  box.innerHTML = "<div class='dotm-h'><span id='dotmTitle'>Drop of the month</span><small>" + MONTHS[Number(month.slice(5)) - 1] + (month === ym ? "" : " (last month)") + "</small></div>" +
+    cat("Rarest drop", "n", d => "1/" + fmt(d.n), d => "drop rate from the OSRS Wiki" + (d.src ? " (" + d.src + ")" : "")) +
+    cat("Most valuable drop", "gp", d => gpShort(d.gp) + " gp", () => "Grand Exchange price (OSRS Wiki) when the drop was seen");
   box.hidden = false;
+  $("stage").classList.remove("solo");
+  $("stage").hidden = false;
 }
 fetch("data/history.json", { cache: "no-store" }).then(r => r.json()).then(h => {
   H = h;
