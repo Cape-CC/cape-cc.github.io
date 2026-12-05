@@ -1005,16 +1005,23 @@ function timelineEvents() {
       const s = p.slug;
       if (!hasData(a, s) || !hasData(b, s)) return;
       // levels: one line per player per day, 99s on their own
-      const ups = [];
+      const ups = [], big2m = [];
       Object.keys(pd(b, s).lv || {}).forEach(k => {
         if (k === "Overall") return;
-        const la = lv(a, s, k), lb = lv(b, s, k);
-        if (!la || lb <= la) return;
-        if (lb >= 99) add(when, p, "skill99", "reached <b>99 " + esc(k) + "</b>", true);
-        else ups.push("<b>" + esc(k) + " " + lb + "</b>" + (lb - la > 1 ? " <span class='muted'>(+" + (lb - la) + ")</span>" : ""));
-        if (xp(a, s, k) < 2e8 && xp(b, s, k) >= 2e8) add(when, p, "skill99", "hit <b>200M " + esc(k) + " XP</b>", true);
+        const la = lv(a, s, k), lb = lv(b, s, k), xa = xp(a, s, k), xb = xp(b, s, k);
+        if (!la) return;
+        if (lb > la) {
+          if (lb >= 99) add(when, p, "skill99", "reached <b>99 " + esc(k) + "</b>", true);
+          else ups.push("<b>" + esc(k) + " " + lb + "</b>" + (lb - la > 1 ? " <span class='muted'>(+" + (lb - la) + ")</span>" : ""));
+        }
+        if (xa < 2e8 && xb >= 2e8) add(when, p, "skill99", "hit <b>200M " + esc(k) + " XP</b>", true);
+        else if (lb >= 99 && xb > xa) { // after 99: every 2M xp (14M, 16M, ...); 200M has its own gold line
+          const t = Math.floor(xb / 2e6) * 2e6;
+          if (t >= 14e6 && t > xa) big2m.push("<b>" + t / 1e6 + "M " + esc(k) + "</b>");
+        }
       });
       if (ups.length) add(when, p, "level", "levelled up " + listText(ups));
+      if (big2m.length) add(when, p, "xp", "passed " + listText(big2m) + " XP");
       const ta = lv(a, s, "Overall"), tb = lv(b, s, "Overall"), skills = Object.keys(pd(b, s).lv || {}).filter(k => k !== "Overall").length;
       if (skills && tb >= skills * 99 && ta < skills * 99) add(when, p, "total", "<b>maxed their account</b>, total level " + fmt(tb), true);
       else { const t = TOTAL_STEPS.filter(x => x > ta && x <= tb).pop(); if (t) add(when, p, "total", "passed <b>" + fmt(t) + " total level</b>", t >= 2000); }
