@@ -30,12 +30,12 @@ Until someone gets a drop this month, last month's winners are shown.
 ## Dry streaks
 How dry a player is on the boss uniques they still miss, worked out in the browser (`dryList` in `index.html`). `DRY_TABLE` lists per boss the hiscores
 KC names and the uniques with their rate (1 in N per kill, from the OSRS Wiki; raid items are estimates with the same purple chances as `RAID_PURPLE`).
-Dryness = KC / rate, added up over every boss that drops the item (Draconic visage: Vorkath and KBD; the row then names both), and "drier than X%" = 1 − (1 − 1/rate)^KC. Only for players with a TempleOSRS sync since
+Dryness = KC / rate, added up over every boss that drops the item (Virtus: Duke and Vardorvis; the row then names both), and "drier than X%" = 1 − (1 − 1/rate)^KC. Only for players with a TempleOSRS sync since
 tracking started; the KC is taken from the snapshot of the sync day. Items of one boss with the same rate share a row ("+N more" opens them); the player card has "Show all rows" and both cards have "Which items count?" with every tracked boss, item and rate. Shown as "Dry streaks" on the
 player page (top 5), "Driest of Cape CC" under the leaderboards (top 3), a card on the compare page (driest item on shared bosses) and a
-"Finally!" timeline line when a tracked unique drops at 1× the rate or more. Add or fix bosses in `DRY_TABLE`.
+"Finally!" timeline line when a tracked unique drops at 1× the rate or more. Add or fix bosses in `DRY_TABLE`. Items that also drop from ordinary (slayer) monsters without a hiscores KC are left out of the table (Occult necklace, Kraken tentacle, Granite maul, Smoke battlestaff, Dragon chainbody, Draconic visage, Uncut onyx).
 Lucky drops are the other side (`luckList`): for items a player has, expected = the same KC / rate sum, count from TempleOSRS, "N× expected" and
-"luckier than X%" = 1 − P(at least that many) (Poisson). Items that also drop outside the tracked bosses are skipped (`LUCK_SKIP`). Shown as "Lucky drops"
+"luckier than X%" = 1 − P(at least that many) (Poisson). Shown as "Lucky drops"
 on the player page and "Luckiest of Cape CC" next to "Driest" on the main page; a gold "Lucky!" timeline line when a tracked unique's first copy drops at 0.1× the rate or less.
 
 ## Player pages, compare and archive

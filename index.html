@@ -1789,16 +1789,17 @@ function dropsHtml(slug) {
 // Boss uniques with their drop rate (1 in N per kill), from the OSRS Wiki drop tables. An entry is
 // [label, hiscores KC names, items]; an item's rate is one number, or a list with one rate per KC name.
 // Raid rates are estimates: the Wiki's share of each purple times an assumed personal purple chance
-// (CoX 1/29, ToB 1/36, ToA 1/25, the same as Drop of the month). Add or fix bosses here.
+// (CoX 1/29, ToB 1/36, ToA 1/25, the same as Drop of the month). Only items whose every source has a kill count on the
+// hiscores: Occult necklace, Kraken tentacle, Granite maul and the like also drop from slayer monsters, so they are left out. Add or fix bosses here.
 const DRY_TABLE = [
-  ["Vorkath", ["Vorkath"], [["Vorkath's head", 50], ["Draconic visage", 5000], ["Skeletal visage", 5000], ["Jar of decay", 3000], ["Vorki", 3000]]],
-  ["Zulrah", ["Zulrah"], [["Tanzanite fang", 512], ["Magic fang", 512], ["Serpentine visage", 512], ["Uncut onyx", 512], ["Tanzanite mutagen", 6554], ["Magma mutagen", 6554], ["Jar of swamp", 3000], ["Pet snakeling", 4000]]],
+  ["Vorkath", ["Vorkath"], [["Vorkath's head", 50], ["Skeletal visage", 5000], ["Jar of decay", 3000], ["Vorki", 3000]]],
+  ["Zulrah", ["Zulrah"], [["Tanzanite fang", 512], ["Magic fang", 512], ["Serpentine visage", 512], ["Tanzanite mutagen", 6554], ["Magma mutagen", 6554], ["Jar of swamp", 3000], ["Pet snakeling", 4000]]],
   ["Cerberus", ["Cerberus"], [["Primordial crystal", 520], ["Pegasian crystal", 520], ["Eternal crystal", 520], ["Smouldering stone", 520], ["Jar of souls", 2000], ["Hellpuppy", 3000]]],
   ["Alchemical Hydra", ["Alchemical Hydra"], [["Hydra's eye", 181], ["Hydra's fang", 181], ["Hydra's heart", 181], ["Hydra tail", 513], ["Hydra leather", 514], ["Hydra's claw", 1001], ["Jar of chemicals", 2000], ["Ikkle hydra", 3000]]],
   ["Araxxor", ["Araxxor"], [["Noxious point", 200], ["Noxious blade", 200], ["Noxious pommel", 200], ["Araxyte fang", 600], ["Nid", 3000]]],
-  ["Kraken", ["Kraken"], [["Kraken tentacle", 400], ["Trident of the seas", 512], ["Jar of dirt", 1000], ["Pet kraken", 3000]]],
-  ["Thermonuclear Smoke Devil", ["Thermonuclear Smoke Devil"], [["Occult necklace", 350], ["Smoke battlestaff", 512], ["Dragon chainbody", 2000], ["Jar of smoke", 2000], ["Pet smoke devil", 3000]]],
-  ["Grotesque Guardians", ["Grotesque Guardians"], [["Granite maul", 250], ["Granite gloves", 500], ["Granite ring", 500], ["Granite hammer", 750], ["Black tourmaline core", 1000], ["Jar of stone", 5000], ["Noon", 3000]]],
+  ["Kraken", ["Kraken"], [["Trident of the seas", 512], ["Jar of dirt", 1000], ["Pet kraken", 3000]]],
+  ["Thermonuclear Smoke Devil", ["Thermonuclear Smoke Devil"], [["Jar of smoke", 2000], ["Pet smoke devil", 3000]]],
+  ["Grotesque Guardians", ["Grotesque Guardians"], [["Granite gloves", 500], ["Granite ring", 500], ["Granite hammer", 750], ["Black tourmaline core", 1000], ["Jar of stone", 5000], ["Noon", 3000]]],
   ["Sarachnis", ["Sarachnis"], [["Sarachnis cudgel", 384], ["Jar of eyes", 2000], ["Sraracha", 3000]]],
   ["Phantom Muspah", ["Phantom Muspah"], [["Ancient icon", 50], ["Venator shard", 100], ["Muphin", 2500]]],
   ["The Royal Titans", ["The Royal Titans"], [["Fire element staff crown", 75], ["Ice element staff crown", 75], ["Bran", 3000]]],
@@ -1813,8 +1814,8 @@ const DRY_TABLE = [
   ["Dagannoth Rex", ["Dagannoth Rex"], [["Berserker ring", 128], ["Warrior ring", 128], ["Pet dagannoth rex", 5000]]],
   ["Dagannoth Prime", ["Dagannoth Prime"], [["Seers ring", 128], ["Pet dagannoth prime", 5000]]],
   ["Dagannoth Supreme", ["Dagannoth Supreme"], [["Archers ring", 128], ["Pet dagannoth supreme", 5000]]],
-  ["Kalphite Queen", ["Kalphite Queen"], [["Kq head", 128], ["Dragon chainbody", 128], ["Jar of sand", 2000], ["Kalphite princess", 3000]]],
-  ["King Black Dragon", ["King Black Dragon"], [["Kbd heads", 128], ["Draconic visage", 5000], ["Prince black dragon", 3000]]],
+  ["Kalphite Queen", ["Kalphite Queen"], [["Kq head", 128], ["Jar of sand", 2000], ["Kalphite princess", 3000]]],
+  ["King Black Dragon", ["King Black Dragon"], [["Kbd heads", 128], ["Prince black dragon", 3000]]],
   ["Corporeal Beast", ["Corporeal Beast"], [["Spirit shield", 64], ["Holy elixir", 171], ["Spectral sigil", 1365], ["Arcane sigil", 1365], ["Elysian sigil", 4095], ["Pet dark core", 5000]]],
   ["Zalcano", ["Zalcano"], [["Crystal tool seed", 200], ["Zalcano shard", 1500], ["Smolcano", 2250]]],
   ["Chambers of Xeric", ["Chambers of Xeric", "Chambers of Xeric: Challenge Mode"], [["Dexterous prayer scroll", 100], ["Arcane prayer scroll", 100], ["Twisted buckler", 500], ["Dragon hunter crossbow", 500],
@@ -1826,7 +1827,7 @@ const DRY_TABLE = [
 ];
 const dryKey = n => String(n).toLowerCase().replace(/\s*\([^)]*\)\s*$/, "").trim();  // "Scythe of vitur (uncharged)" -> "scythe of vitur"
 const isRaidTable = t => isRaid(t[0]);
-// Per item: who drops it, with which KC names and rates. Items on two tables (Draconic visage) add up.
+// Per item: who drops it, with which KC names and rates. Items on two tables (Virtus: Duke Sucellus and Vardorvis) add up.
 const DRY_ITEMS = (() => { const m = {};
   DRY_TABLE.forEach(t => t[2].forEach(([item, rate]) => { const k = dryKey(item);
     (m[k] = m[k] || { item, src: [] }).src.push({ boss: t[0], raid: isRaidTable(t), kc: t[1].map((n, i) => [n, Array.isArray(rate) ? rate[i] : rate]) }); }));
@@ -1880,7 +1881,7 @@ const rateTxt = n => "1/" + fmt(n);
 function dryInfo(slug) {
   const have = slug && (H.clogs || {})[slug] ? new Set(Object.keys(H.clogs[slug].items || {}).map(id => dryKey(itemName(id)))) : null;
   return "<details class='dryinfo'><summary>Which items count?</summary><p class='note'>Boss uniques and pets, with the drop rate per kill from the OSRS Wiki" + (have ? ". ✓ = already in your log" : "") +
-    ". Items that drop almost everywhere (Dragon warhammer, zenytes) and non-boss logs (skilling, minigames, clues) are left out.</p><div class='dinfo'>" +
+    ". Items that also drop from ordinary monsters without a kill count (Occult necklace, Kraken tentacle, Granite maul, Dragon chainbody, Draconic visage) and non-boss logs (skilling, minigames, clues) are left out.</p><div class='dinfo'>" +
     DRY_TABLE.map(t => "<div><b>" + topicIcon(t[1][0], "xs") + esc(t[0]) + (isRaidTable(t) ? " <span class='muted' style='font-weight:500'>(estimate)</span>" : "") + "</b><span>" +
       t[2].map(([n, r]) => "<span class='" + (have && have.has(dryKey(n)) ? "got" : "") + "'>" + (have && have.has(dryKey(n)) ? "✓ " : "") + esc(n) + " <small>" +
         (Array.isArray(r) ? r.map((x, i) => rateTxt(x) + " " + esc(t[1][i].replace(/^The /, ""))).join(", ") : rateTxt(r)) + "</small></span>").join("") + "</span></div>").join("") +
@@ -1928,8 +1929,6 @@ function dryEvents(add) {
 }
 
 /* ---------- lucky drops (the other side of the dry streaks) ---------- */
-// Items that also drop outside the tracked bosses: a count of them says nothing about luck at that boss.
-const LUCK_SKIP = new Set(["granite maul", "dragon chainbody", "smoke battlestaff", "draconic visage", "uncut onyx"]);
 // Chance of k or more drops when lambda are expected (Poisson; fine for rates of 1/50 and rarer).
 function atLeast(k, lam) { let term = Math.exp(-lam), cdf = 0; for (let i = 0; i < k; i++) { cdf += term; term *= lam / (i + 1); } return Math.max(0, 1 - cdf); }
 // Every tracked unique a player has more of than their kill count would give, luckiest first.
@@ -1939,7 +1938,7 @@ function luckList(slug) {
   const counts = {};
   Object.entries(H.clogs[slug].items).forEach(([id, v]) => { const k = dryKey(itemName(id)); counts[k] = Math.max(counts[k] || 0, v && v[0] || 0); });
   const out = [], by = {};
-  Object.keys(DRY_ITEMS).filter(k => counts[k] > 0 && !LUCK_SKIP.has(k)).forEach(k => {
+  Object.keys(DRY_ITEMS).filter(k => counts[k] > 0).forEach(k => {
     const d = dryness(day, slug, k), n = counts[k];
     if (!d || n <= d.x) return;
     const l = Object.assign(d, { n, ratio: n / d.x, luck: 1 - atLeast(n, d.x), more: [] });
@@ -1959,7 +1958,7 @@ function luckRow(d, p) {
     "<span class='dbar' role='img' aria-label='" + esc("Luckier than " + luckPct(d.luck) + " of players") + "'><i style='width:" + (d.luck * 100).toFixed(1) + "%'></i></span>" +
     (d.more.length ? "<div class='dmore' hidden><small>Same boss, rate and count, so the same numbers:</small>" + d.more.map(n => "<span>" + dryImg(n) + esc(n) + "</span>").join("") + "</div>" : "") + "</div>";
 }
-const LUCK_NOTE = "“3× expected” means three times as many as your kill count would give on average. “Luckier than 88%” means 88% of players with the same kill count would have fewer. Same sources as the dry streaks; items that also drop elsewhere (Granite maul, Dragon chainbody) are left out.";
+const LUCK_NOTE = "“3× expected” means three times as many as your kill count would give on average. “Luckier than 88%” means 88% of players with the same kill count would have fewer. Same items and rates as the dry streaks.";
 function luckCard(slug) {
   const list = luckList(slug);
   if (!list) return "";  // the dry streaks card already explains the sync
@@ -1981,7 +1980,7 @@ function renderLuckBoard() {
 // Timeline: a tracked unique that dropped very early, at most a tenth of the rate (only 1 in 10 players gets it that fast).
 function luckEvents(add) {
   (H.drops || []).forEach(dr => {
-    const key = dryKey(itemName(dr.id)); if (!DRY_ITEMS[key] || LUCK_SKIP.has(key)) return;
+    const key = dryKey(itemName(dr.id)); if (!DRY_ITEMS[key]) return;
     const p = H.players.find(q => q.slug === dr.p), c = ((H.clogs || {})[dr.p] || {}).items || {};
     if (!p || !c[dr.id] || c[dr.id][0] !== dr.q) return;  // only the first copy says how fast it came
     let day = null; for (let i = H.days.length - 1; i >= 0; i--) if (H.days[i].date <= dr.d && hasData(H.days[i], dr.p)) { day = H.days[i]; break; }
