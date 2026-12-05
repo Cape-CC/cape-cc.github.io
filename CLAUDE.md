@@ -18,6 +18,15 @@ It is hosted on GitHub Pages and updated every hour by a GitHub Action. Not affi
 - `index.html` is the whole site: a hero with the monthly competition and its podium (top 3), five leaderboards, Clan insights (rivalry watch, milestone radar, clan pulse) and a per-player progress chart. Plain HTML/JS, Chart.js from a CDN, no build step. The hero image is `assets/hydra-banner.jpg`, supplied by the owner.
 - `competition.json` holds the current competition, one per calendar month (`name`, `metric`, `month` as `YYYY-MM`; old `start`/`end` files still work). Metrics: `xp`, `skill:<Skill>`, `activity:<Name>`, `raids`, `bosses`, `clogs`, `level`.
 
+## Drop of the month
+A small strip in the hero with two winners for the Dutch calendar month: the rarest drop and the most valuable drop. A drop is a new item or a higher count
+between two TempleOSRS snapshots of a player (so only synced players, and never items from a first sync). `fetch_stats.py` (`find_drops`) works these out;
+`history.json` has `drops` (this and last month: `p`, `id`, `d` date, `q`, `n` = 1 in n, `src`, `gp`). Rates come from the OSRS Wiki drop tables
+(`dropsline` bucket), chosen by the item's collection log category: clue items use the casket of that tier, raid purples are the Wiki's per-purple rate
+times an assumed personal purple chance (`RAID_PURPLE`: CoX 1/29, ToB 1/36, ToA 1/25). Prices come from prices.runescape.wiki, taken when the drop is
+first seen (untradeables are 0 and only compete for rarest). Both are cached in `data/drops.json`, so the Wiki is only asked about new drops.
+Until someone gets a drop this month, last month's winners are shown.
+
 ## The five leaderboards
 Queen of Raids (raid completions, with a breakdown per raid), King of Clogs (collection log slots), Princess of XP (xp, breakdown per skill),
 Prince of Levels (total level), Boss of Bosses (boss kills, raids included, breakdown per boss).

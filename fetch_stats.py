@@ -7,7 +7,7 @@ Storage stays small:
 - data/recent/<player>.json: change points of the last ~26 hours, only used to work out "the last 24 hours".
 - data/history.json is only rewritten when something in it changed, so a quiet hour means no commit.
 """
-import json, os, sys, time, urllib.error, urllib.parse, urllib.request
+import json, os, re, sys, time, urllib.error, urllib.parse, urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -32,6 +32,24 @@ HISCORE_URLS = {
 # with the TempleOSRS RuneLite plugin; everyone else gets an error and is skipped.
 TEMPLE_CLOG_URL = "https://templeosrs.com/api/collection-log/player_collection_log.php?categories=all&includenames=1&player="
 TEMPLE_RECENT_URL = "https://templeosrs.com/api/collection-log/player_recent_items.php?count=200&player="
+# Drop of the month: drop rates from the OSRS Wiki drop tables, GE prices from the Wiki's price API.
+# Both are only asked for items that actually dropped, and remembered in data/drops.json.
+WIKI_DROPS_URL = "https://oldschool.runescape.wiki/api.php?action=bucket&format=json&query="
+WIKI_PRICES_URL = "https://prices.runescape.wiki/api/v1/osrs/latest"
+DROPS_FILE = DATA / "drops.json"
+CLUE_TIERS = ("beginner", "easy", "medium", "hard", "elite", "master")
+# Raid chest tables on the Wiki give the chance *given a purple*. For the purples we multiply by an
+# assumed personal purple chance per raid (CoX ~30k points, ToB normal 4-man, ToA ~300 invocations).
+RAID_PURPLE = {
+    "chambers_of_xeric": (29, {"dexterous prayer scroll", "arcane prayer scroll", "twisted buckler",
+        "dragon hunter crossbow", "dinh's bulwark", "ancestral hat", "ancestral robe top", "ancestral robe bottom",
+        "dragon claws", "elder maul", "kodai insignia", "twisted bow", "olmlet"}),
+    "theatre_of_blood": (36, {"avernic defender hilt", "ghrazi rapier", "sanguinesti staff", "justiciar faceguard",
+        "justiciar chestguard", "justiciar legguards", "scythe of vitur"}),
+    "tombs_of_amascut": (25, {"osmumten's fang", "lightbearer", "elidinis' ward", "masori mask", "masori body",
+        "masori chaps", "tumeken's shadow"}),
+}
+RATE_OVERRIDES = {"tumeken's guardian": (3500, "Tombs of Amascut")}  # the Wiki says "Varies"
 LEGACY_SLUG = "iron-poedie"  # snapshots from the first version had no player name in the file name
 
 
@@ -206,7 +224,182 @@ def compact_temple(raw):
     return out, names
 
 
-def build_history(config):
+# ---------- Drop of the month ----------
+
+def temple_items(raw):
+    """All obtained items of a TempleOSRS snapshot: id -> {count, date, cats, name}."""
+    d = (raw.get("log") or {}).get("data") or {}
+    out = {}
+    for cat, lst in (d.get("items") or {}).items():
+        for it in lst or []:
+            if not it.get("count"):
+                continue
+            e = out.setdefault(str(it["id"]), {"count": it["count"], "date": (it.get("date") or "")[:10],
+                                               "cats": [], "name": it.get("name") or ""})
+            e["cats"].append(cat)
+    return out, (d.get("last_changed") or "")[:10]
+
+
+def month_start(offset=0):
+    """First day ('YYYY-MM-01') of this Dutch month, or of a month before it (offset=-1)."""
+    today = NOW.astimezone(TZ).date()
+    y, m = today.year, today.month + offset
+    while m < 1:
+        y, m = y - 1, m + 12
+    return f"{y:04d}-{m:02d}-01"
+
+
+def find_drops():
+    """Drops since the start of last month, by comparing each player's TempleOSRS snapshots in order.
+    A drop is a new item or a higher count. The first snapshot of a player has no drops (we cannot know
+    when those items were really obtained). New items carry Temple's own date; a higher count of an
+    item the player already had gets the date of the snapshot that shows it."""
+    since = month_start(-1)
+    per_player = {}
+    for f in sorted(SNAP.glob("*-temple.json")):
+        parsed = parse_name(f.name)
+        if parsed:
+            per_player.setdefault(parsed[1], []).append(f)
+    drops = []
+    for pslug, files in per_player.items():
+        prev = None
+        for f in files:
+            try:
+                items, changed = temple_items(json.loads(f.read_text(encoding="utf-8")))
+            except Exception:
+                continue
+            if prev is not None:
+                for iid, e in items.items():
+                    before = prev.get(iid, {}).get("count", 0)
+                    if e["count"] > before:
+                        date = e["date"] if before == 0 and e["date"] else (changed or f.name[:10])
+                        if date >= since:
+                            drops.append({"p": pslug, "id": int(iid), "d": date, "q": e["count"] - before,
+                                          "name": e["name"], "cats": e["cats"]})
+            prev = items
+    return drops
+
+
+def norm(text):
+    return re.sub(r"[^a-z0-9]+", "_", text.lower()).strip("_")
+
+
+def parse_rarity(text):
+    """'1/1,133' -> 1133.0, '2/60' -> 30.0; anything else (Always, Varies, Very rare) -> None."""
+    m = re.fullmatch(r"~?\s*([\d.,]+)\s*/\s*([\d.,]+)", (text or "").strip())
+    if not m:
+        return None
+    a, b = (float(x.replace(",", "")) for x in m.groups())
+    return b / a if a > 0 else None
+
+
+def wiki_rows(name):
+    q = "bucket('dropsline').select('page_name','drop_json').where('item_name','%s').limit(200).run()" % name.replace("'", "\\'")
+    rows = []
+    for r in (get_json(WIKI_DROPS_URL + urllib.parse.quote(q)).get("bucket") or []):
+        try:
+            j = json.loads(r.get("drop_json") or "{}")
+        except Exception:
+            continue
+        rarity = (j.get("Rarity") or "").strip()
+        rows.append({"page": r.get("page_name") or "", "from": j.get("Dropped from") or "", "n": parse_rarity(rarity),
+                     "single": rarity.lstrip("~ ").startswith("1/")})
+    return rows
+
+
+def wiki_rate(name, cats):
+    """'1 in N' for an item, from the source that fits its collection log category, or (None, '')."""
+    low = name.lower()
+    if low in RATE_OVERRIDES:
+        return RATE_OVERRIDES[low]
+    base = re.sub(r"\s*\(uncut\)$", "", low)
+    rows = wiki_rows(name)
+    if not rows and base != low:  # the log says "(uncut)", the Wiki's chest tables "(uncharged)"
+        rows = wiki_rows(name[: len(base)] + " (uncharged)")
+    rows = [r for r in rows if r["n"] and "entrana" not in r["from"].lower()]
+    own = [c for c in cats if c not in ("all_pets", "third_age", "skilling_pets")] or list(cats)
+    pick = []
+    for c in own:
+        tier = c[: -len("_treasure_trails")] if c.endswith("_treasure_trails") else None
+        if tier in CLUE_TIERS:  # a clue item counts with the rate of that tier's casket
+            pick = [r for r in rows if r["page"].lower() == f"reward casket ({tier})"]
+        elif c == "shared_treasure_trail_rewards":
+            pick = [r for r in rows if r["page"].lower().startswith("reward casket")]
+        elif c in RAID_PURPLE:
+            factor, purples = RAID_PURPLE[c]
+            raid = [r for r in rows if "chest" in r["page"].lower()]
+            normal = [r for r in raid if "normal mode" in r["from"].lower()] or raid
+            if base in purples and normal:
+                pick = [dict(r, n=r["n"] * factor) for r in normal]
+            else:
+                pick = normal
+        else:
+            pick = [r for r in rows if norm(r["page"]) and (norm(r["page"]) in c or c in norm(r["page"]))]
+        if pick:
+            break
+    # No source matches the category: take the most common ordinary source. Rows like "12/128" are
+    # usually sub-tables (Unsired, raid chests) that would make an item look far too common.
+    pick = pick or [r for r in rows if r["single"]] or rows
+    if not pick:
+        return None, ""
+    best = min(pick, key=lambda r: r["n"])
+    return round(best["n"]), best["page"]
+
+
+def update_drop_info(drops):
+    """Look up drop rates and GE prices for drops we have not priced yet; saved in data/drops.json.
+    The price is the one seen when we first notice the drop, so a winner does not change later."""
+    try:
+        info = json.loads(DROPS_FILE.read_text(encoding="utf-8"))
+    except Exception:
+        info = {}
+    rates, prices = info.setdefault("rates", {}), info.setdefault("prices", {})
+    changed, asked = False, 0
+    for dr in drops:
+        key = str(dr["id"])
+        if key in rates or asked >= 40:
+            continue
+        try:
+            n, src = wiki_rate(dr["name"], dr["cats"])
+            rates[key] = [n, src]
+            changed = True
+        except Exception as e:
+            print(f"Wiki drop rate for {dr['name']} failed ({e})", file=sys.stderr)
+        asked += 1
+        time.sleep(1)
+    todo = [dr for dr in drops if f"{dr['p']}|{dr['id']}|{dr['d']}" not in prices]
+    if todo:
+        try:
+            latest = get_json(WIKI_PRICES_URL).get("data") or {}
+            for dr in todo:
+                pr = latest.get(str(dr["id"])) or {}
+                vals = [v for v in (pr.get("high"), pr.get("low")) if v]
+                prices[f"{dr['p']}|{dr['id']}|{dr['d']}"] = round(sum(vals) / len(vals)) if vals else 0  # 0 = untradeable
+            changed = True
+        except Exception as e:
+            print(f"Wiki prices failed ({e})", file=sys.stderr)
+    # forget prices of drops older than last month
+    since = month_start(-1)
+    for k in [k for k in prices if k.rsplit("|", 1)[-1] < since]:
+        del prices[k]
+        changed = True
+    if changed:
+        DROPS_FILE.write_text(json.dumps(info, ensure_ascii=False, sort_keys=True, indent=0), encoding="utf-8")
+    return info
+
+
+def drops_for_history(drops, info):
+    """Drops of this and last month with their rate (1 in n) and GE price (0 = untradeable)."""
+    rates, prices = info.get("rates", {}), info.get("prices", {})
+    out = []
+    for dr in drops:
+        n, src = (rates.get(str(dr["id"])) or [None, ""])
+        out.append({"p": dr["p"], "id": dr["id"], "d": dr["d"], "q": dr["q"], "n": n, "src": src,
+                    "gp": prices.get(f"{dr['p']}|{dr['id']}|{dr['d']}")})
+    return out
+
+
+def build_history(config, drops=None):
     days, clogs, clog_names = {}, {}, {}
     for f in sorted(SNAP.glob("*.json")):
         parsed = parse_name(f.name)
@@ -234,7 +427,9 @@ def build_history(config):
            # Per player slug: the stats of 24 hours ago, with "t" = when they were seen (UTC).
            "ago24": {p["slug"]: a for p in players if (a := ago24(p["slug"]))},
            # TempleOSRS collection logs per player slug, and item id -> name for all of them.
-           "clogs": clogs, "clogNames": clog_names}
+           "clogs": clogs, "clogNames": clog_names,
+           # Drops of this and last month for Drop of the month (see find_drops).
+           "drops": drops or []}
     DATA.mkdir(parents=True, exist_ok=True)
     f = DATA / "history.json"
     try:
@@ -276,7 +471,13 @@ def main():
             except Exception as e:
                 print(f"{name}: TempleOSRS failed ({e})", file=sys.stderr)
             time.sleep(1.5)
-    print("history.json " + ("updated" if build_history(config) else "unchanged"))
+    drops = []
+    try:  # Drop of the month is optional: a Wiki hiccup never fails the run
+        found = find_drops()
+        drops = drops_for_history(found, update_drop_info(found))
+    except Exception as e:
+        print(f"Drop of the month failed ({e})", file=sys.stderr)
+    print("history.json " + ("updated" if build_history(config, drops) else "unchanged"))
     # A single player failing (hiscores hiccup, renamed account) is only logged, so an hourly run
     # does not send a failure e-mail every hour. The run fails only when nobody could be fetched.
     sys.exit(1 if failed and len(failed) == len(config["players"]) else 0)
