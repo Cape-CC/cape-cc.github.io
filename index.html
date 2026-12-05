@@ -284,6 +284,8 @@
     .tl-list { overflow-y: auto; overscroll-behavior: contain; flex: 1; }
     .tl-more { display: none; }
     .nav a.tl-link { display: none; }
+    body.sub .tl { display: none; }
+    body.sub footer { margin-left: 0; }
   }
   @media (max-width: 1179px) { .tl-list.short .ev.extra, .tl-list.short .tl-day.extra { display: none; } }
 
@@ -299,7 +301,192 @@
     .p1 .avatar { width: 64px; height: 64px; } .p2 .avatar { width: 54px; height: 54px; } .p3 .avatar { width: 48px; height: 48px; }
     .head h2 { font-size: 30px; }
   }
-  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .chev { transition: none; } }
+
+  /* names link to player pages */
+  a.plink { color: inherit; text-decoration: none; }
+  a.plink:hover { color: var(--lime); text-decoration: underline; text-underline-offset: 3px; }
+  .ev a.plink b { color: inherit; }
+  /* sync check (TempleOSRS) */
+  .sync { width: 15px; height: 15px; margin-left: 6px; vertical-align: -2px; flex: none; }
+  .sync.none { color: #e0795a; } .sync.old { color: #e8b36a; } .sync.ok { color: var(--teal); }
+  .syncbadge { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; border: 1px solid var(--line-2); }
+  .syncbadge .sync { margin: 0; }
+  .syncbadge.none { color: #f0a087; border-color: rgba(224,121,90,.45); background: rgba(224,121,90,.1); }
+  .syncbadge.old { color: #e8b36a; border-color: rgba(232,179,106,.45); background: rgba(232,179,106,.1); }
+  .syncbadge.ok { color: var(--teal); border-color: rgba(54,211,194,.4); background: rgba(54,211,194,.08); }
+  .card .legend { color: var(--muted); font-size: 13px; margin: 0; }
+  .card .legend .sync { margin-left: 0; margin-right: 4px; }
+  .card .legend .sync + .sync, .card .legend span + .sync { margin-left: 8px; }
+  .row .who { display: flex; align-items: center; min-width: 0; }
+  .row .who a, .row .who > span.nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  .row .chev { border: 0; background: transparent; color: var(--muted); cursor: pointer; padding: 0; font: inherit; width: 24px; height: 32px; margin-right: -6px; border-radius: 8px; }
+  .row .chev:hover { color: var(--text); }
+  .row.open .chev { transform: rotate(90deg); }
+  .detail .go { display: inline-block; margin-top: 8px; font-size: 14px; font-weight: 600; text-decoration: none; }
+
+  /* sub pages: player, compare, archive */
+  .page[hidden] { display: none; }
+  body.sub .hero, body.sub .layout { display: none; }
+  .page { padding: 32px 0 72px; }
+  .page .wrap { display: flex; flex-direction: column; gap: 28px; }
+  .back { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; color: var(--text-2); text-decoration: none; font-weight: 600; font-size: 14px; }
+  .back:hover { color: var(--lime); }
+  .phead { display: flex; flex-wrap: wrap; align-items: center; gap: 18px 22px; }
+  .phead .avatar { width: 84px; height: 84px; font-size: 28px; background: var(--lime); box-shadow: 0 0 0 2px rgba(184,242,92,.5); }
+  .phead h1 { font-size: clamp(34px, 5vw, 52px); line-height: 1.05; letter-spacing: -.03em; }
+  .phead h1 .helm { width: 30px; height: 30px; vertical-align: -2px; margin-right: 10px; }
+  .phead .meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; color: var(--muted); font-size: 14px; }
+  .phead .grow { flex: 1 1 280px; min-width: 0; }
+  .phead .acts { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .phead .acts select { min-width: 170px; }
+  .stats { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+  .stat { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 14px 16px; display: flex; flex-direction: column; gap: 2px; min-width: 0; text-decoration: none; color: inherit; }
+  a.stat:hover { border-color: var(--line-2); background: var(--surface-2); color: inherit; }
+  .stat .t { color: var(--muted); font-size: 13px; font-weight: 600; }
+  .stat .v { font: 700 26px var(--display); letter-spacing: -.02em; }
+  .stat .s { font-size: 13px; color: var(--text-2); }
+  .stat .s .gain { font-weight: 600; }
+  .stat.crowned { border-color: rgba(242,201,76,.45); background: linear-gradient(180deg, rgba(242,201,76,.08), var(--surface)); }
+  .pgrid { display: grid; gap: 16px; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); align-items: start; }
+  .pgrid .col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+  @media (max-width: 900px) { .pgrid { grid-template-columns: minmax(0, 1fr); } }
+  .card .ch { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .card .ch select { min-height: 40px; padding: 6px 14px; font-size: 14px; max-width: 100%; }
+  .skills { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 6px; }
+  .sk { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; display: flex; flex-direction: column; min-width: 0; }
+  .sk span { font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sk b { font: 700 20px var(--display); line-height: 1.2; }
+  .sk b.max { color: var(--gold); }
+  .sk small { font-size: 12px; color: var(--text-2); }
+  .sk small .gain { font-weight: 600; }
+  .kv { display: flex; flex-direction: column; }
+  .kv div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 8px 2px; border-top: 1px solid var(--line); font-size: 14px; }
+  .kv div:first-child { border-top: 0; }
+  .kv div > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-2); }
+  .kv b { white-space: nowrap; }
+  .kv .tag { font-size: 11px; font-weight: 700; color: #b18cf0; letter-spacing: .05em; text-transform: uppercase; margin-left: 6px; }
+  .ptl { list-style: none; margin: 0; padding: 0; max-height: 520px; overflow-y: auto; }
+  .ptl li { display: flex; gap: 12px; padding: 8px 4px; border-top: 1px solid var(--line); font-size: 14px; color: var(--text-2); }
+  .ptl li:first-child { border-top: 0; }
+  .ptl li .d { flex: none; width: 52px; color: var(--muted); font-size: 12px; font-weight: 600; padding-top: 2px; }
+  .ptl li .k { display: block; color: var(--c); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
+  .ptl li b { color: var(--text); font-weight: 600; }
+  .ptl li.big { background: linear-gradient(90deg, rgba(242,201,76,.1), transparent); border-radius: 10px; }
+  .drops { display: flex; flex-direction: column; }
+  .drop { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding: 9px 2px; border-top: 1px solid var(--line); }
+  .drop:first-child { border-top: 0; }
+  .drop b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .drop .r { color: var(--gold); font-weight: 700; text-align: right; }
+  .drop small { color: var(--muted); font-size: 12px; }
+  .drop small:last-child { text-align: right; }
+  .medals { display: flex; flex-wrap: wrap; gap: 8px; }
+  .medal { display: inline-flex; align-items: center; gap: 7px; padding: 5px 12px 5px 5px; border-radius: 999px; background: var(--bg); border: 1px solid var(--line); font-size: 13px; color: var(--text-2); }
+  .medal i { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font: 700 12px var(--display); font-style: normal; color: var(--bg); }
+  .medal i.g1 { background: var(--gold); } .medal i.g2 { background: var(--silver); } .medal i.g3 { background: var(--bronze); }
+  .medal i.gd { background: linear-gradient(135deg, var(--gold), #e0795a); }
+  .medal b { color: var(--text); }
+  .empty-note { color: var(--muted); font-size: 14px; margin: 0; padding: 12px 14px; border: 1px dashed var(--line-2); border-radius: 14px; }
+
+  /* compare */
+  .cmp-pick { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 14px; align-items: stretch; }
+  .cmp-side { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; display: flex; flex-direction: column; gap: 10px; min-width: 0; border-top: 4px solid var(--ca); }
+  .cmp-side.b { text-align: right; align-items: flex-end; }
+  .cmp-side select { width: 100%; font: 700 18px var(--display); }
+  .cmp-side .score { font: 700 48px var(--display); letter-spacing: -.03em; line-height: 1; color: var(--ca); }
+  .cmp-side .s2 { color: var(--muted); font-size: 13px; }
+  .cmp-mid { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
+  .cmp-mid .vs-badge { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-2); border: 1px solid var(--line-2); font: 700 16px var(--display); color: var(--text-2); }
+  .cmp-mid button { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line-2); background: transparent; color: var(--text-2); cursor: pointer; font-size: 18px; }
+  .cmp-mid button:hover { color: var(--lime); border-color: var(--lime); }
+  @media (max-width: 640px) { .cmp-pick { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .cmp-mid { grid-column: 1 / -1; grid-row: 2; flex-direction: row; } .cmp-side .score { font-size: 38px; } }
+  .tug { display: grid; grid-template-columns: minmax(0, 1fr) minmax(90px, 1.3fr) minmax(0, 1fr); gap: 4px 14px; align-items: center; padding: 9px 2px; border-top: 1px solid var(--line); }
+  .tug:first-child { border-top: 0; }
+  .tug .a, .tug .b { font-weight: 600; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tug .b { text-align: right; }
+  .tug .a.win { color: var(--lime); } .tug .b.win { color: var(--teal); }
+  .tug .mid { display: flex; flex-direction: column; gap: 5px; align-items: center; min-width: 0; }
+  .tug .mid span { font-size: 12px; color: var(--muted); font-weight: 600; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+  .tug .tb { width: 100%; height: 8px; border-radius: 4px; background: var(--teal); overflow: hidden; display: flex; }
+  .tug .tb i { display: block; height: 100%; background: var(--lime); }
+  .tug .tb.zero { background: var(--line); }
+  .tug .a small, .tug .b small { display: block; font-weight: 500; font-size: 12px; color: var(--muted); }
+  .h2h { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .h2h th { color: var(--muted); font-weight: 600; text-align: left; padding: 6px 4px; font-size: 13px; }
+  .h2h td { padding: 9px 4px; border-top: 1px solid var(--line); }
+  .h2h td.n { text-align: right; white-space: nowrap; }
+  .h2h th.n { text-align: right; }
+  .h2h .w { font-weight: 700; }
+  .h2h .w.a { color: var(--lime); } .h2h .w.b { color: var(--teal); }
+  .bigscore { display: flex; align-items: baseline; gap: 12px; font: 700 40px var(--display); letter-spacing: -.03em; }
+  .bigscore .a { color: var(--lime); } .bigscore .b { color: var(--teal); } .bigscore .dash { color: var(--muted); font-size: 28px; }
+
+  /* archive */
+  .months { display: flex; flex-direction: column; gap: 16px; }
+  .month { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 20px; }
+  @media (max-width: 800px) { .month { grid-template-columns: minmax(0, 1fr); } }
+  .month .mh { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; justify-content: space-between; }
+  .month .mh h3 { font-size: 24px; }
+  .month .mh p { margin: 2px 0 0; color: var(--muted); font-size: 14px; }
+  .month .pill { align-self: center; }
+  .places { display: flex; flex-direction: column; gap: 4px; }
+  .place-row { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 6px 8px; border-radius: 12px; }
+  .place-row.p1 { background: linear-gradient(90deg, rgba(242,201,76,.14), transparent); }
+  .place-row .who { font-weight: 600; }
+  .place-row b { color: var(--text-2); }
+  .month .side { display: flex; flex-direction: column; gap: 10px; background: var(--bg); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; }
+  .month .side h4 { margin: 0; font: 600 12px var(--display); letter-spacing: .08em; text-transform: uppercase; color: var(--gold); }
+  .month .side .dw { display: flex; flex-direction: column; gap: 2px; font-size: 14px; color: var(--text-2); }
+  .month .side .dw small { color: var(--muted); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; }
+  .cabinet { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+  .cab { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; text-decoration: none; color: inherit; }
+  .cab:hover { border-color: var(--line-2); color: inherit; }
+  .cab .nm { font-weight: 700; font-size: 16px; }
+  .cab .cnt { display: flex; gap: 12px; flex-wrap: wrap; }
+  .cab .cnt span { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; }
+  .cab .cnt .medal { padding: 0; border: 0; background: none; }
+
+  /* players overview */
+  .roster { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+  .pcard { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; text-decoration: none; color: inherit; min-width: 0; }
+  .pcard:hover { border-color: rgba(184,242,92,.45); color: inherit; }
+  .pcard .top-l { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .pcard .avatar { width: 46px; height: 46px; font-size: 16px; background: var(--lime); border-width: 2px; flex: none; }
+  .pcard.you .avatar { box-shadow: 0 0 0 2px var(--lime); }
+  .pcard .nm { font: 700 18px var(--display); display: flex; align-items: center; min-width: 0; }
+  .pcard .nm span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pcard .ty { color: var(--muted); font-size: 13px; }
+  .pcard .nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .pcard .nums div { display: flex; flex-direction: column; }
+  .pcard .nums small { color: var(--muted); font-size: 12px; }
+  .pcard .nums b { font: 700 17px var(--display); }
+  .pcard .foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; color: var(--text-2); min-height: 24px; }
+  .pcard .foot .medal { padding: 0; border: 0; background: none; gap: 4px; }
+  .pcard .foot .medal i { width: 20px; height: 20px; font-size: 11px; }
+
+  /* new since the last visit */
+  .newpill { display: inline-flex; align-items: center; padding: 2px 9px; margin-left: 8px; border-radius: 999px; background: var(--lime); color: var(--bg); font: 700 12px "Inter", sans-serif; letter-spacing: 0; vertical-align: 4px; }
+  .newpill[hidden] { display: none; }
+  .ev.new { background: linear-gradient(90deg, rgba(184,242,92,.16), rgba(184,242,92,.02)); animation: newglow 1.6s ease-out 2; }
+  .ev.new .dot { box-shadow: 0 0 0 3px var(--surface), 0 0 0 6px rgba(184,242,92,.45); }
+  .ev.new .k::after { content: "New"; margin-left: 8px; padding: 0 6px; border-radius: 6px; background: var(--lime); color: var(--bg); font-size: 10px; }
+  @keyframes newglow { 0% { background-color: rgba(184,242,92,.28); } 100% { background-color: transparent; } }
+
+  /* mobile tab bar */
+  .tabbar { display: none; }
+  @media (max-width: 900px) {
+    .tabbar { display: grid; grid-template-columns: repeat(4, 1fr); position: fixed; z-index: 40; left: 0; right: 0; bottom: 0; padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+              background: rgba(6,24,27,.94); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-top: 1px solid rgba(255,255,255,.08); }
+    .tabbar a { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 4px; border-radius: 14px; color: var(--muted); text-decoration: none; font-size: 12px; font-weight: 600; min-height: 52px; justify-content: center; }
+    .tabbar a svg { width: 22px; height: 22px; }
+    .tabbar a.on { color: var(--lime); background: rgba(184,242,92,.1); }
+    .tabbar .nb { position: absolute; top: 2px; left: calc(50% + 6px); min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--lime); color: var(--bg); font-size: 11px; font-weight: 700; display: grid; place-items: center; }
+    .tabbar .nb[hidden] { display: none; }
+    body { padding-bottom: calc(70px + env(safe-area-inset-bottom)); }
+    .nav { flex-wrap: nowrap; overflow-x: auto; width: 100%; scrollbar-width: none; }
+    .nav::-webkit-scrollbar { display: none; }
+    .nav a { flex: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .chev { transition: none; } .ev.new { animation: none; } }
 </style>
 </head>
 <body>
@@ -307,7 +494,7 @@
   <div class="wrap">
     <a class="brand" href="#"><span class="mark" aria-hidden="true">CC</span><b id="clanName">Cape CC</b></a>
     <nav class="nav" aria-label="Sections">
-      <a href="#comp" class="on">Competition</a><a href="#timeline" class="tl-link">Timeline</a><a href="#boards">Leaderboards</a><a href="#insights">Insights</a><a href="#prog">Progress</a>
+      <a href="#comp" class="on">Competition</a><a href="#timeline" class="tl-link">Timeline<span class="newpill" id="navNew" hidden></span></a><a href="#boards">Leaderboards</a><a href="#insights">Insights</a><a href="#prog">Progress</a><a href="#players" class="sublink">Players</a><a href="#compare" class="sublink">Compare</a><a href="#archive" class="sublink">Archive</a>
     </nav>
     <div class="me-wrap">
       <label class="me">I am <select id="meSel"><option value="">Nobody</option></select></label>
@@ -339,7 +526,7 @@
 <div class="layout">
 <aside class="tl" id="timeline" aria-labelledby="tlTitle">
   <div class="tl-head">
-    <div><h2 id="tlTitle">Clan timeline</h2><p>Level-ups, kills, drops and more, newest first.</p></div>
+    <div><h2 id="tlTitle">Clan timeline<span class="newpill" id="tlNew" hidden></span></h2><p>Level-ups, kills, drops and more, newest first.</p></div>
     <div class="chips" id="tlFilters" role="group" aria-label="Show in the timeline"></div>
   </div>
   <ol class="tl-list" id="tlList"><li class="tl-empty">Loading…</li></ol>
@@ -377,6 +564,15 @@
 </main>
 </div>
 
+<div class="page" id="page" hidden><div class="wrap" id="pageIn"></div></div>
+
+<nav class="tabbar" id="tabbar" aria-label="Quick links">
+  <a href="#" data-tab="home"><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M3 11l9-7 9 7'/><path d='M5 10v10h14V10'/></svg>Home</a>
+  <a href="#timeline" data-tab="timeline"><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><circle cx='12' cy='12' r='9'/><path d='M12 7v5l3 2'/></svg>Timeline<span class="nb" id="tabNew" hidden></span></a>
+  <a href="#players" data-tab="players"><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><circle cx='9' cy='8' r='3.5'/><path d='M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5'/><path d='M16 4.8a3.5 3.5 0 0 1 0 6.4M18.5 14.8c1.6.8 2.6 2.6 3 5.2'/></svg>Players</a>
+  <a href="#compare" data-tab="compare"><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M7 4v16M17 4v16'/><path d='M3 8l4-4 4 4M13 16l4 4 4-4'/></svg>Compare</a>
+</nav>
+
 <footer>
   <div class="wrap">
     <p id="updated"></p>
@@ -398,6 +594,8 @@ const helm = t => HELM_COLOR[t] ? "<svg class='helm' viewBox='0 0 16 16' role='i
   "<path d='M3.6 8.2h3.4M9 8.2h3.4' stroke='#0b1f23' stroke-width='1.4' stroke-linecap='round'/>" +
   "<path d='M8 2.2v5' stroke='#0b1f23' stroke-opacity='.35' stroke-width='.8'/></svg>" : "";
 const nameHtml = p => helm(p.type) + esc(p.name);
+// A player's name as a link to their own page (#player/<slug>).
+const nameLink = (p, inner) => "<a class='plink' href='#player/" + esc(p.slug) + "'>" + (inner || nameHtml(p)) + "</a>";
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const fmt = n => Math.round(n).toLocaleString("en-US");
 const short = n => { const a = Math.abs(n);
@@ -424,6 +622,8 @@ const rowMark = slug => slug === me ? " you" : isFriend(slug) ? " friend" : "";
   if (["period", "total"].includes(q.get("v"))) state.view = q.get("v");
 })();
 function writeHash() {
+  // a sub page (player, compare, ...) or a section link like #timeline owns the address
+  if (routeOf() || /^#[a-z]+$/i.test(location.hash)) return;
   try { history.replaceState(null, "", "#p=" + state.period + "&v=" + state.view); } catch (e) {}
 }
 
@@ -522,8 +722,8 @@ function boardOrder() {
   return fav.concat(rest).filter(b => !prefs.hidden.includes(b.id));
 }
 // Sorted rows of one board with their rank, as shown on the page.
-function boardStandings(b, r) {
-  const useDelta = !b.fixed && state.view === "period";
+function boardStandings(b, r, view) {
+  const useDelta = !b.fixed && (view || state.view) === "period";
   const rows = H.players.map(p => ({ p, d: b.calc(p, r) }));
   const key = x => useDelta ? x.d.delta : x.d.total;
   rows.sort((a, c) => (!!a.d.missing - !!c.d.missing) || key(c) - key(a) || a.p.name.localeCompare(c.p.name));
@@ -580,12 +780,13 @@ function renderBoard(b, r) {
     const pct = top > 0 && !x.d.missing ? Math.max(2, v / top * 100) : 0;
     const sec = x.d.missing ? "" : (!useDelta && x.d.delta > 0 && state.view === "period" ? "+" + fmt(x.d.delta) : "");
     const canOpen = x.d.parts.length > 0;
-    const row = document.createElement(canOpen ? "button" : "div");
+    // The name links to the player's page; the chevron (or a click on the rest of the row) opens the breakdown.
+    const row = document.createElement("div");
     row.className = "row" + (canOpen ? "" : " plain") + rowMark(x.p.slug);
-    if (canOpen) { row.type = "button"; row.setAttribute("aria-expanded", "false"); }
-    row.innerHTML = "<span class='rank num " + rc + "'>" + rank + "</span><span class='who'>" + nameHtml(x.p) + "</span><span class='bar'><i style='width:" + pct + "%'></i></span>" +
+    row.innerHTML = "<span class='rank num " + rc + "'>" + rank + "</span><span class='who'>" + nameLink(x.p) + (b.id === "clogs" ? syncIcon(x.p.slug) : "") + "</span><span class='bar'><i style='width:" + pct + "%'></i></span>" +
       "<span class='val num'>" + (x.d.missing ? "<span class='none'>no profile</span>" : (useDelta && v > 0 ? "+" : "") + short(v)) +
-      (sec ? "<em class='" + (x.d.missing ? "warn" : "") + "'>" + sec + "</em>" : "") + "</span><span class='chev' aria-hidden='true'>" + (canOpen ? "›" : "") + "</span>";
+      (sec ? "<em class='" + (x.d.missing ? "warn" : "") + "'>" + sec + "</em>" : "") + "</span>" +
+      (canOpen ? "<button type='button' class='chev' aria-expanded='false' aria-label='Breakdown for " + esc(x.p.name) + "'>›</button>" : "<span class='chev' aria-hidden='true'></span>");
     row.title = x.d.missing ? "" : fmt(v);
     li.appendChild(row);
     if (canOpen) {
@@ -600,11 +801,17 @@ function renderBoard(b, r) {
             (!byDelta && q.delta > 0 && state.view === "period" ? " <span class='gain'>+" + fmt(q.delta) + "</span>" : "") + "</td></tr>").join("") + "</table>"
         : "<span class='muted'>Nothing in this period.</span>";
       li.appendChild(det);
-      row.addEventListener("click", () => { det.hidden = !det.hidden; row.setAttribute("aria-expanded", String(!det.hidden)); });
+      const btn = row.querySelector("button.chev");
+      row.addEventListener("click", ev => {
+        if (ev.target.closest("a")) return;
+        det.hidden = !det.hidden; row.classList.toggle("open", !det.hidden); btn.setAttribute("aria-expanded", String(!det.hidden));
+      });
     }
     ol.appendChild(li);
   });
   card.appendChild(ol);
+  if (b.id === "clogs" && H.players.some(p => syncInfo(p.slug).k !== "ok"))
+    card.insertAdjacentHTML("beforeend", "<p class='legend'>" + syncIcon(null, "none") + "not synced with TempleOSRS " + syncIcon(null, "old") + "no sync in 30+ days. Their new drops don't count for Drop of the month.</p>");
   return card;
 }
 
@@ -684,7 +891,7 @@ async function renderCompetition() {
   const top3 = [0, 1, 2].map(i => rows && rows[i] && rows[i].v > 0 ? rows[i] : null);
   const step = (x, cls, n) => "<div class='step " + cls + (x ? "" : " empty") + "'>" +
     "<span class='avatar' aria-hidden='true'>" + (x ? esc(initials(x.p.name)) : "?") + "</span>" +
-    "<b>" + (x ? nameHtml(x.p) : "Open spot") + "</b><span class='v num'>" + (x ? "+" + short(x.v) + " " + unit : "&nbsp;") + "</span>" +
+    "<b>" + (x ? nameLink(x.p) : "Open spot") + "</b><span class='v num'>" + (x ? "+" + short(x.v) + " " + unit : "&nbsp;") + "</span>" +
     "<div class='block' aria-label='Place " + n + "'>" + n + "</div></div>";
   $("podium").innerHTML = step(top3[1], "p2", 2) + step(top3[0], "p1", 1) + step(top3[2], "p3", 3);
 
@@ -699,7 +906,7 @@ async function renderCompetition() {
     if (!onPodium.size) rest += "<p class='small'>Nobody has gained any " + esc(metricLabel(c.metric).replace(/ gained$/, "")) + " yet. The first to do so takes the top spot.</p>";
     else if (meRow >= 0 && meRow < 3 && rows[meRow].v > 0) rest += "<p class='small'>You are number " + (meRow + 1) + ". Keep it up!</p>";
     if (others.length) rest += "<div class='others'>" + others.map((x, i) => "<div class='r" + rowMark(x.p.slug) + "'><span class='n'>" + (onPodium.size + i + 1) + "</span>" +
-      "<span class='ini' aria-hidden='true'>" + esc(initials(x.p.name)) + "</span><span class='who'>" + nameHtml(x.p) + "</span><b class='num'>+" + short(x.v) + "</b></div>").join("") + "</div>";
+      "<span class='ini' aria-hidden='true'>" + esc(initials(x.p.name)) + "</span><span class='who'>" + nameLink(x.p) + "</span><b class='num'>+" + short(x.v) + "</b></div>").join("") + "</div>";
     if (onPodium.size) rest += "<p class='small'>Counted from " + esc(niceDate(base.date < w.start ? w.start : addDays(base.date, 1))) + " to " + esc(niceDate(fin.date)) + ".</p>";
   }
   rest += "<div class='actions'><a class='btn primary slim' href='#prog' id='compFollow'>Follow my progress</a><a class='btn slim' href='#setup'>Next month</a></div>";
@@ -775,7 +982,7 @@ function renderCorner() {
     const pre = state.view === "total" ? "" : "+";
     tiles += "<div class='tile'><span class='t'>You vs friends, XP " + esc(when) + "</span><div class='vs'>" +
       [p].concat(fr).map(q => ({ q, v: xpOf(q.slug) })).sort((a, b) => b.v - a.v)
-        .map(o => "<div><span" + (o.q === p ? " style='color:var(--lime);font-weight:600'" : "") + ">" + (o.q === p ? "You" : nameHtml(o.q)) + "</span><b class='num'>" + pre + short(o.v) + "</b></div>").join("") +
+        .map(o => "<div><span" + (o.q === p ? " style='color:var(--lime);font-weight:600'" : "") + ">" + (o.q === p ? "You" : nameLink(o.q)) + "</span><b class='num'>" + pre + short(o.v) + "</b></div>").join("") +
       "</div></div>";
   }
 
@@ -966,7 +1173,7 @@ function renderInsights() {
     const share = main.a.v / (main.a.v + main.b.v) * 100;
     html += "<h3 class='big'>" + esc(main.a.p.name) + " vs " + esc(main.b.p.name) + "</h3>" +
       "<div class='duel'><b class='num'>" + main.m.fmt(main.a.v) + "</b><div class='track' role='img' aria-label='" + esc(main.a.p.name) + " leads " + esc(main.b.p.name) + "'><span style='width:" + (100 - share).toFixed(1) + "%'></span></div><b class='num'>" + main.m.fmt(main.b.v) + "</b></div>" +
-      "<div class='duel-names'><span>" + nameHtml(main.a.p) + "</span><span>" + nameHtml(main.b.p) + "</span></div>" +
+      "<div class='duel-names'><span>" + nameLink(main.a.p) + "</span><a class='btn slim' style='flex:none;min-height:32px;font-size:13px;padding:0 12px' href='#compare/" + esc(main.a.p.slug) + "/" + esc(main.b.p.slug) + "'>Compare</a><span>" + nameLink(main.b.p) + "</span></div>" +
       "<p style='margin:0;color:var(--text-2)'>" + (main.gap === 0 ? "Dead even" : "Only " + main.m.fmt(main.gap) + " " + main.m.unit + " apart") + " on " + esc(main.m.board) +
       (main.place === 1 ? ", the fight for the crown" : ", for place " + main.place) + ". " + esc(main.story) + "</p>";
     if (rv.length > 1) html += "<div class='others'>" + rv.slice(1, 3).map(r => "<span><b style='color:var(--text)'>" + esc(r.m.board) + ":</b> " + esc(r.a.p.name) + " leads " + esc(r.b.p.name) +
@@ -977,11 +1184,11 @@ function renderInsights() {
   const ms = milestones(), rec = recentAchievements();
   html += "<article class='card'><span class='kicker'>Milestone radar</span><h3 class='big'>" + (ms.anyPace ? "Next up, at current pace" : "Closest to their next milestone") + "</h3><div>" +
     ms.list.map(x => { const eta = etaText(x.days);
-       return "<div class='ms'><span>" + nameHtml(x.p) + " · <b>" + esc(x.label) + "</b><small>" + short(x.need) + " XP to go</small></span>" +
+       return "<div class='ms'><span>" + nameLink(x.p) + " · <b>" + esc(x.label) + "</b><small>" + short(x.need) + " XP to go</small></span>" +
         "<span class='eta" + (eta ? "" : " dim") + "'>" + (eta || "pace soon") + "</span></div>"; }).join("") + "</div>";
   if (!ms.anyPace) html += "<p class='note'>Expected dates appear once there are a few days of history.</p>";
   html += "<span class='subhead'>Recently reached</span>" + (rec.length
-    ? "<div class='facts'>" + rec.map(r => "<span><b>" + nameHtml(r.p) + "</b> " + esc(r.text) + " <span class='muted'>· " + niceDate(r.date) + "</span></span>").join("") + "</div>"
+    ? "<div class='facts'>" + rec.map(r => "<span><b>" + nameLink(r.p) + "</b> " + esc(r.text) + " <span class='muted'>· " + niceDate(r.date) + "</span></span>").join("") + "</div>"
     : "<p class='note'>New 99s and other milestones show up here with their date.</p>");
   html += "</article>";
 
@@ -1183,8 +1390,8 @@ function renderTimeline() {
   evs.slice(0, 250).forEach((e, i) => {
     const extra = i >= TL_SHORT ? " extra" : "", t = TL_TYPES[e.type];
     if (e.date !== last) { html += "<li class='tl-day" + extra + "'>" + tlLabel(e.date) + "</li>"; last = e.date; }
-    html += "<li class='ev" + (e.big ? " big" : "") + rowMark(e.p.slug) + extra + "' style='--c:" + t.c + "'><span class='dot' aria-hidden='true'></span>" +
-      "<span><span class='k'>" + t.label + "</span><b>" + nameHtml(e.p) + "</b> " + e.html + "</span></li>";
+    html += "<li class='ev" + (e.big ? " big" : "") + (newEv.has(evKey(e)) ? " new" : "") + rowMark(e.p.slug) + extra + "' style='--c:" + t.c + "'><span class='dot' aria-hidden='true'></span>" +
+      "<span><span class='k'>" + t.label + "</span>" + nameLink(e.p, "<b>" + nameHtml(e.p) + "</b>") + " " + e.html + "</span></li>";
   });
   list.innerHTML = html;
   list.classList.toggle("short", !tlOpen);
@@ -1229,6 +1436,400 @@ function drawProgress() {
   }).reverse().slice(0, 14).join("");
 }
 
+/* ---------- sync check (TempleOSRS) ---------- */
+// Drops only count when a player's collection log is synced with TempleOSRS. A small icon marks players
+// who never synced (struck through) or did not sync for a month.
+const SYNC_STALE_DAYS = 30;
+function syncInfo(slug) {
+  const c = ((H && H.clogs) || {})[slug];
+  if (!c) return { k: "none", text: "Not synced with TempleOSRS" };
+  const d = String(c.checked || "").slice(0, 10), age = /^\d{4}-\d{2}-\d{2}$/.test(d) ? Math.max(0, daysBetween(d, todayNL())) : null;
+  const ago = age == null ? "a while ago" : age === 0 ? "today" : age === 1 ? "yesterday" : age + " days ago";
+  return { k: age == null || age > SYNC_STALE_DAYS ? "old" : "ok", age, text: "Last synced with TempleOSRS " + ago };
+}
+const syncSvg = k => "<svg class='sync " + k + "' viewBox='0 0 16 16' fill='none' stroke='currentColor' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'>" +
+  "<path d='M13.2 6.2A5.4 5.4 0 0 0 3.3 4.8M2.8 9.8a5.4 5.4 0 0 0 9.9 1.4'/><path d='M3 2.2v2.9h2.9M13 13.8v-2.9h-2.9'/>" +
+  (k === "none" ? "<path d='M2.4 13.6L13.6 2.4' stroke-width='1.9'/>" : "") + "</svg>";
+// syncIcon(slug): icon with a tooltip, only for players who need to sync. syncIcon(null, kind): bare icon for a legend.
+function syncIcon(slug, kind) {
+  if (kind) return syncSvg(kind);
+  const s = syncInfo(slug);
+  return s.k === "ok" ? "" : "<span role='img' title='" + esc(s.text) + "' aria-label='" + esc(s.text) + "' style='display:inline-flex;flex:none'>" + syncSvg(s.k) + "</span>";
+}
+function syncBadge(slug) {
+  const s = syncInfo(slug);
+  return "<span class='syncbadge " + s.k + "' title='" + esc(s.text) + "'>" + syncSvg(s.k) + (s.k === "none" ? "Not synced with TempleOSRS" : s.k === "old" ? "TempleOSRS sync is " + s.age + " days old" : "Synced with TempleOSRS") + "</span>";
+}
+const SYNC_HOW = "Install the TempleOSRS plugin in RuneLite and sync the collection log. After that, new drops count for Drop of the month.";
+
+/* ---------- shared bits for the player, compare and archive pages ---------- */
+const PSTAT = [
+  { id: "levels", t: "Total level", get: (d, s) => lv(d, s, "Overall"), f: fmt, unit: "levels" },
+  { id: "xp", t: "Total XP", get: (d, s) => xp(d, s, "Overall"), f: short, unit: "XP" },
+  { id: "clogs", t: "Collection log", get: (d, s) => act(d, s, "Collections Logged"), f: fmt, unit: "slots" },
+  { id: "raids", t: "Raids", get: (d, s) => sumAct(d, s, isRaid), f: fmt, unit: "raids" },
+  { id: "bosses", t: "Boss kills", get: (d, s) => sumAct(d, s, isBoss), f: fmt, unit: "kills" },
+];
+const monthName = ym => MONTHS[Number(ym.slice(5, 7)) - 1] + " " + ym.slice(0, 4);
+const monthShort = ym => MONTHS[Number(ym.slice(5, 7)) - 1].slice(0, 3) + " " + ym.slice(0, 4);
+const itemName = id => (H.clogNames || {})[id] || ("Item " + id);
+const playerBy = slug => H.players.find(q => q.slug === slug) || { slug, name: slug, type: "main" };
+const lastDay = slug => { for (let i = H.days.length - 1; i >= 0; i--) if (hasData(H.days[i], slug)) return H.days[i]; return null; };
+const firstDay = slug => H.days.find(d => hasData(d, slug)) || null;
+// Gain over the last 7 days for one player (null without two snapshots in that window).
+function gain7(slug, get) { const r = playerRange(slug, 7); return r ? get(r.e, slug) - get(r.s, slug) : null; }
+const gainTxt = g => g > 0 ? "<span class='gain'>+" + short(g) + "</span> this week" : g === 0 ? "no change this week" : "";
+// Best drop per player in a list of drops, by key ("n" = rarity, "gp" = value), best first.
+function dropBest(list, key) {
+  const best = {};
+  list.filter(d => d[key] > 0).forEach(d => { const b = best[d.p]; if (!b || d[key] > b[key] || (d[key] === b[key] && d.d < b.d)) best[d.p] = d; });
+  return Object.values(best).sort((a, b) => b[key] - a[key] || a.d.localeCompare(b.d));
+}
+const dropsIn = ym => (H.drops || []).filter(d => String(d.d).slice(0, 7) === ym);
+// Competitions: every month from data/competitions.json, plus the current competition.json.
+const compKey = c => c.month || c.start;
+const compMonth = c => c.month || String(c.start || "").slice(0, 7);
+function allComps() {
+  const by = {};
+  (H.competitions || []).forEach(c => { if (c && c.metric && compKey(c)) by[compKey(c)] = c; });
+  if (comp && compKey(comp)) by[compKey(comp)] = comp;
+  return Object.values(by).sort((a, b) => compKey(b).localeCompare(compKey(a)));
+}
+function compStatus(c) { const w = compWindow(c), t = todayNL(); return t > w.end ? "done" : t >= w.start ? "live" : "soon"; }
+// Players with progress get a place; equal values share it.
+function placed(rows) {
+  let place = 0, last = null;
+  return (rows || []).filter(x => x.v > 0).map((x, i) => { if (x.v !== last) { place = i + 1; last = x.v; } return Object.assign({ place }, x); });
+}
+// Trophies per player slug: medals from finished competitions and Drop of the month wins of finished months.
+function trophies() {
+  const t = {}, add = (slug, o) => (t[slug] = t[slug] || []).push(o);
+  allComps().filter(c => compStatus(c) === "done").forEach(c => {
+    placed(compStandings(c).rows).filter(x => x.place <= 3).forEach(x =>
+      add(x.p.slug, { kind: "g" + x.place, label: c.name || "Competition", month: compMonth(c), text: "+" + short(x.v) + " " + metricUnit(c.metric) }));
+  });
+  const cur = todayNL().slice(0, 7);
+  [...new Set((H.drops || []).map(d => String(d.d).slice(0, 7)))].filter(m => m < cur).forEach(m => {
+    const l = dropsIn(m), r = dropBest(l, "n")[0], v = dropBest(l, "gp")[0];
+    if (r) add(r.p, { kind: "gd", label: "Rarest drop", month: m, text: itemName(r.id) + ", 1/" + fmt(r.n) });
+    if (v) add(v.p, { kind: "gd", label: "Most valuable drop", month: m, text: itemName(v.id) + ", " + gpShort(v.gp) + " gp" });
+  });
+  return t;
+}
+const MEDAL_TXT = { g1: "1", g2: "2", g3: "3", gd: "◆" };
+const medal = (o, extra) => "<span class='medal' title='" + esc(o.label + ", " + monthName(o.month) + (o.text ? " (" + o.text + ")" : "")) + "'><i class='" + o.kind + "'>" + MEDAL_TXT[o.kind] + "</i>" +
+  "<span><b>" + esc(o.label) + "</b> · " + esc(monthShort(o.month)) + (extra || "") + "</span></span>";
+function trophyCounts(list) {
+  const c = { g1: 0, g2: 0, g3: 0, gd: 0 }; (list || []).forEach(o => c[o.kind]++); return c;
+}
+function firstTrophyNote() {
+  const live = allComps().find(c => compStatus(c) !== "done");
+  return live ? "The first trophies are handed out when " + (live.name || "this month's competition") + " ends on " + niceDate(compWindow(live).end) + "." : "Trophies appear here once a monthly competition has finished.";
+}
+// Line chart on a page; charts are destroyed when the page changes.
+let pageCharts = [];
+function pageChart(canvas, labels, sets) {
+  if (!window.Chart) return;
+  const css = getComputedStyle(document.documentElement), v = n => css.getPropertyValue(n).trim();
+  pageCharts.push(new Chart(canvas, {
+    type: "line",
+    data: { labels, datasets: sets.map(s => ({ label: s.label, data: s.data, borderColor: s.color, backgroundColor: s.fill || "transparent", fill: !!s.fill, borderWidth: 2, tension: .25, spanGaps: true,
+      pointRadius: labels.length < 20 ? 4 : 0, pointHoverRadius: 6, pointBackgroundColor: s.color })) },
+    options: { interaction: { mode: "index", intersect: false }, plugins: { legend: { display: sets.length > 1, labels: { color: v("--text-2"), boxWidth: 12 } } },
+      scales: { x: { grid: { display: false }, ticks: { color: v("--muted") } },
+                y: { grid: { color: v("--line") }, ticks: { color: v("--muted"), callback: n => short(n) } } } }
+  }));
+}
+const metricSelect = (id, val) => "<select id='" + id + "' aria-label='Metric'><option value='level:Overall'>Total level</option>" + metricOptions() + "</select>";
+function setSelect(el, val) { if (el.querySelector("option[value='" + CSS.escape(val) + "']")) el.value = val; }
+const backLink = "<a class='back' href='#'>‹ All leaderboards</a>";
+
+/* ---------- router: #player/<slug>, #compare/<a>/<b>, #archive ---------- */
+function routeOf() {
+  let h = location.hash.slice(1);
+  try { h = decodeURIComponent(h); } catch (e) {}
+  const m = h.match(/^(players|player|compare|archive)(?:\/(.*))?$/);
+  return m ? { page: m[1], args: (m[2] || "").split("/").filter(Boolean) } : null;
+}
+let lastRoute = "";
+let routed = false;
+function route() {
+  if (!H || !H.days.length) return;
+  const first = !routed; routed = true;
+  const r = routeOf(), wasSub = document.body.classList.contains("sub");
+  pageCharts.forEach(c => c.destroy()); pageCharts = [];
+  document.querySelectorAll(".nav a").forEach(a => a.classList.toggle("on", !!r && a.getAttribute("href") === "#" + r.page));
+  const tab = !r ? (location.hash === "#timeline" ? "timeline" : "home") : r.page === "player" ? "players" : r.page;
+  document.querySelectorAll("#tabbar a").forEach(a => a.classList.toggle("on", a.dataset.tab === tab));
+  if (!r) {
+    lastRoute = "";
+    document.body.classList.remove("sub"); $("page").hidden = true; $("pageIn").innerHTML = "";
+    document.title = (H.clan || "Cape CC") + " leaderboards";
+    // after a sub page, or on the first load (the data arrives after the browser's own jump)
+    if (wasSub || first) {
+      const id = location.hash.slice(1), t = id && /^[a-z]+$/i.test(id) && document.getElementById(id);
+      if (t) t.scrollIntoView(); else if (wasSub) scrollTo(0, 0);
+      dispatchEvent(new Event("scroll"));
+    }
+    return;
+  }
+  document.body.classList.add("sub"); $("page").hidden = false;
+  if (r.page === "player") renderPlayerPage(r.args[0]);
+  else if (r.page === "compare") renderComparePage(r.args[0], r.args[1]);
+  else if (r.page === "players") renderPlayersPage();
+  else renderArchivePage();
+  // switching players on the compare page keeps the scroll position
+  if (r.page !== lastRoute || r.page === "player") scrollTo(0, 0);
+  lastRoute = r.page;
+}
+
+/* ---------- player page ---------- */
+function renderPlayerPage(slug) {
+  const host = $("pageIn"), p = H.players.find(q => q.slug === slug);
+  if (!p) {
+    host.innerHTML = backLink + "<div><h1 style='font-size:40px'>Player not found</h1><p class='muted'>Pick one of the clan members:</p><div class='chips'>" +
+      H.players.map(q => "<a class='chip' href='#player/" + esc(q.slug) + "' style='text-decoration:none'>" + nameHtml(q) + "</a>").join("") + "</div></div>";
+    return;
+  }
+  document.title = p.name + " · " + (H.clan || "Cape CC");
+  const e = lastDay(slug), first = firstDay(slug), tro = trophies()[slug] || [];
+  const others = H.players.filter(q => q !== p);
+  let html = backLink + "<div class='phead'><span class='avatar' aria-hidden='true'>" + esc(initials(p.name)) + "</span><div class='grow'><h1>" + nameHtml(p) + "</h1>" +
+    "<div class='meta'><span>" + esc(TYPE_LABEL[p.type] || "Main") + "</span>" + (first ? "<span>· tracked since " + esc(niceDate(first.date)) + "</span>" : "") + syncBadge(slug) + "</div></div>" +
+    "<div class='acts'><select id='pvCmp' aria-label='Compare with'><option value=''>Compare with…</option>" + others.map(q => "<option value='" + esc(q.slug) + "'>" + esc(q.name) + "</option>").join("") + "</select>" +
+    "<select id='pvSwitch' aria-label='Other player'>" + H.players.map(q => "<option value='" + esc(q.slug) + "'" + (q === p ? " selected" : "") + ">" + esc(q.name) + "</option>").join("") + "</select></div></div>";
+  if (!e) { host.innerHTML = html + "<p class='empty-note'>No hiscores data for this player yet.</p>"; wirePlayer(p); return; }
+
+  // stat tiles with the all-time rank on each leaderboard
+  const tot = pickRange(7);
+  html += "<div class='stats'>";
+  PSTAT.forEach(m => {
+    const b = BOARDS.find(x => x.id === m.id), st = boardStandings(b, tot, "total"), x = st.rows.find(y => y.p.slug === slug);
+    const crown = st.holders.includes(p.name), n = st.rows.filter(y => !y.d.missing).length;
+    html += "<div class='stat" + (crown ? " crowned" : "") + "'><span class='t'>" + m.t + (crown ? " · <span style='color:var(--gold)'>♛ " + esc(b.title) + "</span>" : "") + "</span>" +
+      "<span class='v num'>" + m.f(m.get(e, slug)) + "</span><span class='s'>" + (x.rank === "–" ? "–" : "#" + x.rank + " of " + n) +
+      (gain7(slug, m.get) != null ? " · " + gainTxt(gain7(slug, m.get)) : "") + "</span></div>";
+  });
+  if (comp) {
+    const { rows } = compStandings(comp), pl = placed(rows).find(x => x.p.slug === slug);
+    html += "<a class='stat' href='#comp'><span class='t'>" + esc(comp.name || "Competition") + "</span><span class='v num'>" + (pl ? "#" + pl.place : "–") + "</span><span class='s'>" +
+      (pl ? "+" + short(pl.v) + " " + metricUnit(comp.metric) : "no progress yet") + "</span></a>";
+  }
+  html += "</div>";
+
+  // left: chart, skills, own timeline. right: trophies, milestones, drops, bosses.
+  const skills = Object.keys(pd(e, slug).lv || {}).filter(n => n !== "Overall");
+  const r7 = playerRange(slug, 7);
+  let left = "<article class='card'><div class='ch'><h3>Progress</h3>" + metricSelect("pvMetric") + "</div><div class='chartbox'><canvas id='pvChart' role='img' aria-label='Progress over time'></canvas></div></article>";
+  left += "<article class='card'><div class='ch'><h3>Skills</h3><span class='muted' style='font-size:13px'>" + (r7 ? "Gains over the last " + r7.span + (r7.span === 1 ? " day" : " days") : "Gains show up after a second day") + "</span></div><div class='skills'>" +
+    skills.map(k => { const l = lv(e, slug, k), x = xp(e, slug, k), g = r7 ? xp(r7.e, slug, k) - xp(r7.s, slug, k) : 0;
+      return "<div class='sk' title='" + esc(k + ": " + fmt(x) + " XP") + "'><span>" + esc(k) + "</span><b class='num" + (l >= 99 ? " max" : "") + "'>" + l + "</b><small class='num'>" + short(x) + (g > 0 ? " <span class='gain'>+" + short(g) + "</span>" : "") + "</small></div>"; }).join("") +
+    "</div></article>";
+  const evs = timelineEvents().filter(x => x.p.slug === slug).slice(0, 60);
+  left += "<article class='card'><h3>" + esc(p.name) + "'s timeline</h3>" + (evs.length
+    ? "<ol class='ptl'>" + evs.map(x => { const t = TL_TYPES[x.type];
+        return "<li class='" + (x.big ? "big" : "") + "' style='--c:" + t.c + "'><span class='d'>" + esc(niceDate(x.date)) + "</span><span><span class='k'>" + t.label + "</span>" + x.html.replace(/^./, c => c.toUpperCase()) + "</span></li>"; }).join("") + "</ol>"
+    : "<p class='empty-note'>Level-ups, kills and drops show up here from the second day of snapshots.</p>") + "</article>";
+
+  let right = "<article class='card'><h3>Trophy cabinet</h3>";
+  const crowns = BOARDS.filter(b => boardStandings(b, tot, "total").holders.includes(p.name));
+  right += crowns.length || tro.length
+    ? "<div class='medals'>" + crowns.map(b => "<span class='medal' title='Holds the crown right now (all-time)'><i class='g1'>♛</i><span><b>" + esc(b.title) + "</b> · now</span></span>").join("") +
+      tro.slice().sort((a, b) => b.month.localeCompare(a.month)).map(o => medal(o)).join("") + "</div>"
+    : "<p class='empty-note'>No trophies yet. " + esc(firstTrophyNote()) + "</p>";
+  right += "</article>";
+  const ms = playerMilestones(p, e).slice(0, 5);
+  right += "<article class='card'><h3>Next milestones</h3>" + (ms.length ? "<div class='kv'>" + ms.map(x => { const eta = etaText(x.days);
+    return "<div><span><b style='color:var(--text)'>" + esc(x.label) + "</b> · " + short(x.need) + " XP to go</span><b class='" + (eta ? "gain" : "muted") + "'>" + (eta || "pace soon") + "</b></div>"; }).join("") + "</div>"
+    : "<p class='empty-note'>Every skill is 99. Respect.</p>") + "</article>";
+  right += "<article class='card'><h3>Best drops</h3>" + dropsHtml(slug) + "</article>";
+  const bosses = Object.entries(pd(e, slug).act || {}).filter(([n, v]) => isBoss(n) && v > 0).sort((a, b) => b[1] - a[1]);
+  right += "<article class='card'><div class='ch'><h3>Bosses and raids</h3><span class='muted' style='font-size:13px'>" + bosses.length + " on the hiscores</span></div>" + (bosses.length
+    ? "<div class='kv' style='max-height:420px;overflow-y:auto'>" + bosses.map(([n, v]) => { const g = r7 ? act(r7.e, slug, n) - act(r7.s, slug, n) : 0;
+        return "<div><span>" + esc(n) + (isRaid(n) ? "<span class='tag'>raid</span>" : "") + "</span><b class='num'>" + fmt(v) + (g > 0 ? " <span class='gain' style='font-weight:600'>+" + fmt(g) + "</span>" : "") + "</b></div>"; }).join("") + "</div>"
+    : "<p class='empty-note'>No boss kills on the hiscores yet.</p>") + "</article>";
+  html += "<div class='pgrid'><div class='col'>" + left + "</div><div class='col'>" + right + "</div></div>";
+  host.innerHTML = html;
+  wirePlayer(p);
+  const ms0 = $("pvMetric"); setSelect(ms0, comp && comp.metric ? comp.metric : "xp");
+  const draw = () => { pageCharts.forEach(c => c.destroy()); pageCharts = [];
+    const pts = H.days.filter(d => hasData(d, slug));
+    pageChart($("pvChart"), pts.map(d => niceDate(d.date)), [{ label: ms0.selectedOptions[0].text, data: pts.map(d => progressValue(d, slug, ms0.value)), color: "#b8f25c", fill: "rgba(184,242,92,.12)" }]); };
+  ms0.addEventListener("change", draw); draw();
+}
+function wirePlayer(p) {
+  $("pvCmp").addEventListener("change", ev => { if (ev.target.value) location.hash = "#compare/" + p.slug + "/" + ev.target.value; });
+  $("pvSwitch").addEventListener("change", ev => { location.hash = "#player/" + ev.target.value; });
+}
+function dropsHtml(slug) {
+  const mine = (H.drops || []).filter(d => d.p === slug).sort((a, b) => (b.n || 0) - (a.n || 0) || (b.gp || 0) - (a.gp || 0)).slice(0, 6);
+  const s = syncInfo(slug);
+  let out = "";
+  if (mine.length) out = "<div class='drops'>" + mine.map(d => "<div class='drop'><b>" + esc(itemName(d.id)) + (d.q > 1 ? " ×" + d.q : "") + "</b><span class='r num'>" + (d.n ? "1/" + fmt(d.n) : "") + "</span>" +
+    "<small>" + esc(niceDate(d.d)) + (d.src ? " · " + esc(d.src) : "") + "</small><small class='num'>" + (d.gp ? gpShort(d.gp) + " gp" : "untradeable") + "</small></div>").join("") + "</div>";
+  else {
+    const c = (H.clogs || {})[slug], notable = c && Array.isArray(c.recent) ? c.recent.filter(r => r.notable).slice(0, 6) : [];
+    if (notable.length) out = "<p class='note'>Notable items from the TempleOSRS log:</p><div class='drops'>" + notable.map(r => "<div class='drop'><b>" + esc(itemName(r.id)) + "</b><span></span><small>" + esc(niceDate(String(r.date).slice(0, 10))) + "</small><small></small></div>").join("") + "</div>";
+    else if (s.k !== "none") out = "<p class='empty-note'>No new drops since tracking started. They show up here with their drop rate and price.</p>";
+  }
+  if (s.k !== "ok") out += "<p class='empty-note' style='display:flex;gap:8px;align-items:flex-start'>" + syncSvg(s.k) + "<span>" + esc(s.text) + ". " + esc(SYNC_HOW) + "</span></p>";
+  return out;
+}
+
+/* ---------- compare page ---------- */
+function renderComparePage(a, b) {
+  const ps = H.players;
+  let A = ps.find(p => p.slug === a), B = ps.find(p => p.slug === b);
+  if (!A) A = ps.find(p => p.slug === me) || ps[0];
+  if (!B || B === A) B = ps.find(p => p !== A && isFriend(p.slug)) || ps.find(p => p !== A);
+  if (!A || !B) { $("pageIn").innerHTML = backLink + "<p class='empty-note'>Comparing needs at least two players.</p>"; return; }
+  if (a !== A.slug || b !== B.slug) try { history.replaceState(null, "", "#compare/" + A.slug + "/" + B.slug); } catch (e) {}
+  document.title = A.name + " vs " + B.name + " · " + (H.clan || "Cape CC");
+  const ea = lastDay(A.slug), eb = lastDay(B.slug);
+  const score = { a: 0, b: 0 };
+  const tug = (label, va, vb, f, sa, sb, count) => {
+    const tot = va + vb, pa = tot > 0 ? va / tot * 100 : 50, w = va > vb ? "a" : vb > va ? "b" : "";
+    if (count !== false && w) score[w]++;
+    return "<div class='tug'><span class='a num" + (w === "a" ? " win" : "") + "'>" + f(va) + (sa ? "<small>" + sa + "</small>" : "") + "</span>" +
+      "<span class='mid'><span>" + esc(label) + "</span><span class='tb" + (tot > 0 ? "" : " zero") + "'><i style='width:" + (tot > 0 ? pa.toFixed(1) : 0) + "%'></i></span></span>" +
+      "<span class='b num" + (w === "b" ? " win" : "") + "'>" + f(vb) + (sb ? "<small>" + sb + "</small>" : "") + "</span></div>";
+  };
+  const get = (d, s, fn) => d ? fn(d, s) : 0;
+  // overview
+  let over = PSTAT.map(m => tug(m.t, get(ea, A.slug, m.get), get(eb, B.slug, m.get), m.f)).join("");
+  const wa = gain7(A.slug, (d, s) => xp(d, s, "Overall")), wb = gain7(B.slug, (d, s) => xp(d, s, "Overall"));
+  if (wa != null || wb != null) over += tug("XP this week", wa || 0, wb || 0, v => "+" + short(v));
+  const ca = (H.clogs || {})[A.slug], cb = (H.clogs || {})[B.slug];
+  if (ca && cb) over += tug("Log slots (TempleOSRS)", ca.total || 0, cb.total || 0, fmt);
+  // skills (by xp, level shown)
+  const skills = [...new Set([...Object.keys(pd(ea || {}, A.slug).lv || {}), ...Object.keys(pd(eb || {}, B.slug).lv || {})])].filter(n => n !== "Overall");
+  const sk0 = { a: score.a, b: score.b };
+  const skillRows = skills.map(k => tug(k, get(ea, A.slug, (d, s) => xp(d, s, k)), get(eb, B.slug, (d, s) => xp(d, s, k)),
+    v => short(v), "lvl " + get(ea, A.slug, (d, s) => lv(d, s, k)), "lvl " + get(eb, B.slug, (d, s) => lv(d, s, k)))).join("");
+  const skWins = { a: score.a - sk0.a, b: score.b - sk0.b };
+  // bosses either of them has killed
+  const bn = [...new Set([...Object.keys(pd(ea || {}, A.slug).act || {}), ...Object.keys(pd(eb || {}, B.slug).act || {})])].filter(isBoss)
+    .map(n => ({ n, a: get(ea, A.slug, (d, s) => act(d, s, n)), b: get(eb, B.slug, (d, s) => act(d, s, n)) })).filter(x => x.a + x.b > 0).sort((x, y) => (y.a + y.b) - (x.a + x.b));
+  const bossRows = bn.map(x => tug(x.n, x.a, x.b, fmt, null, null, false)).join("");
+  // head-to-head record in the monthly competitions
+  const h2h = { a: 0, b: 0, tie: 0 }, months = allComps().filter(c => compStatus(c) !== "soon").map(c => {
+    const { rows } = compStandings(c); if (!rows) return null;
+    const pl = placed(rows), ra = rows.find(x => x.p === A), rb = rows.find(x => x.p === B);
+    const va = ra ? ra.v : 0, vb = rb ? rb.v : 0, done = compStatus(c) === "done";
+    const w = va > vb ? "a" : vb > va ? "b" : va > 0 ? "tie" : "";
+    if (done && w) h2h[w]++;
+    const plc = x => { const f = pl.find(y => y.p === x); return f ? "#" + f.place + " · " : ""; };
+    return "<tr><td>" + esc(monthShort(compMonth(c))) + (done ? "" : " <span class='gain' style='font-size:12px;font-weight:700'>LIVE</span>") + "<br><span class='muted' style='font-size:13px'>" + esc(c.name || "Competition") + "</span></td>" +
+      "<td class='n num" + (w === "a" ? " w a" : "") + "'>" + plc(A) + "+" + short(va) + "</td><td class='n num" + (w === "b" ? " w b" : "") + "'>" + plc(B) + "+" + short(vb) + "</td></tr>";
+  }).filter(Boolean);
+  const finished = h2h.a + h2h.b + h2h.tie;
+
+  const opts = sel => H.players.map(q => "<option value='" + esc(q.slug) + "'" + (q === sel ? " selected" : "") + ">" + esc(q.name) + "</option>").join("");
+  const side = (P, cls, n, extra) => "<div class='cmp-side " + cls + "' style='--ca:var(--" + (cls === "a" ? "lime" : "teal") + ")'><select id='cmp" + cls.toUpperCase() + "' aria-label='Player " + cls.toUpperCase() + "'>" + opts(P) + "</select>" +
+    "<span class='score num'>" + n + "</span><span class='s2'>stats won</span><span style='display:flex;gap:8px;flex-wrap:wrap'>" + nameLink(P, "Player page ›") + "</span>" + extra + "</div>";
+  const cabinet = P => { const c = trophyCounts(trophies()[P.slug]); return "<span class='s2'>" + ([[c.g1, "gold"], [c.g2, "silver"], [c.g3, "bronze"], [c.gd, "drop win"]].filter(x => x[0]).map(x => x[0] + " " + x[1] + (x[0] > 1 && x[1] === "drop win" ? "s" : "")).join(" · ") || "no trophies yet") + "</span>"; };
+  let html = backLink + "<div><h1 style='font-size:clamp(34px,5vw,52px);letter-spacing:-.03em'>Head to head</h1><p class='lead muted' style='margin:8px 0 0'>Two clan members side by side, from the latest snapshot.</p></div>" +
+    "<div class='cmp-pick'>" + side(A, "a", score.a, cabinet(A)) + "<div class='cmp-mid'><span class='vs-badge'>VS</span><button type='button' id='cmpSwap' title='Swap' aria-label='Swap players'>⇄</button></div>" + side(B, "b", score.b, cabinet(B)) + "</div>";
+  const left = "<article class='card'><h3>Overview</h3><div>" + over + "</div></article>" +
+    "<article class='card'><div class='ch'><h3>Over time</h3>" + metricSelect("cmpMetric") + "</div><div class='chartbox'><canvas id='cmpChart' role='img' aria-label='Both players over time'></canvas></div></article>" +
+    "<article class='card'><div class='ch'><h3>Skills</h3><span class='muted' style='font-size:13px'>" + esc(A.name) + " leads " + skWins.a + ", " + esc(B.name) + " leads " + skWins.b + "</span></div><div>" + skillRows + "</div></article>";
+  const right = "<article class='card'><h3>Competition record</h3>" + (months.length
+      ? "<div class='bigscore num'><span class='a'>" + h2h.a + "</span><span class='dash'>–</span><span class='b'>" + h2h.b + "</span>" + (h2h.tie ? "<span class='muted' style='font-size:16px;font-weight:600'>" + h2h.tie + " tied</span>" : "") + "</div>" +
+        "<p class='note'>" + (finished ? "Months where they finished higher than the other." : "No finished month yet. " + esc(firstTrophyNote())) + "</p>" +
+        "<table class='h2h'><tr><th>Month</th><th class='n'>" + esc(A.name) + "</th><th class='n'>" + esc(B.name) + "</th></tr>" + months.join("") + "</table>"
+      : "<p class='empty-note'>No monthly competitions yet.</p>") + "</article>" +
+    "<article class='card'><div class='ch'><h3>Bosses and raids</h3><span class='muted' style='font-size:13px'>" + bn.length + " bosses</span></div>" + (bn.length ? "<div style='max-height:640px;overflow-y:auto'>" + bossRows + "</div>" : "<p class='empty-note'>No boss kills yet.</p>") + "</article>" +
+    "<article class='card'><h3>Collection log sync</h3><div class='kv'><div><span>" + nameHtml(A) + "</span>" + syncBadge(A.slug) + "</div><div><span>" + nameHtml(B) + "</span>" + syncBadge(B.slug) + "</div></div></article>";
+  html += "<div class='pgrid'><div class='col'>" + left + "</div><div class='col'>" + right + "</div></div>";
+  $("pageIn").innerHTML = html;
+  // the score is only known after the skills were counted, so fill it in now
+  $("pageIn").querySelectorAll(".cmp-side .score")[0].textContent = score.a;
+  $("pageIn").querySelectorAll(".cmp-side .score")[1].textContent = score.b;
+  const go = (x, y) => { location.hash = "#compare/" + x + "/" + y; };
+  $("cmpA").addEventListener("change", ev => go(ev.target.value, ev.target.value === B.slug ? A.slug : B.slug));
+  $("cmpB").addEventListener("change", ev => go(ev.target.value === A.slug ? B.slug : A.slug, ev.target.value));
+  $("cmpSwap").addEventListener("click", () => go(B.slug, A.slug));
+  const msel = $("cmpMetric"); setSelect(msel, prefs.metric || "xp");
+  const draw = () => { pageCharts.forEach(c => c.destroy()); pageCharts = [];
+    const days = H.days.filter(d => hasData(d, A.slug) || hasData(d, B.slug)), m = msel.value;
+    pageChart($("cmpChart"), days.map(d => niceDate(d.date)), [
+      { label: A.name, data: days.map(d => hasData(d, A.slug) ? progressValue(d, A.slug, m) : null), color: "#b8f25c" },
+      { label: B.name, data: days.map(d => hasData(d, B.slug) ? progressValue(d, B.slug, m) : null), color: "#36d3c2" }]); };
+  msel.addEventListener("change", draw); draw();
+}
+
+/* ---------- archive page ---------- */
+function renderArchivePage() {
+  document.title = "Archive · " + (H.clan || "Cape CC");
+  const cur = todayNL().slice(0, 7), comps = allComps(), byMonth = {};
+  comps.forEach(c => { byMonth[compMonth(c)] = c; });
+  const months = [...new Set([...Object.keys(byMonth), ...(H.drops || []).map(d => String(d.d).slice(0, 7))])].filter(m => m <= cur).sort().reverse();
+  const tro = trophies();
+  const cab = H.players.map(p => ({ p, c: trophyCounts(tro[p.slug]), n: (tro[p.slug] || []).length })).filter(x => x.n)
+    .sort((a, b) => b.c.g1 - a.c.g1 || b.c.g2 - a.c.g2 || b.c.g3 - a.c.g3 || b.c.gd - a.c.gd || a.p.name.localeCompare(b.p.name));
+  let html = backLink + "<div><h1 style='font-size:clamp(34px,5vw,52px);letter-spacing:-.03em'>Hall of fame</h1><p class='lead muted' style='margin:8px 0 0'>Every monthly competition and Drop of the month, with a trophy cabinet per player.</p></div>";
+  html += "<section><div class='head' style='margin-bottom:14px'><div><h2 style='font-size:28px'>Trophy cabinet</h2><p>Medals for the top 3 of each finished competition, ◆ for a Drop of the month win.</p></div></div>" + (cab.length
+    ? "<div class='cabinet'>" + cab.map(x => "<a class='cab' href='#player/" + esc(x.p.slug) + "'><span class='nm'>" + nameHtml(x.p) + "</span><span class='cnt'>" +
+        [["g1", "1"], ["g2", "2"], ["g3", "3"], ["gd", "◆"]].filter(([k]) => x.c[k]).map(([k, t]) => "<span class='medal'><i class='" + k + "'>" + t + "</i>×" + x.c[k] + "</span>").join("") + "</span></a>").join("") + "</div>"
+    : "<p class='empty-note'>The cabinet is still empty. " + esc(firstTrophyNote()) + "</p>") + "</section>";
+  html += "<section><div class='head' style='margin-bottom:14px'><div><h2 style='font-size:28px'>Month by month</h2><p>Newest first.</p></div></div><div class='months'>";
+  if (!months.length) html += "<p class='empty-note'>Nothing here yet.</p>";
+  months.forEach(m => {
+    const c = byMonth[m], st = c ? compStatus(c) : (m < cur ? "done" : "live");
+    let body = "";
+    if (c) {
+      const { rows } = compStandings(c), pl = placed(rows), unit = metricUnit(c.metric);
+      body = pl.length ? "<div class='places'>" + pl.map(x => "<div class='place-row" + (x.place === 1 ? " p1" : "") + "'><span class='rank num " + (x.place <= 3 ? "r" + x.place : "") + "'>" + x.place + "</span>" +
+          "<span class='who'>" + nameLink(x.p) + "</span><b class='num'>+" + short(x.v) + " " + unit + "</b></div>").join("") + "</div>"
+        : "<p class='empty-note'>" + (st === "done" ? "Nobody made progress this month." : "No progress yet.") + "</p>";
+    } else body = "<p class='empty-note'>No competition this month.</p>";
+    const dl = dropsIn(m), r = dropBest(dl, "n")[0], v = dropBest(dl, "gp")[0];
+    const dw = (t, d, val) => "<div class='dw'><small>" + t + "</small>" + (d ? "<span>" + nameLink(playerBy(d.p)) + " · <b style='color:var(--text)'>" + esc(itemName(d.id)) + "</b> <span style='color:var(--gold);font-weight:600'>" + val(d) + "</span></span>" : "<span class='muted'>No drops tracked</span>") + "</div>";
+    const side = "<div class='side'><h4>Drop of the month</h4>" + dw("Rarest", r, d => "1/" + fmt(d.n)) + dw("Most valuable", v, d => gpShort(d.gp) + " gp") + "</div>";
+    html += "<article class='card month'><div class='mh'><div><h3>" + esc(monthName(m)) + (c ? " · " + esc(c.name || "Competition") : "") + "</h3>" +
+      (c ? "<p>Most " + esc(metricLabel(c.metric)) + "</p>" : "") + "</div><span class='pill" + (st === "live" ? "" : " off") + "'><i></i>" + (st === "live" ? "Live" : "Finished") + "</span></div>" + body + side + "</article>";
+  });
+  html += "</div></section>";
+  $("pageIn").innerHTML = html;
+}
+
+/* ---------- players overview ---------- */
+function renderPlayersPage() {
+  document.title = "Players · " + (H.clan || "Cape CC");
+  const tro = trophies();
+  const cards = H.players.map(p => {
+    const e = lastDay(p.slug), c = trophyCounts(tro[p.slug]);
+    const medals = [["g1", "1"], ["g2", "2"], ["g3", "3"], ["gd", "◆"]].filter(([k]) => c[k]).map(([k, t]) => "<span class='medal'><i class='" + k + "'>" + t + "</i>×" + c[k] + "</span>").join("");
+    return "<a class='pcard" + (p.slug === me ? " you" : "") + "' href='#player/" + esc(p.slug) + "'><div class='top-l'><span class='avatar' aria-hidden='true'>" + esc(initials(p.name)) + "</span>" +
+      "<div style='min-width:0'><div class='nm'>" + helm(p.type) + "<span>" + esc(p.name) + "</span>" + syncIcon(p.slug) + "</div><div class='ty'>" + esc(TYPE_LABEL[p.type] || "Main") + (p.slug === me ? " · you" : "") + "</div></div></div>" +
+      (e ? "<div class='nums'><div><small>Total level</small><b class='num'>" + fmt(lv(e, p.slug, "Overall")) + "</b></div><div><small>XP</small><b class='num'>" + short(xp(e, p.slug, "Overall")) + "</b></div>" +
+           "<div><small>Log slots</small><b class='num'>" + fmt(act(e, p.slug, "Collections Logged")) + "</b></div></div>" : "<p class='note'>No hiscores data yet.</p>") +
+      "<div class='foot'><span style='display:flex;gap:8px'>" + (medals || "<span class='muted'>No trophies yet</span>") + "</span><span class='gain' style='font-weight:600'>View ›</span></div></a>";
+  }).join("");
+  $("pageIn").innerHTML = backLink + "<div class='head' style='margin:0'><div><h1 style='font-size:clamp(34px,5vw,52px);letter-spacing:-.03em'>Players</h1><p>" + H.players.length + " clan members. Pick one for their page, or put two side by side.</p></div>" +
+    "<div style='display:flex;gap:10px;flex-wrap:wrap'><a class='btn slim' href='#compare'>Compare two players</a><a class='btn slim' href='#archive'>Hall of fame</a></div></div><div class='roster'>" + cards + "</div>";
+}
+
+/* ---------- new since the last visit ---------- */
+// The timeline lines of the previous visit are remembered (as short keys); anything not seen then is "new".
+const SEEN_KEY = "clanSeen", SEEN_MAX = 500;
+let newEv = new Set();
+function evKey(e) {
+  const t = e.date + "|" + e.p.slug + "|" + e.type + "|" + e.html;
+  let h = 5381; for (let i = 0; i < t.length; i++) h = (h * 33 + t.charCodeAt(i)) | 0;
+  return (h >>> 0).toString(36);
+}
+function checkSeen() {
+  const keys = timelineEvents().slice(0, SEEN_MAX).map(evKey);
+  let seen = null; try { seen = JSON.parse(localStorage.getItem(SEEN_KEY)); } catch (e) {}
+  // first visit: nothing is new yet
+  newEv = new Set(Array.isArray(seen) ? keys.filter(k => !seen.includes(k)) : []);
+  try { localStorage.setItem(SEEN_KEY, JSON.stringify(keys)); } catch (e) {}
+  const n = newEv.size, txt = n > 99 ? "99+" : String(n);
+  [["navNew", txt + " new"], ["tlNew", txt + " new"], ["tabNew", txt]].forEach(([id, t]) => { $(id).hidden = !n; $(id).textContent = t; });
+  renderTimeline();
+}
+
 /* ---------- start ---------- */
 function periodButtons() {
   const el = $("periodSeg"), items = [[1, "24 hours"], [7, "7 days"], [30, "30 days"], ["total", "All time"]];
@@ -1251,6 +1852,7 @@ function navHighlight() {
   const secs = links.map(a => document.querySelector(a.getAttribute("href")));
   const shown = i => links[i].offsetParent !== null;
   const onScroll = () => {
+    if (document.body.classList.contains("sub")) return;
     let cur = 0; secs.forEach((s, i) => { if (s && !s.hidden && shown(i) && s.getBoundingClientRect().top < 140) cur = i; });
     links.forEach((a, i) => a.classList.toggle("on", i === cur));
   };
@@ -1271,16 +1873,12 @@ function renderDropOfMonth() {
   if (!list.length && drops.some(d => d.d.slice(0, 7) === prevYm)) { month = prevYm; list = drops.filter(d => d.d.slice(0, 7) === prevYm); }
   const player = slug => H.players.find(q => q.slug === slug) || { slug, name: slug };
   const item = d => (H.clogNames || {})[d.id] || ("Item " + d.id);
-  const top3 = key => {
-    const best = {};
-    list.filter(d => d[key] > 0).forEach(d => { const b = best[d.p]; if (!b || d[key] > b[key] || (d[key] === b[key] && d.d < b.d)) best[d.p] = d; });
-    return Object.values(best).sort((a, b) => b[key] - a[key] || a.d.localeCompare(b.d)).slice(0, 3);
-  };
+  const top3 = key => dropBest(list, key).slice(0, 3);
   const cat = (title, key, value, tip) => {
     const t = top3(key);
     if (!t.length) return "<div class='cat'><h3>" + title + "</h3><p class='none'>No drops yet this month.</p></div>";
     const step = (d, n) => "<div class='mstep m" + n + (d ? "" : " empty") + "'" + (d ? " title='" + esc(item(d) + " · " + niceDate(d.d) + " · " + tip(d)) + "'" : "") + ">" +
-      (d ? "<span class='avatar' aria-hidden='true'>" + esc(initials(player(d.p).name)) + "</span><b>" + nameHtml(player(d.p)) + "</b>" +
+      (d ? "<span class='avatar' aria-hidden='true'>" + esc(initials(player(d.p).name)) + "</span><b>" + nameLink(player(d.p)) + "</b>" +
            "<span class='it'>" + esc(item(d)) + "</span><span class='v num'>" + value(d) + "</span>" : "") +
       "<div class='mb' aria-label='Place " + n + "'>" + n + "</div></div>";
     return "<div class='cat'><h3>" + title + "</h3><div class='mini'>" + step(t[1], 2) + step(t[0], 1) + step(t[2], 3) + "</div></div>";
@@ -1310,7 +1908,9 @@ fetch("data/history.json", { cache: "no-store" }).then(r => r.json()).then(h => 
   document.addEventListener("keydown", ev => { if (ev.key === "Escape" && !$("prefs").hidden) { openPrefs(false); $("prefsBtn").focus(); } });
   document.addEventListener("click", ev => { if (ev.target.isConnected && !$("prefs").hidden && !$("prefs").contains(ev.target) && !ev.target.closest("#prefsBtn, #cornerPrefs")) openPrefs(false); });
   periodButtons();
-  renderBoards(); renderInsights(); renderTimeline(); initProgress(); renderCompetition(); renderDropOfMonth(); navHighlight();
+  renderBoards(); renderInsights(); renderTimeline(); initProgress(); renderDropOfMonth(); navHighlight();
+  // the pages use the current competition, so they open once competition.json is in
+  renderCompetition().then(() => { checkSeen(); addEventListener("hashchange", route); route(); });
 }).catch(e => { $("sub").textContent = "Could not load data/history.json."; console.error(e); });
 </script>
 </body>

@@ -27,6 +27,20 @@ times an assumed personal purple chance (`RAID_PURPLE`: CoX 1/29, ToB 1/36, ToA 
 first seen (untradeables are 0 and only compete for rarest). Both are cached in `data/drops.json`, so the Wiki is only asked about new drops.
 Until someone gets a drop this month, last month's winners are shown.
 
+## Player pages, compare and archive
+`index.html` has three sub pages, picked by the address (a small hash router, `route()`): `#player/<slug>` (stats with all-time rank, progress chart,
+skills, own timeline, trophy cabinet, next milestones, best drops, bosses), `#compare/<a>/<b>` (overview, chart with both, skills, bosses,
+competition record = per month who of the two finished higher) and `#archive` (Hall of fame: trophy cabinet and every month with its standings and
+Drop of the month winners). Names on the main page link to the player page. Trophies: top 3 of each finished competition, plus a ◆ for each
+Drop of the month win (rarest or most valuable) in a finished month; they are worked out in the browser from `history.json`.
+`fetch_stats.py` (`record_competition`) remembers every `competition.json` in `data/competitions.json`, and `history.json` has them as `competitions`,
+so last month's competition survives when competition.json is changed. `drops` in `history.json` now holds all drops since tracking started.
+`#players` lists every member as a card. On phones and tablets (up to 900px) a fixed tab bar at the bottom links Home, Timeline, Players and Compare.
+New since the last visit: the timeline lines of the previous visit are kept as short keys in localStorage (`clanSeen`); lines not seen then get a
+"New" tag and a short glow, with a count next to Timeline (nav, tab bar, timeline header). The first visit shows nothing as new.
+Sync check: a small icon on the King of Clogs board (and a badge on player pages) for players who never synced with TempleOSRS (struck through)
+or did not sync for 30+ days (`SYNC_STALE_DAYS`), using `checked` from TempleOSRS.
+
 ## The five leaderboards
 Queen of Raids (raid completions, with a breakdown per raid), King of Clogs (collection log slots), Princess of XP (xp, breakdown per skill),
 Prince of Levels (total level), Boss of Bosses (boss kills, raids included, breakdown per boss).
@@ -43,7 +57,7 @@ The timeline puts a change on the day of the snapshot that first shows it. A mon
 - The site address contains the owner's GitHub username. Moving the repo to a GitHub organisation (for example `capecc`) was suggested; undecided.
 
 ## Ideas not built yet
-Goals per player, a weekly summary, more hiscores data (clues).
+Goals per player, a weekly summary, more hiscores data (clues), Discord notifications, clan goals.
 
 ## Working notes
 - Never add game assets or the official logo on our own initiative (the hydra banner was supplied by the owner). Keep the fan-project disclaimer in the footer.

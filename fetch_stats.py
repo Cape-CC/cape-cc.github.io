@@ -246,21 +246,11 @@ def temple_items(raw):
     return out, (d.get("last_changed") or "")[:10]
 
 
-def month_start(offset=0):
-    """First day ('YYYY-MM-01') of this Dutch month, or of a month before it (offset=-1)."""
-    today = NOW.astimezone(TZ).date()
-    y, m = today.year, today.month + offset
-    while m < 1:
-        y, m = y - 1, m + 12
-    return f"{y:04d}-{m:02d}-01"
-
-
 def find_drops():
-    """Drops since the start of last month, by comparing each player's TempleOSRS snapshots in order.
+    """All drops since tracking started, by comparing each player's TempleOSRS snapshots in order.
     A drop is a new item or a higher count. The first snapshot of a player has no drops (we cannot know
     when those items were really obtained). New items carry Temple's own date; a higher count of an
     item the player already had gets the date of the snapshot that shows it."""
-    since = month_start(-1)
     per_player = {}
     for f in sorted(SNAP.glob("*-temple.json")):
         parsed = parse_name(f.name)
@@ -279,9 +269,8 @@ def find_drops():
                     before = prev.get(iid, {}).get("count", 0)
                     if e["count"] > before:
                         date = e["date"] if before == 0 and e["date"] else (changed or f.name[:10])
-                        if date >= since:
-                            drops.append({"p": pslug, "id": int(iid), "d": date, "q": e["count"] - before,
-                                          "name": e["name"], "cats": e["cats"]})
+                        drops.append({"p": pslug, "id": int(iid), "d": date, "q": e["count"] - before,
+                                      "name": e["name"], "cats": e["cats"]})
             prev = items
     return drops
 
@@ -384,18 +373,14 @@ def update_drop_info(drops):
             changed = True
         except Exception as e:
             print(f"Wiki prices failed ({e})", file=sys.stderr)
-    # forget prices of drops older than last month
-    since = month_start(-1)
-    for k in [k for k in prices if k.rsplit("|", 1)[-1] < since]:
-        del prices[k]
-        changed = True
+    # prices are kept for good: the archive and the player pages show drops of every month
     if changed:
         DROPS_FILE.write_text(json.dumps(info, ensure_ascii=False, sort_keys=True, indent=0), encoding="utf-8")
     return info
 
 
 def drops_for_history(drops, info):
-    """Drops of this and last month with their rate (1 in n) and GE price (0 = untradeable)."""
+    """All drops with their rate (1 in n) and GE price (0 = untradeable)."""
     rates, prices = info.get("rates", {}), info.get("prices", {})
     out = []
     for dr in drops:
@@ -403,6 +388,30 @@ def drops_for_history(drops, info):
         out.append({"p": dr["p"], "id": dr["id"], "d": dr["d"], "q": dr["q"], "n": n, "src": src,
                     "gp": prices.get(f"{dr['p']}|{dr['id']}|{dr['d']}")})
     return out
+
+
+def record_competition():
+    """Remember every competition from competition.json in data/competitions.json (one per month), so the
+    archive still knows last month's competition after competition.json was changed for the new month."""
+    f = DATA / "competitions.json"
+    try:
+        comps = json.loads(f.read_text(encoding="utf-8"))
+    except Exception:
+        comps = []
+    try:
+        cur = json.loads((ROOT / "competition.json").read_text(encoding="utf-8"))
+    except Exception:
+        cur = None
+    if cur and cur.get("metric") and (cur.get("month") or cur.get("start")):
+        key = cur.get("month") or cur.get("start")
+        entry = {k: cur[k] for k in ("name", "metric", "month", "start", "end") if cur.get(k)}
+        new = [c for c in comps if (c.get("month") or c.get("start")) != key] + [entry]
+        new.sort(key=lambda c: c.get("month") or c.get("start"))
+        if new != comps:
+            DATA.mkdir(parents=True, exist_ok=True)
+            f.write_text(json.dumps(new, ensure_ascii=False, indent=1), encoding="utf-8")
+            comps = new
+    return comps
 
 
 def build_history(config, drops=None):
@@ -434,8 +443,10 @@ def build_history(config, drops=None):
            "ago24": {p["slug"]: a for p in players if (a := ago24(p["slug"]))},
            # TempleOSRS collection logs per player slug, and item id -> name for all of them.
            "clogs": clogs, "clogNames": clog_names,
-           # Drops of this and last month for Drop of the month (see find_drops).
-           "drops": drops or []}
+           # All drops since tracking started (Drop of the month, archive, player pages; see find_drops).
+           "drops": drops or [],
+           # Every monthly competition seen in competition.json, oldest first (see record_competition).
+           "competitions": record_competition()}
     DATA.mkdir(parents=True, exist_ok=True)
     f = DATA / "history.json"
     try:
