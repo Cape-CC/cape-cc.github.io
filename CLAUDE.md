@@ -7,7 +7,11 @@ It is hosted on GitHub Pages and updated every night by a GitHub Action. Not aff
 - `players.json` lists the clan members and their account type (`main`, `ironman`, `hardcore`, `ultimate`). Add or remove players here.
 - `fetch_stats.py` runs every night (workflow `.github/workflows/nightly.yml`, 02:00 UTC). For each player it saves a snapshot of the official hiscores
   (normal or ironman hiscores, depending on the type) and of RuneProfile (`api.runeprofile.com/v1/accounts/<name>`, an unofficial community API) in `data/snapshots/`.
-  It then rebuilds `data/history.json`, which the page reads. Old snapshots without a player name in the file name belong to `iron poedie`.
+  It also asks TempleOSRS (`templeosrs.com/api/collection-log/...`) for each player's collection log items. That only works for players who synced their log
+  with the TempleOSRS RuneLite plugin; others are skipped, and a Temple failure never fails the run. A `<date>-<player>-temple.json` snapshot is only saved when the log changed.
+  It then rebuilds `data/history.json`, which the page reads. `history.json` has `clogs` (per player slug: `total`, `of`, `checked`, `changed`,
+  `items` as item id -> [count, date, category], `recent` drops with a `notable` flag) and `clogNames` (item id -> name). Items from a player's first sync all carry that sync date;
+  only `recent` has real drop dates. Old snapshots without a player name in the file name belong to `iron poedie`.
 - `index.html` is the whole site: a hero with the monthly competition and its podium (top 3), six leaderboards, Clan insights (rivalry watch, milestone radar, clan pulse) and a per-player progress chart. Plain HTML/JS, Chart.js from a CDN, no build step. The hero image is `assets/hydra-banner.jpg`, supplied by the owner.
 - `competition.json` holds the current competition, one per calendar month (`name`, `metric`, `month` as `YYYY-MM`; old `start`/`end` files still work). Metrics: `xp`, `skill:<Skill>`, `activity:<Name>`, `raids`, `bosses`, `clogs`, `level`.
 
