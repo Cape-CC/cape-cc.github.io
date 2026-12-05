@@ -1,13 +1,26 @@
 #!/usr/bin/env python3
-"""Nightly snapshot of the hiscores (and the TempleOSRS collection log) for every player in players.json."""
-import json, sys, time, urllib.error, urllib.parse, urllib.request
-from datetime import date
+"""Hourly snapshot of the hiscores (and the TempleOSRS collection log) for every player in players.json.
+
+Storage stays small:
+- data/snapshots/<day>-<player>-hiscores.json: one file per player per Dutch calendar day. Every run overwrites
+  today's file, but only when the stats changed, so each day ends up holding that day's final state.
+- data/recent/<player>.json: change points of the last ~26 hours, only used to work out "the last 24 hours".
+- data/history.json is only rewritten when something in it changed, so a quiet hour means no commit.
+"""
+import json, os, sys, time, urllib.error, urllib.parse, urllib.request
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).parent
 DATA = ROOT / "data"
 SNAP = DATA / "snapshots"
-HEADERS = {"User-Agent": "cape-cc-progress-tracker (personal project, 1 request per player per day)"}
+RECENT = DATA / "recent"
+HEADERS = {"User-Agent": "cape-cc-progress-tracker (clan fan site, 1 request per player per hour)"}
+TZ = ZoneInfo("Europe/Amsterdam")  # the clan's day starts at midnight Dutch time
+NOW = datetime.now(timezone.utc).replace(microsecond=0)
+TODAY = NOW.astimezone(TZ).date().isoformat()
+TEMPLE_EVERY_HOURS = 3  # the collection log changes less often; be extra kind to TempleOSRS
 
 HISCORE_URLS = {
     "main":     "https://secure.runescape.com/m=hiscore_oldschool/index_lite.json?player=",
@@ -47,10 +60,68 @@ def load_config():
     return json.loads((ROOT / "players.json").read_text(encoding="utf-8"))
 
 
+def iso(dt):
+    return dt.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def parse_iso(text):
+    return datetime.strptime(text, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+
+
 def save(player_slug, kind, payload):
     SNAP.mkdir(parents=True, exist_ok=True)
-    (SNAP / f"{date.today().isoformat()}-{player_slug}-{kind}.json").write_text(
+    (SNAP / f"{TODAY}-{player_slug}-{kind}.json").write_text(
         json.dumps(payload, ensure_ascii=False), encoding="utf-8")
+
+
+def save_hiscores(player_slug, raw):
+    """Write today's hiscores file, unless the stats are the same as what it already holds
+    (ranks shift all the time; they are not used, so they do not count as a change).
+    Returns True when the file was written."""
+    f = SNAP / f"{TODAY}-{player_slug}-hiscores.json"
+    if f.exists():
+        try:
+            if compact_hiscores(json.loads(f.read_text(encoding="utf-8"))) == compact_hiscores(raw):
+                return False
+        except Exception:
+            pass
+    save(player_slug, "hiscores", raw)
+    return True
+
+
+def load_recent(player_slug):
+    try:
+        pts = json.loads((RECENT / f"{player_slug}.json").read_text(encoding="utf-8"))
+        return pts if isinstance(pts, list) else []
+    except Exception:
+        return []
+
+
+def add_recent(player_slug, stats):
+    """Remember the player's stats with the time, but only when they changed. Points older than
+    26 hours are dropped, except the newest of those (the state at the start of the 24-hour window)."""
+    pts = load_recent(player_slug)
+    if pts and pts[-1][1] == stats:
+        return False
+    pts.append([iso(NOW), stats])
+    edge = NOW - timedelta(hours=26)
+    old = [q for q in pts if parse_iso(q[0]) <= edge]
+    pts = old[-1:] + [q for q in pts if parse_iso(q[0]) > edge]
+    RECENT.mkdir(parents=True, exist_ok=True)
+    (RECENT / f"{player_slug}.json").write_text(json.dumps(pts, ensure_ascii=False, separators=(",", ":")),
+                                                encoding="utf-8")
+    return True
+
+
+def ago24(player_slug):
+    """The player's stats as they were 24 hours ago (or the oldest we have, if the history is shorter)."""
+    pts = load_recent(player_slug)
+    if not pts:
+        return None
+    cutoff = NOW - timedelta(hours=24)
+    before = [q for q in pts if parse_iso(q[0]) <= cutoff]
+    t, stats = (before[-1] if before else pts[0])
+    return dict(stats, t=t)
 
 
 def parse_name(filename):
@@ -158,18 +229,31 @@ def build_history(config):
     players = [{"name": p["name"], "type": p.get("type", "main"), "slug": slug(p["name"])}
                for p in config["players"]]
     out = {"clan": config.get("clan", ""), "players": players,
+           # One entry per Dutch calendar day: the last state seen that day (for today: the latest).
            "days": [{"date": d, "p": days[d]} for d in sorted(days)],
+           # Per player slug: the stats of 24 hours ago, with "t" = when they were seen (UTC).
+           "ago24": {p["slug"]: a for p in players if (a := ago24(p["slug"]))},
            # TempleOSRS collection logs per player slug, and item id -> name for all of them.
            "clogs": clogs, "clogNames": clog_names}
     DATA.mkdir(parents=True, exist_ok=True)
-    (DATA / "history.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")),
-                                       encoding="utf-8")
+    f = DATA / "history.json"
+    try:
+        old = json.loads(f.read_text(encoding="utf-8"))
+        old.pop("updated", None)
+        if old == out:
+            return False  # nothing new: leave the file (and the repo) alone
+    except Exception:
+        pass
+    out["updated"] = iso(NOW)
+    f.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    return True
 
 
 def main():
     config = load_config()
     SNAP.mkdir(parents=True, exist_ok=True)
     failed = []
+    do_temple = NOW.hour % TEMPLE_EVERY_HOURS == 0 or os.environ.get("FORCE_TEMPLE") == "1"
     for p in config["players"]:
         name, ptype = p["name"], p.get("type", "main")
         if ptype not in HISCORE_URLS:
@@ -178,18 +262,24 @@ def main():
             continue
         q = urllib.parse.quote(name)
         try:
-            save(slug(name), "hiscores", get_json(HISCORE_URLS[ptype] + q))
+            raw = get_json(HISCORE_URLS[ptype] + q)
+            changed = save_hiscores(slug(name), raw)
+            add_recent(slug(name), compact_hiscores(raw))
+            print(f"{name}: hiscores {'changed' if changed else 'unchanged'}")
         except Exception as e:
             print(f"{name}: hiscores failed ({e})", file=sys.stderr)
             failed.append(name)
         time.sleep(1.5)
-        try:  # optional source: never makes the run fail
-            print(f"{name}: TempleOSRS {fetch_temple(name, slug(name))}")
-        except Exception as e:
-            print(f"{name}: TempleOSRS failed ({e})", file=sys.stderr)
-        time.sleep(1.5)
-    build_history(config)
-    sys.exit(1 if failed else 0)
+        if do_temple:
+            try:  # optional source: never makes the run fail
+                print(f"{name}: TempleOSRS {fetch_temple(name, slug(name))}")
+            except Exception as e:
+                print(f"{name}: TempleOSRS failed ({e})", file=sys.stderr)
+            time.sleep(1.5)
+    print("history.json " + ("updated" if build_history(config) else "unchanged"))
+    # A single player failing (hiscores hiccup, renamed account) is only logged, so an hourly run
+    # does not send a failure e-mail every hour. The run fails only when nobody could be fetched.
+    sys.exit(1 if failed and len(failed) == len(config["players"]) else 0)
 
 
 if __name__ == "__main__":

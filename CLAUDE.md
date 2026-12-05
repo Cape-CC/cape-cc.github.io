@@ -1,15 +1,18 @@
 # Cape CC leaderboards
 
 A fan-made progress tracker and leaderboard site for the Old School RuneScape clan **Cape CC**.
-It is hosted on GitHub Pages and updated every night by a GitHub Action. Not affiliated with Jagex.
+It is hosted on GitHub Pages and updated every hour by a GitHub Action. Not affiliated with Jagex.
 
 ## How it works
 - `players.json` lists the clan members and their account type (`main`, `ironman`, `hardcore`, `ultimate`). Add or remove players here.
-- `fetch_stats.py` runs every night (workflow `.github/workflows/nightly.yml`, 02:00 UTC). For each player it saves a snapshot of the official hiscores
-  (normal or ironman hiscores, depending on the type) in `data/snapshots/`.
-  It also asks TempleOSRS (`templeosrs.com/api/collection-log/...`) for each player's collection log items. That only works for players who synced their log
+- `fetch_stats.py` runs every hour (workflow `.github/workflows/snapshot.yml`, at :23). For each player it saves a snapshot of the official hiscores
+  (normal or ironman hiscores, depending on the type) in `data/snapshots/`: one file per player per Dutch calendar day (Europe/Amsterdam), overwritten
+  during the day only when the stats changed, so each day keeps its last state. `data/recent/<player>.json` keeps the change points of the last ~26 hours,
+  for `ago24` in `history.json` (stats 24 hours ago, used by the 24-hour view). `history.json` is only rewritten when its content changed, and the workflow
+  only commits when something changed. A run only fails when no player at all could be fetched.
+  Every 3 hours (and on a manual run) it also asks TempleOSRS (`templeosrs.com/api/collection-log/...`) for each player's collection log items. That only works for players who synced their log
   with the TempleOSRS RuneLite plugin; others are skipped, and a Temple failure never fails the run. A `<date>-<player>-temple.json` snapshot is only saved when the log changed.
-  It then rebuilds `data/history.json`, which the page reads. `history.json` has `clogs` (per player slug: `total`, `of`, `checked`, `changed`,
+  It then rebuilds `data/history.json`, which the page reads; `updated` is the time of the last change. `history.json` has `clogs` (per player slug: `total`, `of`, `checked`, `changed`,
   `items` as item id -> [count, date, category], `recent` drops with a `notable` flag) and `clogNames` (item id -> name). Items from a player's first sync all carry that sync date;
   only `recent` has real drop dates. Old snapshots without a player name in the file name belong to `iron poedie`.
 - `index.html` is the whole site: a hero with the monthly competition and its podium (top 3), five leaderboards, Clan insights (rivalry watch, milestone radar, clan pulse) and a per-player progress chart. Plain HTML/JS, Chart.js from a CDN, no build step. The hero image is `assets/hydra-banner.jpg`, supplied by the owner.
@@ -18,7 +21,8 @@ It is hosted on GitHub Pages and updated every night by a GitHub Action. Not aff
 ## The five leaderboards
 Queen of Raids (raid completions, with a breakdown per raid), King of Clogs (collection log slots), Princess of XP (xp, breakdown per skill),
 Prince of Levels (total level), Boss of Bosses (boss kills, raids included, breakdown per boss).
-Each can show gains over 24 hours, 7 days or 30 days, or the all-time total.
+Each can show gains over 24 hours (rolling, via `ago24`), 7 days or 30 days (compared with the end of that day), or the all-time total.
+The timeline puts a change on the day of the snapshot that first shows it. A monthly competition counts from the last snapshot before the 1st to the last snapshot of the final day.
 
 ## Choices made so far
 - The page is in English. The owner chats in Dutch.
@@ -34,4 +38,5 @@ Goals per player, a weekly summary, more hiscores data (clues).
 
 ## Working notes
 - Never add game assets or the official logo on our own initiative (the hydra banner was supplied by the owner). Keep the fan-project disclaimer in the footer.
-- Be gentle with the hiscores: one request per player per night, with a short pause between requests.
+- Be gentle with the hiscores and TempleOSRS: one hiscores request per player per hour, TempleOSRS every 3 hours, with a short pause between requests.
+- Runs went from nightly to hourly in December 2026 (owner's choice).
