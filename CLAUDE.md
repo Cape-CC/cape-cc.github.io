@@ -34,6 +34,9 @@ Dryness = KC / rate, added up over every boss that drops the item (Draconic visa
 tracking started; the KC is taken from the snapshot of the sync day. Items of one boss with the same rate share a row ("+N more" opens them); the player card has "Show all rows" and both cards have "Which items count?" with every tracked boss, item and rate. Shown as "Dry streaks" on the
 player page (top 5), "Driest of Cape CC" under the leaderboards (top 3), a card on the compare page (driest item on shared bosses) and a
 "Finally!" timeline line when a tracked unique drops at 1× the rate or more. Add or fix bosses in `DRY_TABLE`.
+Lucky drops are the other side (`luckList`): for items a player has, expected = the same KC / rate sum, count from TempleOSRS, "N× expected" and
+"luckier than X%" = 1 − P(at least that many) (Poisson). Items that also drop outside the tracked bosses are skipped (`LUCK_SKIP`). Shown as "Lucky drops"
+on the player page and "Luckiest of Cape CC" next to "Driest" on the main page; a gold "Lucky!" timeline line when a tracked unique's first copy drops at 0.1× the rate or less.
 
 ## Player pages, compare and archive
 `index.html` has three sub pages, picked by the address (a small hash router, `route()`): `#player/<slug>` (stats with all-time rank, progress chart,

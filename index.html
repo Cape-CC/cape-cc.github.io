@@ -485,7 +485,10 @@
   .dinfo .got { color: var(--lime); }
   .dryboard .dryinfo { margin: 4px 8px 0; }
   .dry[hidden], .dry .dmore[hidden] { display: none; }
-  .dryboard { margin-top: 16px; }
+  .drypair { display: grid; grid-template-columns: 1fr; gap: 16px; margin-top: 16px; align-items: start; }
+  @media (min-width: 1000px) { .drypair { grid-template-columns: 1fr 1fr; } }
+  .drypair > [hidden] { display: none; }
+  .dry.luck .dbar i { background: linear-gradient(90deg, hsl(48 60% 40%), var(--dc)); }
   .dryboard .drys { padding: 4px 6px 8px; }
   .medals { display: flex; flex-wrap: wrap; gap: 8px; }
   .medal { display: inline-flex; align-items: center; gap: 7px; padding: 5px 12px 5px 5px; border-radius: 999px; background: var(--bg); border: 1px solid var(--line); font-size: 13px; color: var(--text-2); }
@@ -653,7 +656,7 @@
       <div class="seg" role="group" aria-label="Period" id="periodSeg"></div>
     </div>
     <div class="boards" id="boardGrid"></div>
-    <article class="card dryboard" id="dryBoard" aria-label="Driest of the clan" hidden></article>
+    <div class="drypair"><article class="card dryboard" id="dryBoard" aria-label="Driest of the clan" hidden></article><article class="card dryboard" id="luckBoard" aria-label="Luckiest of the clan" hidden></article></div>
   </section>
 
   <section id="insights" aria-labelledby="insTitle">
@@ -1347,6 +1350,7 @@ const TL_TYPES = {
   clog:    { label: "Collection log", c: "#5fb7f0",       f: "clog" },
   drop:    { label: "Notable drop",   c: "var(--gold)",   f: "clog" },
   dry:     { label: "Finally!",       c: "#e0795a",       f: "clog" },
+  lucky:   { label: "Lucky!",         c: "var(--gold)",   f: "clog" },
   clue:    { label: "Clue scrolls",   c: "#e8b36a",       f: "bosses" },
   pass:    { label: "Overtake",       c: "var(--silver)", f: "clan" },
   comp:    { label: "Competition",    c: "var(--gold)",   f: "clan" },
@@ -1426,6 +1430,7 @@ function timelineEvents() {
   }
   templeEvents(add);
   dryEvents(add);
+  luckEvents(add);
   const order = Object.keys(TL_TYPES);
   return out.sort((x, y) => y.date.localeCompare(x.date) || y.big - x.big || order.indexOf(x.type) - order.indexOf(y.type));
 }
@@ -1744,7 +1749,7 @@ function renderPlayerPage(slug) {
     return "<div><span><b style='color:var(--text)'>" + esc(x.label) + "</b> · " + short(x.need) + " XP to go</span><b class='" + (eta ? "gain" : "muted") + "'>" + (eta || "pace soon") + "</b></div>"; }).join("") + "</div>"
     : "<p class='empty-note'>Every skill is 99. Respect.</p>") + "</article>";
   right += "<article class='card'><h3>Best drops</h3>" + dropsHtml(slug) + "</article>";
-  right += dryCard(slug);
+  right += dryCard(slug) + luckCard(slug);
   const bosses = Object.entries(pd(e, slug).act || {}).filter(([n, v]) => isBoss(n) && v > 0).sort((a, b) => b[1] - a[1]);
   right += "<article class='card'><div class='ch'><h3>Bosses and raids</h3><span class='muted' style='font-size:13px'>" + bosses.length + " on the hiscores</span></div>" + (bosses.length
     ? "<div class='kv' style='max-height:420px;overflow-y:auto'>" + bosses.map(([n, v]) => { const g = r7 ? act(r7.e, slug, n) - act(r7.s, slug, n) : 0;
@@ -1919,6 +1924,69 @@ function dryEvents(add) {
     let day = null; for (let i = H.days.length - 1; i >= 0; i--) if (H.days[i].date <= dr.d && hasData(H.days[i], dr.p)) { day = H.days[i]; break; }
     const d = day && dryness(day, dr.p, key);
     if (d && d.x >= 1) add(dr.d, p, "dry", "finally got " + wikiIcon(dr.id, "xs") + "<b>" + esc(itemName(dr.id)) + "</b> after " + fmt(d.kc) + " kc <span class='muted'>(" + dryX(d.x) + " the drop rate)</span>", true);
+  });
+}
+
+/* ---------- lucky drops (the other side of the dry streaks) ---------- */
+// Items that also drop outside the tracked bosses: a count of them says nothing about luck at that boss.
+const LUCK_SKIP = new Set(["granite maul", "dragon chainbody", "smoke battlestaff", "draconic visage", "uncut onyx"]);
+// Chance of k or more drops when lambda are expected (Poisson; fine for rates of 1/50 and rarer).
+function atLeast(k, lam) { let term = Math.exp(-lam), cdf = 0; for (let i = 0; i < k; i++) { cdf += term; term *= lam / (i + 1); } return Math.max(0, 1 - cdf); }
+// Every tracked unique a player has more of than their kill count would give, luckiest first.
+// ratio = count / expected; luck = share of players with that KC who'd have fewer, 1 - P(X >= count).
+function luckList(slug) {
+  const day = dryDay(slug); if (!day) return null;
+  const counts = {};
+  Object.entries(H.clogs[slug].items).forEach(([id, v]) => { const k = dryKey(itemName(id)); counts[k] = Math.max(counts[k] || 0, v && v[0] || 0); });
+  const out = [], by = {};
+  Object.keys(DRY_ITEMS).filter(k => counts[k] > 0 && !LUCK_SKIP.has(k)).forEach(k => {
+    const d = dryness(day, slug, k), n = counts[k];
+    if (!d || n <= d.x) return;
+    const l = Object.assign(d, { n, ratio: n / d.x, luck: 1 - atLeast(n, d.x), more: [] });
+    const g = d.label + "|" + d.x.toFixed(6) + "|" + n;
+    if (by[g]) by[g].more.push(d.item); else out.push(by[g] = l);
+  });
+  return out.sort((a, b) => b.luck - a.luck || b.ratio - a.ratio);
+}
+const luckColor = l => "hsl(" + Math.round(48 - Math.max(0, l - 0.5) * 30) + " 88% " + Math.round(56 + Math.max(0, l - 0.5) * 16) + "%)";
+const luckPct = p => p >= 0.995 ? "99%+" : Math.round(p * 100) + "%";
+function luckRow(d, p) {
+  const ic = "<img class='wicon sm' src='" + wikiFile(d.item) + "' alt='' loading='lazy' referrerpolicy='no-referrer' onerror='this.remove()'>";
+  const exp = d.x < 0.1 ? "<0.1" : d.x.toFixed(1);
+  return "<div class='dry luck' style='--dc:" + luckColor(d.luck) + "'><span class='dn'>" + ic + "<span><b title='" + esc(listText([d.item].concat(d.more))) + "'>" + (d.n > 1 ? d.n + " × " : "") + esc(d.item) +
+    (d.more.length ? " <button type='button' class='linkbtn drymore' aria-expanded='false'>+" + d.more.length + " more</button>" : "") + "</b><small>" + (p ? nameLink(p) + " · " : "") + fmt(d.kc) + " " + esc(d.label) + " kc · " + exp + " expected" + (d.est ? " · estimate" : "") + "</small></span></span>" +
+    "<span class='dv num'><b>" + (d.ratio >= 10 ? Math.round(d.ratio) : d.ratio.toFixed(1)) + "× expected</b><small>luckier than " + luckPct(d.luck) + "</small></span>" +
+    "<span class='dbar' role='img' aria-label='" + esc("Luckier than " + luckPct(d.luck) + " of players") + "'><i style='width:" + (d.luck * 100).toFixed(1) + "%'></i></span>" +
+    (d.more.length ? "<div class='dmore' hidden><small>Same boss, rate and count, so the same numbers:</small>" + d.more.map(n => "<span>" + dryImg(n) + esc(n) + "</span>").join("") + "</div>" : "") + "</div>";
+}
+const LUCK_NOTE = "“3× expected” means three times as many as your kill count would give on average. “Luckier than 88%” means 88% of players with the same kill count would have fewer. Same sources as the dry streaks; items that also drop elsewhere (Granite maul, Dragon chainbody) are left out.";
+function luckCard(slug) {
+  const list = luckList(slug);
+  if (!list) return "";  // the dry streaks card already explains the sync
+  return "<article class='card'><div class='ch'><h3>Lucky drops</h3><span class='muted' style='font-size:13px'>" + (list.length ? list.reduce((n, d) => n + 1 + d.more.length, 0) + " uniques above the rate" : "") + "</span></div>" +
+    (list.length ? "<div class='drys'>" + list.map((d, i) => i < 5 ? luckRow(d) : luckRow(d).replace("<div class='dry luck'", "<div hidden class='dry luck dextra'")).join("") + "</div>" +
+      (list.length > 5 ? "<p class='bfoot' style='margin-top:6px'><button type='button' class='linkbtn dryall' aria-expanded='false' data-label='Show all " + list.length + " rows'>Show all " + list.length + " rows</button></p>" : "")
+      : "<p class='empty-note'>Nothing above the drop rate yet. The luck will come.</p>") +
+    "<p class='note' style='margin-top:10px'>" + esc(LUCK_NOTE) + "</p></article>";
+}
+function renderLuckBoard() {
+  const host = $("luckBoard"); if (!host) return;
+  const all = [];
+  H.players.forEach(p => { const l = luckList(p.slug); if (l) l.forEach(d => all.push({ d, p })); });
+  all.sort((a, b) => b.d.luck - a.d.luck || b.d.ratio - a.d.ratio);
+  host.hidden = $("dryBoard").hidden;
+  host.innerHTML = "<div class='card-top'><div><h3>Luckiest of " + esc(H.clan || "Cape CC") + "</h3><div class='what'>Uniques above the rate, against the kill count</div></div></div>" +
+    (all.length ? "<div class='drys'>" + all.slice(0, 3).map(x => luckRow(x.d, x.p)).join("") + "</div>" : "<p class='empty-note'>No lucky drops yet.</p>");
+}
+// Timeline: a tracked unique that dropped very early, at most a tenth of the rate (only 1 in 10 players gets it that fast).
+function luckEvents(add) {
+  (H.drops || []).forEach(dr => {
+    const key = dryKey(itemName(dr.id)); if (!DRY_ITEMS[key] || LUCK_SKIP.has(key)) return;
+    const p = H.players.find(q => q.slug === dr.p), c = ((H.clogs || {})[dr.p] || {}).items || {};
+    if (!p || !c[dr.id] || c[dr.id][0] !== dr.q) return;  // only the first copy says how fast it came
+    let day = null; for (let i = H.days.length - 1; i >= 0; i--) if (H.days[i].date <= dr.d && hasData(H.days[i], dr.p)) { day = H.days[i]; break; }
+    const d = day && dryness(day, dr.p, key);
+    if (d && d.x <= 0.1) add(dr.d, p, "lucky", "got " + wikiIcon(dr.id, "xs") + "<b>" + esc(itemName(dr.id)) + "</b> at only " + fmt(d.kc) + " kc <span class='muted'>(only " + dryPct(d.pct) + " of players get it that fast)</span>", true);
   });
 }
 // Compare: the driest item of each on the bosses both have killed.
@@ -2315,7 +2383,7 @@ fetch("data/history.json", { cache: "no-store" }).then(r => r.json()).then(h => 
   document.addEventListener("keydown", ev => { if (ev.key === "Escape" && !$("prefs").hidden) { openPrefs(false); $("prefsBtn").focus(); } });
   document.addEventListener("click", ev => { if (ev.target.isConnected && !$("prefs").hidden && !$("prefs").contains(ev.target) && !ev.target.closest("#prefsBtn, #cornerPrefs")) openPrefs(false); });
   periodButtons();
-  renderBoards(); renderDryBoard(); renderInsights(); renderTimeline(); renderMilestones(); renderClanProgress(); renderDropOfMonth(); navHighlight();
+  renderBoards(); renderDryBoard(); renderLuckBoard(); renderInsights(); renderTimeline(); renderMilestones(); renderClanProgress(); renderDropOfMonth(); navHighlight();
   // the pages use the current competition, so they open once competition.json is in
   renderCompetition().then(() => { checkSeen(); addEventListener("hashchange", route); route(); });
 }).catch(e => { $("sub").textContent = "Could not load data/history.json."; console.error(e); });
