@@ -237,6 +237,8 @@
   .tl-empty { padding: 16px 8px; color: var(--muted); font-size: 14px; margin: 0; }
   .tl-more { margin: 0 12px 14px; }
   .tl-more[hidden] { display: none; }
+  .ev .more-btn { font-size: inherit; font-weight: 600; color: var(--lime); text-decoration: none; }
+  .ev .more-btn:hover { text-decoration: underline; }
   @media (min-width: 1180px) {
     .wrap { max-width: 1580px; }
     .layout { max-width: 1580px; display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 32px; align-items: start; }
@@ -1076,7 +1078,9 @@ function templeEvents(add) {
       else (perDay[date] = perDay[date] || []).push("<b>" + item + "</b>");
     });
     Object.entries(perDay).forEach(([date, items]) =>
-      add(date, p, "clog", "added " + (items.length > 4 ? listText(items.slice(0, 3).concat([(items.length - 3) + " more"])) : listText(items)) + " to their collection log"));
+      add(date, p, "clog", "added " + (items.length > 4
+        ? items.slice(0, 3).join(", ") + "<span class='more-items' hidden>, " + listText(items.slice(3)) + "</span> <button type='button' class='linkbtn more-btn' aria-expanded='false' data-n='" + (items.length - 3) + "'>and " + (items.length - 3) + " more</button>"
+        : listText(items)) + " to their collection log"));
   });
 }
 function tlLabel(date) {
@@ -1100,6 +1104,15 @@ function renderTimeline() {
 
   const evs = timelineEvents().filter(e => (tlFilter === "all" || TL_TYPES[e.type].f === tlFilter) && (!tlMine || e.p.slug === me || isFriend(e.p.slug)));
   const list = $("tlList");
+  if (!list.dataset.wired) {
+    list.dataset.wired = "1";
+    list.addEventListener("click", ev => {
+      const b = ev.target.closest(".more-btn"); if (!b) return;
+      const extra = b.parentElement.querySelector(".more-items"), open = extra.hidden;
+      extra.hidden = !open; b.setAttribute("aria-expanded", String(open));
+      b.textContent = open ? "show less" : "and " + b.dataset.n + " more";
+    });
+  }
   if (!evs.length) {
     list.innerHTML = "<li class='tl-empty'>" + (H.days.length < 2 && !Object.keys(H.clogs || {}).length
       ? "The timeline fills up from the second day of snapshots: every hour the new level-ups, kills and drops are added here."
