@@ -97,6 +97,12 @@ def save_hiscores(player_slug, raw):
     (ranks shift all the time; they are not used, so they do not count as a change).
     Returns True when the file was written."""
     f = SNAP / f"{TODAY}-{player_slug}-hiscores.json"
+    known = any((parse_name(g.name) or (0, 0, 0))[1:] == (player_slug, "hiscores") for g in SNAP.glob("*-hiscores.json"))
+    if not known:
+        # A new player: also keep this first state as yesterday's, so today's gains count from here
+        # (otherwise today's file would be both the start and the end of their first day).
+        day_before = (datetime.fromisoformat(TODAY) - timedelta(days=1)).date().isoformat()
+        (SNAP / f"{day_before}-{player_slug}-hiscores.json").write_text(json.dumps(raw, ensure_ascii=False), encoding="utf-8")
     if f.exists():
         try:
             if compact_hiscores(json.loads(f.read_text(encoding="utf-8"))) == compact_hiscores(raw):
