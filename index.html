@@ -336,7 +336,7 @@
 <footer>
   <div class="wrap">
     <p id="updated"></p>
-    <p>Fan-made tracker. Not affiliated with or endorsed by Jagex. Data comes from the official Old School RuneScape hiscores and from RuneProfile.</p>
+    <p>Fan-made tracker. Not affiliated with or endorsed by Jagex. Data comes from the official Old School RuneScape hiscores and from TempleOSRS.</p>
   </div>
 </footer>
 
@@ -403,10 +403,6 @@ function addDays(iso, n) {
   return d.toISOString().slice(0, 10);
 }
 const daysBetween = (a, b) => Math.round((new Date(b + "T00:00:00Z") - new Date(a + "T00:00:00Z")) / 864e5);
-function latestRp(p, uptoIdx) {
-  for (let i = uptoIdx; i >= 0; i--) { const r = pd(H.days[i], p).rp; if (r && r.ca) return r; }
-  return null;
-}
 function pickRange(period) {
   const eIdx = H.days.length - 1, target = addDays(H.days[eIdx].date, -period);
   let sIdx = 0;
@@ -459,16 +455,9 @@ const BOARDS = [
       return { total: lv(r.e, p.slug, "Overall"), delta: Math.max(0, lv(r.e, p.slug, "Overall") - lv(r.s, p.slug, "Overall")), parts, showAll: true }; } },
   { id: "bosses", title: "Boss of Bosses", what: "Boss kills, raids included", fixed: false,
     calc: activityBoard(isBoss) },
-  { id: "ca", title: "Baby of CA's", what: "Combat achievements", fixed: true,
-    calc: (p, r) => {
-      const re = latestRp(p.slug, r.eIdx);
-      if (!re) return { missing: true, total: 0, delta: 0, parts: [] };
-      const rs = latestRp(p.slug, r.sIdx);
-      const parts = Object.keys(re.ca).map(n => ({ name: n, total: re.ca[n], delta: rs && rs.ca[n] != null ? Math.max(0, re.ca[n] - rs.ca[n]) : 0, of: (re.caTotal || {})[n] }));
-      return { total: parts.reduce((a, x) => a + x.total, 0), delta: parts.reduce((a, x) => a + x.delta, 0), parts, showAll: true }; } },
 ];
 
-const BOARD_UNIT = { raids: "raids", clogs: "slots", xp: "XP", levels: "levels", bosses: "kills", ca: "CAs" };
+const BOARD_UNIT = { raids: "raids", clogs: "slots", xp: "XP", levels: "levels", bosses: "kills" };
 function boardOrder() {
   const fav = BOARDS.filter(b => prefs.fav.includes(b.id)), rest = BOARDS.filter(b => !prefs.fav.includes(b.id));
   return fav.concat(rest).filter(b => !prefs.hidden.includes(b.id));
@@ -553,11 +542,6 @@ function renderBoard(b, r) {
     ol.appendChild(li);
   });
   card.appendChild(ol);
-  if (b.id === "ca") {
-    const p = document.createElement("p"); p.className = "note";
-    p.textContent = "Combat achievements are not in the official hiscores. They come from RuneProfile, so each player needs the RuneLite plugin and has to update their profile.";
-    card.appendChild(p);
-  }
   return card;
 }
 
@@ -696,7 +680,7 @@ function renderCorner() {
   boardOrder().forEach(b => {
     const st = boardStandings(b, r), rows = st.rows, i = rows.findIndex(x => x.p.slug === me), x = rows[i], unit = BOARD_UNIT[b.id] || "";
     let place, gap;
-    if (x.d.missing) { place = "–"; gap = "Needs a RuneProfile profile"; }
+    if (x.d.missing) { place = "–"; gap = "No data yet"; }
     else if (x.rank === "–") { place = "–"; gap = "Nothing gained " + when; }
     else {
       place = x.rank + "<small>of " + rows.filter(y => !y.d.missing).length + "</small>";
@@ -1114,15 +1098,13 @@ function renderTimeline() {
 let chart;
 function progressValue(day, slug, m) {
   if (m === "level:Overall") return lv(day, slug, "Overall");
-  if (m === "rp:clog") { const r = pd(day, slug).rp; return r && r.clog != null ? r.clog : null; }
-  if (m === "rp:ca") { const r = pd(day, slug).rp; return r && r.ca ? Object.values(r.ca).reduce((a, b) => a + b, 0) : null; }
   return metricValue(day, slug, m);
 }
 function initProgress() {
   $("prog").hidden = false;
   $("pPlayer").innerHTML = H.players.map(p => "<option value='" + esc(p.slug) + "'>" + esc(p.name) + "</option>").join("");
   if (me) $("pPlayer").value = me;
-  $("pMetric").innerHTML = "<option value='level:Overall'>Total level</option><option value='rp:clog'>Collection log items (RuneProfile)</option><option value='rp:ca'>Combat achievements (RuneProfile)</option>" + metricOptions();
+  $("pMetric").innerHTML = "<option value='level:Overall'>Total level</option>" + metricOptions();
   $("pMetric").value = prefs.metric && $("pMetric").querySelector("option[value='" + CSS.escape(prefs.metric) + "']") ? prefs.metric : "xp";
   $("pPlayer").onchange = drawProgress;
   $("pMetric").onchange = () => { prefs.metric = $("pMetric").value; savePrefs(); drawProgress(); };
