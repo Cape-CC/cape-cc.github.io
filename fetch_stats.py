@@ -24,10 +24,21 @@ def slug(name):
     return "-".join(name.lower().split())
 
 
-def get_json(url):
+def get_json(url, attempts=3):
+    """Fetch JSON, retrying server errors (5xx) and network hiccups with a growing pause.
+    Client errors such as 404 (unknown player) fail at once."""
     req = urllib.request.Request(url, headers=HEADERS)
-    with urllib.request.urlopen(req, timeout=30) as r:
-        return json.load(r)
+    for attempt in range(1, attempts + 1):
+        try:
+            with urllib.request.urlopen(req, timeout=30) as r:
+                return json.load(r)
+        except urllib.error.HTTPError as e:
+            if e.code < 500 or attempt == attempts:
+                raise
+        except (urllib.error.URLError, TimeoutError, ConnectionError):
+            if attempt == attempts:
+                raise
+        time.sleep(10 * attempt)
 
 
 def load_config():
