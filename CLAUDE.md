@@ -42,6 +42,12 @@ New since the last visit: the timeline lines of the previous visit are kept as s
 Sync check: a small icon on the King of Clogs board (and a badge on player pages) for players who never synced with TempleOSRS (struck through)
 or did not sync for 30+ days (`SYNC_STALE_DAYS`), using `checked` from TempleOSRS.
 
+## Clan progress, coming up, images
+- The main page has "Coming up" (the clan's next milestones as small cards with a bar and expected date, swipeable on phones) right under Your corner, and "Clan progress" (all members added up per day, same metrics as the player chart) after Clan insights. The per-player progress chart lives on the player page.
+- Progress charts (player, clan, compare) have a time range: 7D, 30D, 90D, 1Y, All (`prefs.chartRange`).
+- Player pages have a Collection log card: slots over time from TempleOSRS item dates (exact dates from the recent list; the first sync and bulk re-syncs are marked as syncs), with the items per day in the tooltip and the latest additions.
+- Images come from the OSRS Wiki, on the owner's request (December 2026), credited in the footer: items "<Item name>.png", skills "<Skill> icon.png", bosses "<Boss>.png" (56px thumbnail). They are hotlinked from oldschool.runescape.wiki; an image that does not exist is simply left out.
+
 ## The five leaderboards
 Queen of Raids (raid completions, with a breakdown per raid), King of Clogs (collection log slots), Princess of XP (xp, breakdown per skill),
 Prince of Levels (levels gained; total level in All time), Boss of Bosses (boss kills, raids included, breakdown per boss).

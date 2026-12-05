@@ -184,6 +184,42 @@
   .bfoot { margin: 0; display: flex; flex-wrap: wrap; gap: 6px 18px; color: var(--muted); font-size: 13px; padding: 4px 8px 0; border-top: 1px solid var(--line); padding-top: 10px; }
   .bfoot .linkbtn { font-size: 14px; }
   @media (max-width: 640px) { .btab { flex-basis: 150px; padding: 8px 12px; } }
+  /* item images from the OSRS Wiki, collection log on player pages */
+  .wicon { width: 30px; height: 30px; object-fit: contain; flex: none; }
+  .sk span .wicon.xs, .tug .mid .wicon.xs { width: 15px; height: 15px; vertical-align: -3px; }
+  .wicon.sm { width: 22px; height: 22px; vertical-align: -5px; margin-right: 8px; }
+  .wicon.xs { width: 18px; height: 18px; vertical-align: -4px; margin-right: 5px; }
+  .clogs { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 6px; }
+  .clog { display: flex; align-items: center; gap: 10px; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 7px 10px; min-width: 0; }
+  .clog span { display: flex; flex-direction: column; min-width: 0; }
+  .clog b { font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .clog small { font-size: 12px; color: var(--muted); }
+  /* coming up: milestones as small cards */
+  .mscards { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
+  .mscard { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; text-decoration: none; color: inherit; min-width: 0; }
+  .mscard:hover { border-color: rgba(184,242,92,.45); color: inherit; }
+  .mscard.big { border-color: rgba(242,201,76,.35); background: linear-gradient(180deg, rgba(242,201,76,.07), var(--surface)); }
+  .mscard.big .cbar i { background: var(--gold); }
+  .mst { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .mst .avatar { width: 36px; height: 36px; font-size: 13px; border-width: 2px; background: var(--surface-2); color: var(--text-2); box-shadow: 0 0 0 1px var(--line-2); flex: none; }
+  .msw { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+  .msw b { font: 700 18px var(--display); letter-spacing: -.01em; }
+  .msw small { color: var(--muted); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mseta { flex: none; color: var(--lime); font-weight: 700; font-size: 14px; }
+  .mseta.dim { color: var(--muted); font-weight: 500; }
+  .mscard .cbar { width: 100%; height: 8px; border-radius: 4px; }
+  .msn { display: flex; justify-content: space-between; color: var(--text-2); font-size: 13px; }
+  @media (max-width: 640px) { .mscards { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 82%; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 4px; } .mscard { scroll-snap-align: start; } }  /* swipe on phones */
+  .msrec { display: flex; flex-wrap: wrap; gap: 6px 20px; margin-top: 14px; color: var(--text-2); font-size: 14px; align-items: baseline; }
+  .msrec .t { color: var(--muted); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; }
+  .seg.small { align-self: flex-start; padding: 4px; flex-wrap: nowrap; }
+  .seg.small button { min-height: 34px; padding: 0 14px; font-size: 13px; }
+  /* clan progress */
+  .prog .head select { min-width: 220px; }
+  .cstats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+  .cstats div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .cstats small { color: var(--muted); font-size: 13px; font-weight: 600; }
+  .cstats b { font: 700 24px var(--display); letter-spacing: -.02em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   /* your corner: one calm card */
   .ccard { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; display: flex; flex-direction: column; gap: 14px; }
   .ctop { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
@@ -540,7 +576,7 @@
   <div class="wrap">
     <a class="brand" href="#"><span class="mark" aria-hidden="true">CC</span><b id="clanName">Cape CC</b></a>
     <nav class="nav" aria-label="Sections">
-      <a href="#comp" class="on">Competition</a><a href="#timeline" class="tl-link">Timeline<span class="newpill" id="navNew" hidden></span></a><a href="#boards">Leaderboards</a><a href="#insights">Insights</a><a href="#prog">Progress</a><a href="#players" class="sublink">Players</a><a href="#compare" class="sublink">Compare</a><a href="#archive" class="sublink">Archive</a>
+      <a href="#comp" class="on">Competition</a><a href="#timeline" class="tl-link">Timeline<span class="newpill" id="navNew" hidden></span></a><a href="#milestones">Coming up</a><a href="#boards">Leaderboards</a><a href="#insights">Insights</a><a href="#prog">Progress</a><a href="#players" class="sublink">Players</a><a href="#compare" class="sublink">Compare</a><a href="#archive" class="sublink">Archive</a>
     </nav>
     <div class="me-wrap">
       <label class="me">I am <select id="meSel"><option value="">Nobody</option></select></label>
@@ -581,6 +617,8 @@
 <main>
   <section class="corner" id="corner" aria-labelledby="cornerTitle" hidden></section>
 
+  <section class="msec" id="milestones" aria-labelledby="msTitle" hidden></section>
+
   <section id="boards" aria-labelledby="boardsTitle">
     <div class="head">
       <div><h2 id="boardsTitle">Leaderboards</h2><p id="sub">Loading data…</p></div>
@@ -594,17 +632,8 @@
     <div class="grid" id="insGrid"></div>
   </section>
 
-  <section class="prog" id="prog" aria-labelledby="progTitle" hidden>
-    <div class="head"><div><h2 id="progTitle">Player progress</h2><p>Pick a player and something to follow.</p></div></div>
-    <div class="card">
-      <div class="form">
-        <label>Player <select id="pPlayer"></select></label>
-        <label>Metric <select id="pMetric"></select></label>
-      </div>
-      <div class="chartbox"><canvas id="chart" role="img" aria-label="Progress of the selected metric over time"></canvas></div>
-      <div class="scroll"><table id="pTable"></table></div>
-    </div>
-  </section>
+  <section class="prog" id="prog" aria-labelledby="progTitle" hidden></section>
+
 
   <section id="setup" aria-label="Competition setup"></section>
 </main>
@@ -622,7 +651,7 @@
 <footer>
   <div class="wrap">
     <p id="updated"></p>
-    <p>Fan-made tracker. Not affiliated with or endorsed by Jagex. Data comes from the official Old School RuneScape hiscores and from TempleOSRS.</p>
+    <p>Fan-made tracker. Not affiliated with or endorsed by Jagex. Data comes from the official Old School RuneScape hiscores and from TempleOSRS. Drop rates, prices and item images come from the <a href="https://oldschool.runescape.wiki/">OSRS Wiki</a>.</p>
   </div>
 </footer>
 
@@ -858,7 +887,7 @@ function renderBoard(b, r) {
         .filter(q => !byDelta || q.delta > 0)
         .sort((a, c) => (byDelta ? c.delta - a.delta : c.total - a.total) || a.name.localeCompare(c.name));
       det.innerHTML = shown.length
-        ? "<table>" + shown.map(q => "<tr><td>" + esc(q.name) + "</td><td class='num'>" +
+        ? "<table>" + shown.map(q => "<tr><td>" + topicIcon(q.name) + esc(q.name) + "</td><td class='num'>" +
             fmt(byDelta ? q.delta : q.total) + (q.of && !byDelta ? "<span class='muted'> / " + fmt(q.of) + "</span>" : "") +
             (!byDelta && q.delta > 0 && state.view === "period" ? " <span class='gain'>+" + fmt(q.delta) + "</span>" : "") + "</td></tr>").join("") + "</table>"
         : "<span class='muted'>Nothing in this period.</span>";
@@ -981,13 +1010,8 @@ async function renderCompetition() {
       "<span class='ini' aria-hidden='true'>" + esc(initials(x.p.name)) + "</span><span class='who'>" + nameLink(x.p) + "</span><b class='num'>+" + short(x.v) + "</b></div>").join("") + "</div>";
     if (onPodium.size) rest += "<p class='small'>Counted from " + esc(niceDate(base.date < w.start ? w.start : addDays(base.date, 1))) + " to " + esc(niceDate(fin.date)) + ".</p>";
   }
-  rest += "<div class='actions'><a class='btn primary slim' href='#prog' id='compFollow'>Follow my progress</a><a class='btn slim' href='#setup'>Next month</a></div>";
+  rest += "<div class='actions'><a class='btn primary slim' href='" + (me ? "#player/" + esc(me) : "#players") + "'>Follow my progress</a><a class='btn slim' href='#setup'>Next month</a></div>";
   $("rest").innerHTML = rest;
-  $("compFollow").addEventListener("click", () => {
-    if (me && $("pPlayer").querySelector("option[value='" + me + "']")) $("pPlayer").value = me;
-    if ($("pMetric").querySelector("option[value='" + c.metric + "']")) $("pMetric").value = c.metric;
-    drawProgress();
-  });
   renderSetup(c);
   renderCorner();
   renderTimeline();
@@ -1184,12 +1208,13 @@ function playerMilestones(p, e) {
     mine.sort((a, b) => (a.days == null) - (b.days == null) || (a.days != null ? a.days - b.days : a.need - b.need));
     return mine;
 }
-function milestones() {
+function milestones(n) {
   const e = H.days[H.days.length - 1], list = [];
   H.players.forEach(p => { if (hasData(e, p.slug)) list.push(...playerMilestones(p, e).slice(0, 2)); });
   const anyPace = list.some(x => x.days != null);
-  list.sort((a, b) => anyPace ? ((a.days == null) - (b.days == null) || (a.days || 0) - (b.days || 0) || a.need - b.need) : a.need - b.need);
-  return { list: list.slice(0, 5), anyPace };
+  // without a pace: the ones furthest along first
+  list.sort((a, b) => anyPace ? ((a.days == null) - (b.days == null) || (a.days || 0) - (b.days || 0) || a.need - b.need) : msProgress(b).pct - msProgress(a).pct);
+  return { list: list.slice(0, n || 5), anyPace };
 }
 function recentAchievements() {
   const out = [], from = addDays(H.days[H.days.length - 1].date, -30);
@@ -1261,16 +1286,6 @@ function renderInsights() {
   } else html += "<p class='muted' style='margin:0'>Not enough data yet.</p>";
   html += "</article>";
 
-  const ms = milestones(), rec = recentAchievements();
-  html += "<article class='card'><span class='kicker'>Milestone radar</span><h3 class='big'>" + (ms.anyPace ? "Next up, at current pace" : "Closest to their next milestone") + "</h3><div>" +
-    ms.list.map(x => { const eta = etaText(x.days);
-       return "<div class='ms'><span>" + nameLink(x.p) + " · <b>" + esc(x.label) + "</b><small>" + short(x.need) + " XP to go</small></span>" +
-        "<span class='eta" + (eta ? "" : " dim") + "'>" + (eta || "pace soon") + "</span></div>"; }).join("") + "</div>";
-  if (!ms.anyPace) html += "<p class='note'>Expected dates appear once there are a few days of history.</p>";
-  html += "<span class='subhead'>Recently reached</span>" + (rec.length
-    ? "<div class='facts'>" + rec.map(r => "<span><b>" + nameLink(r.p) + "</b> " + esc(r.text) + " <span class='muted'>· " + niceDate(r.date) + "</span></span>").join("") + "</div>"
-    : "<p class='note'>New 99s and other milestones show up here with their date.</p>");
-  html += "</article>";
 
   const pu = pulse();
   html += "<article class='card'><span class='kicker'>Clan pulse</span>";
@@ -1333,13 +1348,13 @@ function timelineEvents() {
         const la = lv(a, s, k), lb = lv(b, s, k), xa = xp(a, s, k), xb = xp(b, s, k);
         if (!la) return;
         if (lb > la) {
-          if (lb >= 99) add(when, p, "skill99", "reached <b>99 " + esc(k) + "</b>", true);
-          else ups.push("<b>" + esc(k) + " " + lb + "</b>" + (lb - la > 1 ? " <span class='muted'>(+" + (lb - la) + ")</span>" : ""));
+          if (lb >= 99) add(when, p, "skill99", "reached " + topicIcon(k) + "<b>99 " + esc(k) + "</b>", true);
+          else ups.push(topicIcon(k) + "<b>" + esc(k) + " " + lb + "</b>" + (lb - la > 1 ? " <span class='muted'>(+" + (lb - la) + ")</span>" : ""));
         }
-        if (xa < 2e8 && xb >= 2e8) add(when, p, "skill99", "hit <b>200M " + esc(k) + " XP</b>", true);
+        if (xa < 2e8 && xb >= 2e8) add(when, p, "skill99", "hit " + topicIcon(k) + "<b>200M " + esc(k) + " XP</b>", true);
         else if (lb >= 99 && xb > xa) { // after 99: every 2M xp (14M, 16M, ...); 200M has its own gold line
           const t = Math.floor(xb / 2e6) * 2e6;
-          if (t >= 14e6 && t > xa) big2m.push("<b>" + t / 1e6 + "M " + esc(k) + "</b>");
+          if (t >= 14e6 && t > xa) big2m.push(topicIcon(k) + "<b>" + t / 1e6 + "M " + esc(k) + "</b>");
         }
       });
       if (ups.length) add(when, p, "level", "levelled up " + listText(ups));
@@ -1355,7 +1370,7 @@ function timelineEvents() {
         if (vb <= va) return;
         if (isRaid(n)) {
           const t = Math.floor(vb / 10) * 10;
-          if (t > va && t >= 10) add(when, p, "raid", "completed <b>" + fmt(t) + " " + esc(n) + "</b>", t % 100 === 0);
+          if (t > va && t >= 10) add(when, p, "raid", "completed " + topicIcon(n) + "<b>" + fmt(t) + " " + esc(n) + "</b>", t % 100 === 0);
         } else if (/^clue scrolls \(all\)$/i.test(n)) {
           const t = Math.floor(vb / 50) * 50;
           if (t > va && t >= 50) add(when, p, "clue", "completed <b>" + fmt(t) + " clue scrolls</b>");
@@ -1363,8 +1378,8 @@ function timelineEvents() {
           const t = Math.floor(vb / 10) * 10;
           if (t > va && t >= 10) add(when, p, "clog", "logged <b>" + fmt(t) + " collection log slots</b>", t % 100 === 0);
         } else if (isBoss(n)) {
-          if (!va) add(when, p, "boss", "showed up on the hiscores for <b>" + esc(n) + "</b> <span class='muted'>(" + fmt(vb) + (vb === 1 ? " kill" : " kills") + ")</span>");
-          else { const t = highestCrossed(bossSteps, va, vb); if (t) add(when, p, "boss", "reached <b>" + fmt(t) + " " + esc(n) + "</b> kills", t >= 1000); }
+          if (!va) add(when, p, "boss", "showed up on the hiscores for " + topicIcon(n) + "<b>" + esc(n) + "</b> <span class='muted'>(" + fmt(vb) + (vb === 1 ? " kill" : " kills") + ")</span>");
+          else { const t = highestCrossed(bossSteps, va, vb); if (t) add(when, p, "boss", "reached " + topicIcon(n) + "<b>" + fmt(t) + " " + esc(n) + "</b> kills", t >= 1000); }
         }
       });
     });
@@ -1487,34 +1502,6 @@ function progressValue(day, slug, m) {
   if (m === "level:Overall") return lv(day, slug, "Overall");
   return metricValue(day, slug, m);
 }
-function initProgress() {
-  $("prog").hidden = false;
-  $("pPlayer").innerHTML = H.players.map(p => "<option value='" + esc(p.slug) + "'>" + esc(p.name) + "</option>").join("");
-  if (me) $("pPlayer").value = me;
-  $("pMetric").innerHTML = "<option value='level:Overall'>Total level</option>" + metricOptions();
-  $("pMetric").value = prefs.metric && $("pMetric").querySelector("option[value='" + CSS.escape(prefs.metric) + "']") ? prefs.metric : "xp";
-  $("pPlayer").onchange = drawProgress;
-  $("pMetric").onchange = () => { prefs.metric = $("pMetric").value; savePrefs(); drawProgress(); };
-  drawProgress();
-}
-function drawProgress() {
-  const slug = $("pPlayer").value, m = $("pMetric").value;
-  const pts = H.days.filter(d => hasData(d, slug)).map(d => ({ x: d.date, y: progressValue(d, slug, m) })).filter(q => q.y != null);
-  const css = getComputedStyle(document.documentElement), v = n => css.getPropertyValue(n).trim();
-  if (chart) chart.destroy();
-  if (window.Chart) chart = new Chart($("chart"), {
-    type: "line",
-    data: { labels: pts.map(q => niceDate(q.x)), datasets: [{ label: $("pMetric").selectedOptions[0].text, data: pts.map(q => q.y),
-      borderColor: v("--lime"), backgroundColor: "rgba(184,242,92,.12)", fill: true, borderWidth: 2, tension: .25, pointRadius: pts.length < 20 ? 4 : 0, pointHoverRadius: 6, pointBackgroundColor: v("--lime") }] },
-    options: { interaction: { mode: "index", intersect: false }, plugins: { legend: { display: false } },
-      scales: { x: { grid: { display: false }, ticks: { color: v("--muted") } },
-                y: { grid: { color: v("--line") }, ticks: { color: v("--muted"), callback: n => short(n) } } } }
-  });
-  $("pTable").innerHTML = "<tr><th>Date</th><th>Value</th><th>Change</th></tr>" + pts.map((q, i) => {
-    const diff = i ? q.y - pts[i - 1].y : null;
-    return "<tr><td>" + niceDate(q.x) + "</td><td class='num'>" + fmt(q.y) + "</td><td class='num " + (diff > 0 ? "gain" : "") + "'>" + (diff == null ? "–" : (diff > 0 ? "+" : "") + fmt(diff)) + "</td></tr>";
-  }).reverse().slice(0, 14).join("");
-}
 
 /* ---------- sync check (TempleOSRS) ---------- */
 // Drops only count when a player's collection log is synced with TempleOSRS. A small icon marks players
@@ -1611,14 +1598,16 @@ let pageCharts = [];
 function pageChart(canvas, labels, sets) {
   if (!window.Chart) return;
   const css = getComputedStyle(document.documentElement), v = n => css.getPropertyValue(n).trim();
-  pageCharts.push(new Chart(canvas, {
+  const ch = new Chart(canvas, {
     type: "line",
     data: { labels, datasets: sets.map(s => ({ label: s.label, data: s.data, borderColor: s.color, backgroundColor: s.fill || "transparent", fill: !!s.fill, borderWidth: 2, tension: .25, spanGaps: true,
       pointRadius: labels.length < 20 ? 4 : 0, pointHoverRadius: 6, pointBackgroundColor: s.color })) },
     options: { interaction: { mode: "index", intersect: false }, plugins: { legend: { display: sets.length > 1, labels: { color: v("--text-2"), boxWidth: 12 } } },
       scales: { x: { grid: { display: false }, ticks: { color: v("--muted") } },
                 y: { grid: { color: v("--line") }, ticks: { color: v("--muted"), callback: n => short(n) } } } }
-  }));
+  });
+  pageCharts.push(ch);
+  return ch;
 }
 const metricSelect = (id, val) => "<select id='" + id + "' aria-label='Metric'><option value='level:Overall'>Total level</option>" + metricOptions() + "</select>";
 function setSelect(el, val) { if (el.querySelector("option[value='" + CSS.escape(val) + "']")) el.value = val; }
@@ -1700,10 +1689,11 @@ function renderPlayerPage(slug) {
   // left: chart, skills, own timeline. right: trophies, milestones, drops, bosses.
   const skills = Object.keys(pd(e, slug).lv || {}).filter(n => n !== "Overall");
   const r7 = playerRange(slug, 7);
-  let left = "<article class='card'><div class='ch'><h3>Progress</h3>" + metricSelect("pvMetric") + "</div><div class='chartbox'><canvas id='pvChart' role='img' aria-label='Progress over time'></canvas></div></article>";
+  let left = "<article class='card'><div class='ch'><h3>Progress</h3>" + metricSelect("pvMetric") + "</div>" + rangeSeg("pvRange") + "<div class='chartbox'><canvas id='pvChart' role='img' aria-label='Progress over time'></canvas></div></article>";
+  left += clogCard(slug);
   left += "<article class='card'><div class='ch'><h3>Skills</h3><span class='muted' style='font-size:13px'>" + (r7 ? "Gains over the last " + r7.span + (r7.span === 1 ? " day" : " days") : "Gains show up after a second day") + "</span></div><div class='skills'>" +
     skills.map(k => { const l = lv(e, slug, k), x = xp(e, slug, k), g = r7 ? xp(r7.e, slug, k) - xp(r7.s, slug, k) : 0;
-      return "<div class='sk' title='" + esc(k + ": " + fmt(x) + " XP") + "'><span>" + esc(k) + "</span><b class='num" + (l >= 99 ? " max" : "") + "'>" + l + "</b><small class='num'>" + short(x) + (g > 0 ? " <span class='gain'>+" + short(g) + "</span>" : "") + "</small></div>"; }).join("") +
+      return "<div class='sk' title='" + esc(k + ": " + fmt(x) + " XP") + "'><span>" + topicIcon(k) + esc(k) + "</span><b class='num" + (l >= 99 ? " max" : "") + "'>" + l + "</b><small class='num'>" + short(x) + (g > 0 ? " <span class='gain'>+" + short(g) + "</span>" : "") + "</small></div>"; }).join("") +
     "</div></article>";
   const evs = timelineEvents().filter(x => x.p.slug === slug).slice(0, 60);
   left += "<article class='card'><h3>" + esc(p.name) + "'s timeline</h3>" + (evs.length
@@ -1726,16 +1716,18 @@ function renderPlayerPage(slug) {
   const bosses = Object.entries(pd(e, slug).act || {}).filter(([n, v]) => isBoss(n) && v > 0).sort((a, b) => b[1] - a[1]);
   right += "<article class='card'><div class='ch'><h3>Bosses and raids</h3><span class='muted' style='font-size:13px'>" + bosses.length + " on the hiscores</span></div>" + (bosses.length
     ? "<div class='kv' style='max-height:420px;overflow-y:auto'>" + bosses.map(([n, v]) => { const g = r7 ? act(r7.e, slug, n) - act(r7.s, slug, n) : 0;
-        return "<div><span>" + esc(n) + (isRaid(n) ? "<span class='tag'>raid</span>" : "") + "</span><b class='num'>" + fmt(v) + (g > 0 ? " <span class='gain' style='font-weight:600'>+" + fmt(g) + "</span>" : "") + "</b></div>"; }).join("") + "</div>"
+        return "<div><span>" + topicIcon(n, "sm") + esc(n) + (isRaid(n) ? "<span class='tag'>raid</span>" : "") + "</span><b class='num'>" + fmt(v) + (g > 0 ? " <span class='gain' style='font-weight:600'>+" + fmt(g) + "</span>" : "") + "</b></div>"; }).join("") + "</div>"
     : "<p class='empty-note'>No boss kills on the hiscores yet.</p>") + "</article>";
   html += "<div class='pgrid'><div class='col'>" + left + "</div><div class='col'>" + right + "</div></div>";
   host.innerHTML = html;
   wirePlayer(p);
-  const ms0 = $("pvMetric"); setSelect(ms0, comp && comp.metric ? comp.metric : "xp");
-  const draw = () => { pageCharts.forEach(c => c.destroy()); pageCharts = [];
-    const pts = H.days.filter(d => hasData(d, slug));
-    pageChart($("pvChart"), pts.map(d => niceDate(d.date)), [{ label: ms0.selectedOptions[0].text, data: pts.map(d => progressValue(d, slug, ms0.value)), color: "#b8f25c", fill: "rgba(184,242,92,.12)" }]); };
-  ms0.addEventListener("change", draw); draw();
+  const ms0 = $("pvMetric"); setSelect(ms0, prefs.metric || (comp && comp.metric) || "xp");
+  let pv = null;
+  const draw = () => { if (pv) { pv.destroy(); pageCharts = pageCharts.filter(c => c !== pv); }
+    const pts = inRange(H.days.filter(d => hasData(d, slug)));
+    pv = pageChart($("pvChart"), pts.map(d => niceDate(d.date)), [{ label: ms0.selectedOptions[0].text, data: pts.map(d => progressValue(d, slug, ms0.value)), color: "#b8f25c", fill: "rgba(184,242,92,.12)" }]); };
+  ms0.addEventListener("change", () => { prefs.metric = ms0.value; savePrefs(); draw(); }); wireRange("pvRange", draw); draw();
+  drawClogChart(slug);
 }
 function wirePlayer(p) {
   $("pvCmp").addEventListener("change", ev => { if (ev.target.value) location.hash = "#compare/" + p.slug + "/" + ev.target.value; });
@@ -1745,11 +1737,11 @@ function dropsHtml(slug) {
   const mine = (H.drops || []).filter(d => d.p === slug).sort((a, b) => (b.n || 0) - (a.n || 0) || (b.gp || 0) - (a.gp || 0)).slice(0, 6);
   const s = syncInfo(slug);
   let out = "";
-  if (mine.length) out = "<div class='drops'>" + mine.map(d => "<div class='drop'><b>" + esc(itemName(d.id)) + (d.q > 1 ? " ×" + d.q : "") + "</b><span class='r num'>" + (d.n ? "1/" + fmt(d.n) : "") + "</span>" +
+  if (mine.length) out = "<div class='drops'>" + mine.map(d => "<div class='drop'><b>" + wikiIcon(d.id, "sm") + esc(itemName(d.id)) + (d.q > 1 ? " ×" + d.q : "") + "</b><span class='r num'>" + (d.n ? "1/" + fmt(d.n) : "") + "</span>" +
     "<small>" + esc(niceDate(d.d)) + (d.src ? " · " + esc(d.src) : "") + "</small><small class='num'>" + (d.gp ? gpShort(d.gp) + " gp" : "untradeable") + "</small></div>").join("") + "</div>";
   else {
     const c = (H.clogs || {})[slug], notable = c && Array.isArray(c.recent) ? c.recent.filter(r => r.notable).slice(0, 6) : [];
-    if (notable.length) out = "<p class='note'>Notable items from the TempleOSRS log:</p><div class='drops'>" + notable.map(r => "<div class='drop'><b>" + esc(itemName(r.id)) + "</b><span></span><small>" + esc(niceDate(String(r.date).slice(0, 10))) + "</small><small></small></div>").join("") + "</div>";
+    if (notable.length) out = "<p class='note'>Notable items from the TempleOSRS log:</p><div class='drops'>" + notable.map(r => "<div class='drop'><b>" + wikiIcon(r.id, "sm") + esc(itemName(r.id)) + "</b><span></span><small>" + esc(niceDate(String(r.date).slice(0, 10))) + "</small><small></small></div>").join("") + "</div>";
     else if (s.k !== "none") out = "<p class='empty-note'>No new drops since tracking started. They show up here with their drop rate and price.</p>";
   }
   if (s.k !== "ok") out += "<p class='empty-note' style='display:flex;gap:8px;align-items:flex-start'>" + syncSvg(s.k) + "<span>" + esc(s.text) + ". " + esc(SYNC_HOW) + "</span></p>";
@@ -1771,7 +1763,7 @@ function renderComparePage(a, b) {
     const tot = va + vb, pa = tot > 0 ? va / tot * 100 : 50, w = va > vb ? "a" : vb > va ? "b" : "";
     if (count !== false && w) score[w]++;
     return "<div class='tug'><span class='a num" + (w === "a" ? " win" : "") + "'>" + f(va) + (sa ? "<small>" + sa + "</small>" : "") + "</span>" +
-      "<span class='mid'><span>" + esc(label) + "</span><span class='tb" + (tot > 0 ? "" : " zero") + "'><i style='width:" + (tot > 0 ? pa.toFixed(1) : 0) + "%'></i></span></span>" +
+      "<span class='mid'><span>" + topicIcon(label) + esc(label) + "</span><span class='tb" + (tot > 0 ? "" : " zero") + "'><i style='width:" + (tot > 0 ? pa.toFixed(1) : 0) + "%'></i></span></span>" +
       "<span class='b num" + (w === "b" ? " win" : "") + "'>" + f(vb) + (sb ? "<small>" + sb + "</small>" : "") + "</span></div>";
   };
   const get = (d, s, fn) => d ? fn(d, s) : 0;
@@ -1811,7 +1803,7 @@ function renderComparePage(a, b) {
   let html = backLink + "<div><h1 style='font-size:clamp(34px,5vw,52px);letter-spacing:-.03em'>Head to head</h1><p class='lead muted' style='margin:8px 0 0'>Two clan members side by side, from the latest snapshot.</p></div>" +
     "<div class='cmp-pick'>" + side(A, "a", score.a, cabinet(A)) + "<div class='cmp-mid'><span class='vs-badge'>VS</span><button type='button' id='cmpSwap' title='Swap' aria-label='Swap players'>⇄</button></div>" + side(B, "b", score.b, cabinet(B)) + "</div>";
   const left = "<article class='card'><h3>Overview</h3><div>" + over + "</div></article>" +
-    "<article class='card'><div class='ch'><h3>Over time</h3>" + metricSelect("cmpMetric") + "</div><div class='chartbox'><canvas id='cmpChart' role='img' aria-label='Both players over time'></canvas></div></article>" +
+    "<article class='card'><div class='ch'><h3>Over time</h3>" + metricSelect("cmpMetric") + "</div>" + rangeSeg("cmpRange") + "<div class='chartbox'><canvas id='cmpChart' role='img' aria-label='Both players over time'></canvas></div></article>" +
     "<article class='card'><div class='ch'><h3>Skills</h3><span class='muted' style='font-size:13px'>" + esc(A.name) + " leads " + skWins.a + ", " + esc(B.name) + " leads " + skWins.b + "</span></div><div>" + skillRows + "</div></article>";
   const right = "<article class='card'><h3>Competition record</h3>" + (months.length
       ? "<div class='bigscore num'><span class='a'>" + h2h.a + "</span><span class='dash'>–</span><span class='b'>" + h2h.b + "</span>" + (h2h.tie ? "<span class='muted' style='font-size:16px;font-weight:600'>" + h2h.tie + " tied</span>" : "") + "</div>" +
@@ -1831,11 +1823,11 @@ function renderComparePage(a, b) {
   $("cmpSwap").addEventListener("click", () => go(B.slug, A.slug));
   const msel = $("cmpMetric"); setSelect(msel, prefs.metric || "xp");
   const draw = () => { pageCharts.forEach(c => c.destroy()); pageCharts = [];
-    const days = H.days.filter(d => hasData(d, A.slug) || hasData(d, B.slug)), m = msel.value;
+    const days = inRange(H.days.filter(d => hasData(d, A.slug) || hasData(d, B.slug))), m = msel.value;
     pageChart($("cmpChart"), days.map(d => niceDate(d.date)), [
       { label: A.name, data: days.map(d => hasData(d, A.slug) ? progressValue(d, A.slug, m) : null), color: "#b8f25c" },
       { label: B.name, data: days.map(d => hasData(d, B.slug) ? progressValue(d, B.slug, m) : null), color: "#36d3c2" }]); };
-  msel.addEventListener("change", draw); draw();
+  msel.addEventListener("change", draw); wireRange("cmpRange", draw); draw();
 }
 
 /* ---------- archive page ---------- */
@@ -1864,7 +1856,7 @@ function renderArchivePage() {
         : "<p class='empty-note'>" + (st === "done" ? "Nobody made progress this month." : "No progress yet.") + "</p>";
     } else body = "<p class='empty-note'>No competition this month.</p>";
     const dl = dropsIn(m), r = dropBest(dl, "n")[0], v = dropBest(dl, "gp")[0];
-    const dw = (t, d, val) => "<div class='dw'><small>" + t + "</small>" + (d ? "<span>" + nameLink(playerBy(d.p)) + " · <b style='color:var(--text)'>" + esc(itemName(d.id)) + "</b> <span style='color:var(--gold);font-weight:600'>" + val(d) + "</span></span>" : "<span class='muted'>No drops tracked</span>") + "</div>";
+    const dw = (t, d, val) => "<div class='dw'><small>" + t + "</small>" + (d ? "<span>" + nameLink(playerBy(d.p)) + " · " + wikiIcon(d.id, "xs") + "<b style='color:var(--text)'>" + esc(itemName(d.id)) + "</b> <span style='color:var(--gold);font-weight:600'>" + val(d) + "</span></span>" : "<span class='muted'>No drops tracked</span>") + "</div>";
     const side = "<div class='side'><h4>Drop of the month</h4>" + dw("Rarest", r, d => "1/" + fmt(d.n)) + dw("Most valuable", v, d => gpShort(d.gp) + " gp") + "</div>";
     html += "<article class='card month'><div class='mh'><div><h3>" + esc(monthName(m)) + (c ? " · " + esc(c.name || "Competition") : "") + "</h3>" +
       (c ? "<p>Most " + esc(metricLabel(c.metric)) + "</p>" : "") + "</div><span class='pill" + (st === "live" ? "" : " off") + "'><i></i>" + (st === "live" ? "Live" : "Finished") + "</span></div>" + body + side + "</article>";
@@ -1908,6 +1900,152 @@ function checkSeen() {
   const n = newEv.size, txt = n > 99 ? "99+" : String(n);
   [["navNew", txt + " new"], ["tlNew", txt + " new"], ["tabNew", txt]].forEach(([id, t]) => { $(id).hidden = !n; $(id).textContent = t; });
   renderTimeline();
+}
+
+/* ---------- collection log over time (TempleOSRS) ---------- */
+// Item images come from the OSRS Wiki (file "<Item name>.png"); an image that does not exist is simply left out.
+const WIKI_IMG = "https://oldschool.runescape.wiki/images/";
+// Skill and boss icons from the OSRS Wiki: skills use "<Skill> icon.png"; bosses use the Wiki's picture "<Boss>.png"
+// (a 56px thumbnail first, then the full file; raid modes like ": Hard Mode" use the raid's own picture). An image that does not exist is left out.
+const SKILL_NAMES = new Set(["Attack", "Defence", "Strength", "Hitpoints", "Ranged", "Prayer", "Magic", "Cooking", "Woodcutting", "Fletching", "Fishing", "Firemaking",
+  "Crafting", "Smithing", "Mining", "Herblore", "Agility", "Thieving", "Slayer", "Farming", "Runecraft", "Hunter", "Construction", "Sailing"]);
+let bossNames = null;
+const wikiFile = f => WIKI_IMG + esc(encodeURIComponent(f.replace(/ /g, "_"))) + ".png";
+function topicIcon(name, cls) {
+  if (SKILL_NAMES.has(name)) return "<img class='wicon " + (cls || "xs") + "' src='" + wikiFile(name + " icon") + "' alt='' loading='lazy' referrerpolicy='no-referrer' onerror='this.remove()'>";
+  if (!bossNames) { bossNames = new Set(); H.days.forEach(d => Object.values(d.p).forEach(x => Object.keys(x.act || {}).forEach(n => isBoss(n) && bossNames.add(n)))); }
+  if (!bossNames.has(name)) return "";
+  const base = name.replace(/\s*(:|-)\s*(hard|expert|entry|challenge|corrupted)?\s*mode$/i, "");
+  const f = esc(encodeURIComponent(base.replace(/ /g, "_")));
+  return "<img class='wicon " + (cls || "xs") + "' src='" + WIKI_IMG + "thumb/" + f + ".png/56px-" + f + ".png' data-alt='" + wikiFile(base) + "' alt='' loading='lazy' referrerpolicy='no-referrer' " +
+    "onerror='if(this.dataset.alt){this.src=this.dataset.alt;this.dataset.alt=\"\"}else this.remove()'>";
+}
+
+function wikiIcon(id, cls) {
+  const n = (H.clogNames || {})[id];
+  if (!n) return "";
+  return "<img class='wicon" + (cls ? " " + cls : "") + "' src='" + WIKI_IMG + esc(encodeURIComponent(n.replace(/ /g, "_"))) + ".png' alt='' loading='lazy' referrerpolicy='no-referrer' onerror='this.remove()'>";
+}
+// Per date the items that were logged, with the running total. Items in Temple's recent list use their exact
+// drop date; the first sync (and any later bulk re-sync of 60+ old items) is marked as a sync, not as drops.
+function clogSeries(slug) {
+  const c = (H.clogs || {})[slug];
+  if (!c || !c.items || !Object.keys(c.items).length) return null;
+  const exact = {};
+  (c.recent || []).forEach(r => { const d = String(r.date || "").slice(0, 10); if (/^\d{4}-\d{2}-\d{2}$/.test(d) && !exact[r.id]) exact[String(r.id)] = d; });
+  const byDate = {};
+  Object.entries(c.items).forEach(([id, v]) => { const d = exact[id] || (v && v[1]); if (/^\d{4}-\d{2}-\d{2}$/.test(d || "")) (byDate[d] = byDate[d] || []).push(id); });
+  const dates = Object.keys(byDate).sort();
+  let total = 0;
+  return dates.map((d, i) => {
+    const ids = byDate[d]; total += ids.length;
+    const bulk = i === 0 || ids.filter(id => !exact[id]).length >= 60;
+    return { date: d, ids, total, bulk, first: i === 0 };
+  });
+}
+function clogCard(slug) {
+  const s = syncInfo(slug), ser = clogSeries(slug);
+  if (!ser) return "<article class='card'><h3>Collection log</h3><p class='empty-note' style='display:flex;gap:8px;align-items:flex-start'>" + syncSvg(s.k) +
+    "<span>" + esc(s.text) + ". " + esc(SYNC_HOW) + " Then every new log slot shows up here, with the item.</span></p></article>";
+  const c = H.clogs[slug], last = ser.filter(x => !x.bulk);
+  const latest = [];
+  last.slice().reverse().forEach(x => x.ids.forEach(id => latest.length < 12 && latest.push({ id, date: x.date })));
+  return "<article class='card'><div class='ch'><h3>Collection log</h3><span class='muted' style='font-size:13px'>" + fmt(c.total || ser[ser.length - 1].total) + (c.of ? " of " + fmt(c.of) : "") + " slots · TempleOSRS</span></div>" +
+    (ser.length > 1 ? "<div class='chartbox'><canvas id='pvClog' role='img' aria-label='Collection log slots over time'></canvas></div><p class='note'>Hover a point to see which items were logged that day.</p>"
+      : "<p class='empty-note'>First sync on " + esc(niceDate(ser[0].date)) + " with " + fmt(ser[0].total) + " items. New items show up here as they come in.</p>") +
+    (latest.length ? "<span class='subhead'>Latest additions</span><div class='clogs'>" + latest.map(x => "<div class='clog' title='" + esc(itemName(x.id)) + "'>" + wikiIcon(x.id) +
+      "<span><b>" + esc(itemName(x.id)) + "</b><small>" + esc(niceDate(x.date)) + "</small></span></div>").join("") + "</div>" : "") + "</article>";
+}
+function drawClogChart(slug) {
+  const ser = clogSeries(slug), cv = $("pvClog");
+  if (!ser || ser.length < 2 || !cv || !window.Chart) return;
+  const css = getComputedStyle(document.documentElement), v = n => css.getPropertyValue(n).trim();
+  const yr = ser[0].date.slice(0, 4) !== ser[ser.length - 1].date.slice(0, 4);
+  pageCharts.push(new Chart(cv, {
+    type: "line",
+    data: { labels: ser.map(x => niceDate(x.date) + (yr ? " " + x.date.slice(2, 4) : "")), datasets: [{ data: ser.map(x => x.total), borderColor: "#5fb7f0", backgroundColor: "rgba(95,183,240,.12)", fill: true, borderWidth: 2,
+      stepped: true, pointRadius: ser.map(x => x.bulk ? 3 : 5), pointHoverRadius: 7, pointBackgroundColor: ser.map(x => x.bulk ? v("--muted") : "#5fb7f0") }] },
+    options: { interaction: { mode: "index", intersect: false }, plugins: { legend: { display: false }, tooltip: { callbacks: {
+        label: ctx => " " + fmt(ser[ctx.dataIndex].total) + " slots",
+        afterBody: items => { const x = ser[items[0].dataIndex];
+          if (x.bulk) return [(x.first ? "First sync" : "Sync") + ": " + fmt(x.ids.length) + " items"];
+          const names = x.ids.map(itemName);
+          return names.slice(0, 10).map(n => "+ " + n).concat(names.length > 10 ? ["and " + (names.length - 10) + " more"] : []); } } } },
+      scales: { x: { grid: { display: false }, ticks: { color: v("--muted"), maxRotation: 0, autoSkip: true } },
+                y: { grid: { color: v("--line") }, ticks: { color: v("--muted"), precision: 0 } } } }
+  }));
+}
+
+/* ---------- milestones coming up (main page) ---------- */
+// Progress towards a milestone, counted from the previous one (90 -> 99, else the previous ten).
+function msProgress(x) {
+  const skill = x.label.replace(/^\d+ /, ""), target = Number(x.label.split(" ")[0]);
+  const base = XP_FOR[target === 99 ? Math.min(90, target - 1) : target - 10] || 0, to = XP_FOR[target], cur = to - x.need;
+  return { skill, target, pct: to > base ? Math.min(100, Math.max(1, (cur - base) / (to - base) * 100)) : 0 };
+}
+function renderMilestones() {
+  const host = $("milestones"), ms = milestones(6), rec = recentAchievements();
+  if (!ms.list.length) { host.hidden = true; return; }
+  host.hidden = false;
+  host.innerHTML = "<div class='head'><div><h2 id='msTitle'>Coming up</h2><p>" + (ms.anyPace ? "The next milestones in the clan, at the current pace." : "The clan's closest milestones. Expected dates appear after a few days of history.") + "</p></div></div>" +
+    "<div class='mscards'>" + ms.list.map(x => { const pr = msProgress(x), eta = etaText(x.days);
+      return "<a class='mscard" + (x.big ? " big" : "") + "' href='#player/" + esc(x.p.slug) + "'><span class='mst'><span class='avatar' aria-hidden='true'>" + esc(initials(x.p.name)) + "</span>" +
+        "<span class='msw'><b>" + esc(x.label) + "</b><small>" + nameHtml(x.p) + "</small></span><span class='mseta" + (eta ? "" : " dim") + "'>" + (eta || "soon") + "</span></span>" +
+        "<span class='cbar' role='img' aria-label='" + pr.pct.toFixed(0) + "% of the way'><i style='width:" + pr.pct.toFixed(1) + "%'></i></span>" +
+        "<span class='msn'><span>" + short(x.need) + " XP to go</span><span>" + pr.pct.toFixed(0) + "%</span></span></a>"; }).join("") + "</div>" +
+    (rec.length ? "<div class='msrec'><span class='t'>Recently reached</span>" + rec.map(r => "<span>" + nameLink(r.p, "<b>" + nameHtml(r.p) + "</b>") + " " + esc(r.text) + " <span class='muted'>· " + niceDate(r.date) + "</span></span>").join("") + "</div>" : "");
+}
+
+/* ---------- time range for the progress charts ---------- */
+const RANGES = [[7, "7D", "Last 7 days"], [30, "30D", "Last 30 days"], [90, "90D", "Last 90 days"], [365, "1Y", "Last 365 days"], [0, "All", "All time"]];
+const chartRange = () => (RANGES.some(r => r[0] === prefs.chartRange) ? prefs.chartRange : 30);
+const rangeSeg = id => "<div class='seg small' id='" + id + "' role='group' aria-label='Time range'>" +
+  RANGES.map(([n, l, t]) => "<button type='button' data-n='" + n + "' title='" + t + "' aria-label='" + t + "' aria-pressed='" + (chartRange() === n) + "'>" + l + "</button>").join("") + "</div>";
+function wireRange(id, redraw) {
+  $(id).querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+    prefs.chartRange = Number(b.dataset.n); savePrefs();
+    $(id).querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+    redraw();
+  }));
+}
+// The days inside the chosen range (one day before it as the starting point).
+function inRange(days) {
+  const n = chartRange(); if (!n) return days;
+  const from = addDays(todayNL(), -n);
+  return days.filter(d => d.date >= from);
+}
+
+/* ---------- clan progress (main page) ---------- */
+// The whole clan added up per day, for the same metrics as the player charts.
+let clanChart = null;
+function clanValue(day, m) { return H.players.reduce((s, p) => s + (hasData(day, p.slug) ? progressValue(day, p.slug, m) || 0 : 0), 0); }
+function renderClanProgress() {
+  const host = $("prog");
+  host.hidden = false;
+  host.innerHTML = "<div class='head'><div><h2 id='progTitle'>Clan progress</h2><p>All members added up, per day.</p></div>" + metricSelect("clanMetric") + "</div>" +
+    "<div class='card'><div class='cstats' id='clanStats'></div>" + rangeSeg("clanRange") + "<div class='chartbox'><canvas id='clanChart' role='img' aria-label='Clan total over time'></canvas></div></div>";
+  const sel = $("clanMetric"); setSelect(sel, prefs.clanMetric || "xp");
+  const draw = () => {
+    const m = sel.value, days = inRange(H.days), pts = days.map(d => clanValue(d, m)), last = clanValue(H.days[H.days.length - 1], m);
+    const gain = n => { const r = pickRange(n); return r.span ? clanValue(r.e, m) - clanValue(r.s, m) : null; };
+    const g7 = gain(7), g30 = gain(30), top = (() => { const r = pickRange(7); if (!r.span) return null;
+      return H.players.map(p => ({ p, v: hasData(r.s, p.slug) && hasData(r.e, p.slug) ? progressValue(r.e, p.slug, m) - progressValue(r.s, p.slug, m) : 0 })).sort((a, b) => b.v - a.v)[0]; })();
+    $("clanStats").innerHTML = "<div><small>Clan total</small><b class='num'>" + short(last) + "</b></div>" +
+      "<div><small>Last 7 days</small><b class='num gain'>" + (g7 == null ? "–" : "+" + short(g7)) + "</b></div>" +
+      "<div><small>Last 30 days</small><b class='num gain'>" + (g30 == null ? "–" : "+" + short(g30)) + "</b></div>" +
+      "<div><small>Top this week</small><b>" + (top && top.v > 0 ? nameLink(top.p) + " <span class='gain num' style='font-size:14px'>+" + short(top.v) + "</span>" : "–") + "</b></div>";
+    if (clanChart) clanChart.destroy();
+    if (!window.Chart) return;
+    const css = getComputedStyle(document.documentElement), v = n => css.getPropertyValue(n).trim();
+    clanChart = new Chart($("clanChart"), { type: "line",
+      data: { labels: days.map(d => niceDate(d.date)), datasets: [{ label: sel.selectedOptions[0].text, data: pts, borderColor: v("--lime"), backgroundColor: "rgba(184,242,92,.12)", fill: true, borderWidth: 2, tension: .25,
+        pointRadius: days.length < 20 ? 4 : 0, pointHoverRadius: 6, pointBackgroundColor: v("--lime") }] },
+      options: { interaction: { mode: "index", intersect: false }, plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => " " + fmt(c.raw) } } },
+        scales: { x: { grid: { display: false }, ticks: { color: v("--muted"), maxRotation: 0, autoSkip: true } }, y: { grid: { color: v("--line") }, ticks: { color: v("--muted"), callback: n => short(n) } } } } });
+  };
+  sel.addEventListener("change", () => { prefs.clanMetric = sel.value; savePrefs(); draw(); });
+  wireRange("clanRange", draw);
+  draw();
 }
 
 /* ---------- start ---------- */
@@ -1959,7 +2097,7 @@ function renderDropOfMonth() {
     if (!t.length) return "<div class='cat'><h3>" + title + "</h3><p class='none'>No drops yet this month.</p></div>";
     const step = (d, n) => "<div class='mstep m" + n + (d ? "" : " empty") + "'" + (d ? " title='" + esc(item(d) + " · " + niceDate(d.d) + " · " + tip(d)) + "'" : "") + ">" +
       (d ? "<span class='avatar' aria-hidden='true'>" + esc(initials(player(d.p).name)) + "</span><b>" + nameLink(player(d.p)) + "</b>" +
-           "<span class='it'>" + esc(item(d)) + "</span><span class='v num'>" + value(d) + "</span>" : "") +
+           "<span class='it'>" + wikiIcon(d.id, "xs") + esc(item(d)) + "</span><span class='v num'>" + value(d) + "</span>" : "") +
       "<div class='mb' aria-label='Place " + n + "'>" + n + "</div></div>";
     return "<div class='cat'><h3>" + title + "</h3><div class='mini'>" + step(t[1], 2) + step(t[0], 1) + step(t[2], 3) + "</div></div>";
   };
@@ -1983,12 +2121,12 @@ fetch("data/history.json", { cache: "no-store" }).then(r => r.json()).then(h => 
   sel.value = me;
   prefs.friends = prefs.friends.filter(s => h.players.some(p => p.slug === s));
   sel.addEventListener("change", () => { me = sel.value; try { localStorage.setItem("clanMe", me); } catch (e) {}
-    if (me) $("pPlayer").value = me; drawProgress(); renderBoards(); renderCompetition(); renderPrefs(); renderTimeline(); });
+    renderBoards(); renderCompetition(); renderPrefs(); renderTimeline(); });
   $("prefsBtn").addEventListener("click", () => openPrefs($("prefs").hidden));
   document.addEventListener("keydown", ev => { if (ev.key === "Escape" && !$("prefs").hidden) { openPrefs(false); $("prefsBtn").focus(); } });
   document.addEventListener("click", ev => { if (ev.target.isConnected && !$("prefs").hidden && !$("prefs").contains(ev.target) && !ev.target.closest("#prefsBtn, #cornerPrefs")) openPrefs(false); });
   periodButtons();
-  renderBoards(); renderInsights(); renderTimeline(); initProgress(); renderDropOfMonth(); navHighlight();
+  renderBoards(); renderInsights(); renderTimeline(); renderMilestones(); renderClanProgress(); renderDropOfMonth(); navHighlight();
   // the pages use the current competition, so they open once competition.json is in
   renderCompetition().then(() => { checkSeen(); addEventListener("hashchange", route); route(); });
 }).catch(e => { $("sub").textContent = "Could not load data/history.json."; console.error(e); });
