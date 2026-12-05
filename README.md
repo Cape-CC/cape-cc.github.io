@@ -5,7 +5,7 @@ A fan-made progress tracker and leaderboard site for the Old School RuneScape cl
 **Live site:** https://cape-cc.github.io
 
 - `players.json` lists the clan members and their account type. Add or remove players here.
-- Every night a GitHub Action (`.github/workflows/nightly.yml`) runs `fetch_stats.py`, which saves a snapshot of each player's hiscores (and the TempleOSRS collection log, when available) and rebuilds `data/history.json`.
+- Every hour a GitHub Action (`.github/workflows/snapshot.yml`) runs `fetch_stats.py`, which saves a snapshot of each player's hiscores (and, every 3 hours, the TempleOSRS collection log, when available) and rebuilds `data/history.json`. It only commits when something changed.
 - `index.html` is the whole site: the monthly competition, five leaderboards, clan insights and per-player progress. No build step.
 - `competition.json` holds the current monthly competition.
 

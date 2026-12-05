@@ -1,0 +1,41 @@
+name: OSRS-snapshot (elk uur)
+
+on:
+  schedule:
+    - cron: "23 * * * *"   # elk uur om :23 (niet op het hele uur, dan is GitHub vaak druk en te laat)
+  workflow_dispatch:        # handmatig starten via het tabblad Actions (haalt ook TempleOSRS op)
+
+permissions:
+  contents: write
+
+# Nooit twee runs tegelijk: een nieuwe run wacht tot de vorige klaar is.
+concurrency:
+  group: snapshot
+  cancel-in-progress: false
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Gegevens ophalen
+        run: python fetch_stats.py
+        env:
+          FORCE_TEMPLE: ${{ github.event_name == 'workflow_dispatch' && '1' || '' }}
+      - name: Opslaan in de repo (alleen als er iets veranderd is)
+        if: always()
+        run: |
+          git config user.name "snapshot-bot"
+          git config user.email "snapshot-bot@users.noreply.github.com"
+          git add data
+          if git diff --cached --quiet; then echo "Niets veranderd, geen commit."; exit 0; fi
+          git commit -q -m "Snapshot $(TZ=Europe/Amsterdam date '+%F %H:%M')"
+          for i in 1 2 3; do
+            git pull --rebase -q && git push -q && exit 0
+            sleep 10
+          done
+          exit 1

@@ -314,7 +314,7 @@
   </section>
 
   <section id="insights" aria-labelledby="insTitle">
-    <div class="head"><div><h2 id="insTitle">Clan insights</h2><p>Worked out every night from the snapshots.</p></div></div>
+    <div class="head"><div><h2 id="insTitle">Clan insights</h2><p>Worked out from the hourly snapshots.</p></div></div>
     <div class="grid" id="insGrid"></div>
   </section>
 
@@ -404,11 +404,26 @@ function addDays(iso, n) {
   return d.toISOString().slice(0, 10);
 }
 const daysBetween = (a, b) => Math.round((new Date(b + "T00:00:00Z") - new Date(a + "T00:00:00Z")) / 864e5);
+// Snapshots are kept per Dutch calendar day, so "today" is the date in the Netherlands.
+const dutchDate = t => new Date(t).toLocaleDateString("en-CA", { timeZone: "Europe/Amsterdam" });
+const todayNL = () => dutchDate(Date.now());
+const niceTime = t => new Date(t).toLocaleTimeString("en-GB", { timeZone: "Europe/Amsterdam", hour: "2-digit", minute: "2-digit" });
+// Each entry in H.days holds the last state of that day (today: the latest hourly update).
+// 7 and 30 days compare with the end of the day that many days back. 24 hours uses H.ago24:
+// every player's stats as they were 24 hours before the latest update.
 function pickRange(period) {
   const eIdx = H.days.length - 1, target = addDays(H.days[eIdx].date, -period);
   let sIdx = 0;
   H.days.forEach((d, i) => { if (d.date <= target) sIdx = i; });
-  return { s: H.days[sIdx], e: H.days[eIdx], sIdx, eIdx, span: daysBetween(H.days[sIdx].date, H.days[eIdx].date) };
+  const r = { s: H.days[sIdx], e: H.days[eIdx], sIdx, eIdx, span: daysBetween(H.days[sIdx].date, H.days[eIdx].date) };
+  const ago = H.ago24 || {}, times = Object.values(ago).map(a => a.t).filter(Boolean).sort();
+  if (period === 1 && times.length) {
+    const p = {};
+    H.players.forEach(x => { p[x.slug] = ago[x.slug] || r.s.p[x.slug]; });
+    r.s = { date: dutchDate(times[0]), p, since: times[0] };
+    r.span = 1; r.since = times[0];
+  }
+  return r;
 }
 // Like pickRange, but per player: start at the first snapshot in the window that has data for them.
 function playerRange(slug, period) {
@@ -484,8 +499,12 @@ function renderBoards() {
   const r = pickRange(state.period);
   $("sub").textContent = state.view === "total"
     ? "All-time totals from the snapshot of " + niceDate(r.e.date) + "."
+    : r.since
+      ? (Date.parse(H.updated || 0) - Date.parse(r.since) < 23 * 36e5
+          ? "Gains since " + niceDate(dutchDate(r.since)) + ", " + niceTime(r.since) + " (all data so far)."
+          : "Gains over the last 24 hours.")
     : r.span === 0
-      ? "Only one snapshot so far (" + niceDate(r.e.date) + "). Gains show up after the next nightly run."
+      ? "Only one snapshot so far (" + niceDate(r.e.date) + "). Gains show up after the next update."
       : "Gains from " + niceDate(r.s.date) + " to " + niceDate(r.e.date) + " (" + r.span + (r.span === 1 ? " day" : " days") +
         (r.span < state.period ? ", all data so far" : "") + ").";
   const host = $("boardGrid"); host.innerHTML = "";
@@ -567,20 +586,25 @@ function metricLabel(m) {
 }
 const metricUnit = m => ({ xp: "XP", skill: "XP", raids: "raids", bosses: "kills", clogs: "slots", level: "levels" }[m.split(":")[0]] || "");
 // A competition runs for a calendar month ("month": "2026-12"). Older files with start/end still work.
-// The snapshot of the 1st of the next month (taken around 03:00) closes the month, so the last day counts too.
+// It counts from the last snapshot before the 1st (end of the previous month) to the last one of the final day.
 function compWindow(c) {
   if (c.month && /^\d{4}-\d{2}$/.test(c.month)) {
     const [y, m] = c.month.split("-").map(Number);
-    const start = c.month + "-01", end = new Date(Date.UTC(y, m, 1)).toISOString().slice(0, 10);
+    const start = c.month + "-01", end = new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10);
     return { start, end, label: "1 to " + new Date(Date.UTC(y, m, 0)).getUTCDate() + " " + MONTHS[m - 1] + " " + y, monthName: MONTHS[m - 1] };
   }
   return { start: c.start, end: c.end, label: niceDate(c.start) + " to " + niceDate(c.end), monthName: "" };
 }
+// Starting point: the end of the day before the competition, or else its first snapshot.
+function compBase(w) {
+  let base = null; H.days.forEach(d => { if (d.date < w.start) base = d; });
+  return base || H.days.find(d => d.date >= w.start);
+}
 function compStandings(c) {
   const w = compWindow(c);
-  const base = H.days.find(d => d.date >= w.start);
+  const base = compBase(w);
   let fin = null; H.days.forEach(d => { if (d.date <= w.end) fin = d; });
-  if (!base || !fin || fin.date < base.date) return { w, rows: null };
+  if (!base || !fin || fin.date < w.start) return { w, rows: null };
   const rows = H.players.map(p => {
     // players added mid-month start counting from their first snapshot in the month
     const b = H.days.find(d => d.date >= base.date && d.date <= fin.date && hasData(d, p.slug));
@@ -601,9 +625,9 @@ async function renderCompetition() {
     renderSetup(); return;
   }
   const { w, base, fin, rows } = compStandings(c);
-  const now = new Date(), today = now.toISOString().slice(0, 10);
-  const left = Math.ceil((new Date(w.end + "T00:00:00Z") - now) / 864e5);
-  const running = today >= w.start && today < w.end;
+  const today = todayNL();
+  const left = daysBetween(today, w.end) + 1;
+  const running = today >= w.start && today <= w.end;
   pill.classList.toggle("off", !running);
   pillText.textContent = (running ? "Live · " : today < w.start ? "Coming up · " : "Finished · ") +
     (w.monthName ? w.monthName + " competition" : "Competition");
@@ -631,7 +655,7 @@ async function renderCompetition() {
       (x.v > 0 ? "+" + short(x.v) : "0") + "</b></div>").join("");
     const meRow = rows.findIndex(x => x.p.slug === me);
     if (meRow >= 0 && meRow < 3 && rows[meRow].v > 0) rest = "<p class='small' style='margin:0 4px 6px'>You are number " + (meRow + 1) + ". Keep it up!</p>" + rest;
-    rest += "<p class='small'>Counted from " + esc(niceDate(base.date)) + " to " + esc(niceDate(fin.date)) + ".</p>";
+    rest += "<p class='small'>Counted from " + esc(niceDate(base.date < w.start ? w.start : base.date)) + " to " + esc(niceDate(fin.date)) + ".</p>";
   }
   rest += "<div class='actions'><a class='btn primary' href='#prog' id='compFollow'>Follow my progress</a><a class='btn' href='#setup'>Next month</a></div>";
   $("rest").innerHTML = rest;
@@ -806,7 +830,7 @@ function rivalries() {
   out.sort((x, y) => x.rel - y.rel);
   out.forEach(r => {
     const ra = ratePerDay(r.a.p.slug, r.m.get), rb = ratePerDay(r.b.p.slug, r.m.get);
-    r.story = ra == null || rb == null ? "A prediction appears after a few nightly snapshots."
+    r.story = ra == null || rb == null ? "A prediction appears after a few days of snapshots."
       : rb > ra ? "At this pace " + r.b.p.name + " takes over in " + etaText(r.gap / (rb - ra)) + "."
       : ra > rb ? r.a.p.name + " is pulling away at the moment."
       : "Neither of them moved lately. Who makes the first move?";
@@ -910,7 +934,7 @@ function renderInsights() {
     ms.list.map(x => { const eta = etaText(x.days);
        return "<div class='ms'><span>" + nameHtml(x.p) + " · <b>" + esc(x.label) + "</b><small>" + short(x.need) + " XP to go</small></span>" +
         "<span class='eta" + (eta ? "" : " dim") + "'>" + (eta || "pace soon") + "</span></div>"; }).join("") + "</div>";
-  if (!ms.anyPace) html += "<p class='note'>Expected dates appear once there are a few nights of history.</p>";
+  if (!ms.anyPace) html += "<p class='note'>Expected dates appear once there are a few days of history.</p>";
   html += "<span class='subhead'>Recently reached</span>" + (rec.length
     ? "<div class='facts'>" + rec.map(r => "<span><b>" + nameHtml(r.p) + "</b> " + esc(r.text) + " <span class='muted'>· " + niceDate(r.date) + "</span></span>").join("") + "</div>"
     : "<p class='note'>New 99s and other milestones show up here with their date.</p>");
@@ -919,7 +943,7 @@ function renderInsights() {
   const pu = pulse();
   html += "<article class='card'><span class='kicker'>Clan pulse</span>";
   if (!pu.span) {
-    html += "<h3 class='big'>Warming up</h3><p class='note'>The pulse starts after the second nightly snapshot: daily clan XP, who is active and who is on fire.</p>";
+    html += "<h3 class='big'>Warming up</h3><p class='note'>The pulse starts on the second day of snapshots: daily clan XP, who is active and who is on fire.</p>";
   } else {
     const max = Math.max(1, ...pu.bars.map(b => b.g));
     html += "<div style='display:flex;align-items:baseline;gap:10px;flex-wrap:wrap'><span class='big-num num'>" + short(pu.weekTotal) + "</span><span style='color:var(--text-2)'>XP in the last " +
@@ -965,8 +989,8 @@ function timelineEvents() {
   const add = (date, p, type, html, big) => out.push({ date, p, type, html, big: !!big });
   for (let i = 1; i < H.days.length; i++) {
     const a = H.days[i - 1], b = H.days[i];
-    // A snapshot is taken around 03:00 Dutch time, so what it shows happened the day before.
-    const when = addDays(b.date, -1);
+    // Each day holds that day's last state, so the difference with the day before happened on that day.
+    const when = b.date;
     H.players.forEach(p => {
       const s = p.slug;
       if (!hasData(a, s) || !hasData(b, s)) return;
@@ -1021,10 +1045,10 @@ function timelineEvents() {
   return out.sort((x, y) => y.date.localeCompare(x.date) || y.big - x.big || order.indexOf(x.type) - order.indexOf(y.type));
 }
 function compLeaderAt(idx) {
-  const w = compWindow(comp), fin = H.days[idx];
+  const w = compWindow(comp), fin = H.days[idx], base = compBase(w);
   if (fin.date < w.start || fin.date > w.end) return null;
   const rows = H.players.map(p => {
-    const b = H.days.find(d => d.date >= w.start && d.date <= fin.date && hasData(d, p.slug));
+    const b = H.days.find(d => d.date >= base.date && d.date <= fin.date && hasData(d, p.slug));
     return { p, v: b ? Math.max(0, metricValue(fin, p.slug, comp.metric) - metricValue(b, p.slug, comp.metric)) : 0 };
   }).sort((a, b) => b.v - a.v);
   return rows[0] && rows[0].v > 0 && (!rows[1] || rows[1].v < rows[0].v) ? rows[0].p : null;
@@ -1032,7 +1056,9 @@ function compLeaderAt(idx) {
 function compEvents(i, when, add) {
   const w = compWindow(comp), name = esc(comp.name || "the competition");
   const now = compLeaderAt(i), before = compLeaderAt(i - 1);
-  if (H.days[i].date === w.end || (H.days[i].date > w.end && H.days[i - 1].date < w.end)) {
+  // The winner is known once the last day of the competition is over.
+  const next = H.days[i + 1], over = next ? next.date > w.end : todayNL() > w.end;
+  if (H.days[i].date <= w.end && over) {
     if (now) add(when, now, "comp", "<b>won " + name + "</b>", true);
   } else if (now && now !== before) add(when, now, "comp", "took the lead in <b>" + name + "</b>");
 }
@@ -1054,7 +1080,7 @@ function templeEvents(add) {
   });
 }
 function tlLabel(date) {
-  const today = new Date().toISOString().slice(0, 10), diff = daysBetween(date, today);
+  const today = todayNL(), diff = daysBetween(date, today);
   if (diff === 0) return "Today";
   if (diff === 1) return "Yesterday";
   const d = new Date(date + "T00:00:00Z");
@@ -1076,7 +1102,7 @@ function renderTimeline() {
   const list = $("tlList");
   if (!evs.length) {
     list.innerHTML = "<li class='tl-empty'>" + (H.days.length < 2 && !Object.keys(H.clogs || {}).length
-      ? "The timeline fills up from the second nightly snapshot: every night the new level-ups, kills and drops are added here."
+      ? "The timeline fills up from the second day of snapshots: every hour the new level-ups, kills and drops are added here."
       : "Nothing here yet for this filter.") + "</li>";
     $("tlMore").hidden = true; return;
   }
@@ -1161,7 +1187,9 @@ fetch("data/history.json", { cache: "no-store" }).then(r => r.json()).then(h => 
   H = h;
   if (h.clan) { $("clanName").textContent = h.clan; document.title = h.clan + " leaderboards"; }
   if (!h.days.length) { $("sub").textContent = "No snapshots yet. Start the workflow once under Actions."; renderCompetition(); return; }
-  $("updated").textContent = "Last snapshot: " + niceDate(h.days[h.days.length - 1].date) + " (taken every night around 03:00 Dutch time).";
+  $("updated").textContent = h.updated
+    ? "Last update: " + niceDate(dutchDate(h.updated)) + ", " + niceTime(h.updated) + " Dutch time (checked every hour)."
+    : "Last snapshot: " + niceDate(h.days[h.days.length - 1].date) + " (checked every hour).";
   const sel = $("meSel");
   sel.innerHTML = "<option value=''>Nobody</option>" + h.players.map(p => "<option value='" + esc(p.slug) + "'>" + esc(p.name) + "</option>").join("");
   if (!h.players.some(p => p.slug === me)) me = "";
