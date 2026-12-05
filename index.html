@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OSRS-voortgang</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root { --bg:#f6f5f1; --card:#fff; --ink:#1d2320; --muted:#667068; --line:#dcdad2; --accent:#2f6b4f; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#161a18; --card:#1e2421; --ink:#e8ece9; --muted:#97a39b; --line:#2e3631; --accent:#6fc79b; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 system-ui,sans-serif; }
+  main { max-width:960px; margin:0 auto; padding:24px 16px 48px; }
+  h1 { font-size:1.6rem; margin:0 0 4px; }
+  .sub { color:var(--muted); margin:0 0 20px; }
+  .panel { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px; margin-bottom:16px; }
+  .row { display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin-bottom:12px; }
+  select { font:inherit; padding:6px 8px; border:1px solid var(--line); border-radius:6px; background:var(--card); color:var(--ink); }
+  .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; }
+  .stats div span { display:block; color:var(--muted); font-size:.85rem; }
+  .stats div strong { font-size:1.3rem; }
+  .wrap { overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
+  th,td { text-align:right; padding:6px 8px; border-bottom:1px solid var(--line); white-space:nowrap; }
+  th:first-child, td:first-child { text-align:left; }
+  .pos { color:var(--accent); }
+  canvas { max-height:340px; }
+</style>
+</head>
+<body>
+<main>
+  <h1 id="title">OSRS-voortgang</h1>
+  <p class="sub" id="sub">Gegevens laden…</p>
+
+  <div class="panel">
+    <div class="stats" id="stats"></div>
+  </div>
+
+  <div class="panel">
+    <div class="row">
+      <label for="metric">Weergave</label>
+      <select id="metric"></select>
+    </div>
+    <canvas id="chart" aria-label="Grafiek van de voortgang"></canvas>
+  </div>
+
+  <div class="panel">
+    <strong>Winst per dag</strong>
+    <div class="wrap"><table id="table"></table></div>
+  </div>
+</main>
+
+<script>
+const fmt = n => n == null ? "–" : Number(n).toLocaleString("nl-NL");
+let history, chart;
+
+fetch("data/history.json").then(r => r.json()).then(h => {
+  history = h;
+  if (!h.days.length) { document.getElementById("sub").textContent = "Nog geen snapshots. Start de workflow één keer handmatig."; return; }
+  document.getElementById("title").textContent = h.player + " – voortgang";
+  const last = h.days[h.days.length - 1];
+  document.getElementById("sub").textContent = h.days.length + " dagen, laatste snapshot " + last.date;
+
+  const sel = document.getElementById("metric");
+  const opts = [];
+  Object.keys(last.skills).forEach(s => opts.push(["skill:" + s, s + " (xp)"]));
+  Object.keys(last.activities).forEach(a => opts.push(["act:" + a, a]));
+  const allExtra = new Set(); h.days.forEach(d => Object.keys(d.extra || {}).forEach(k => allExtra.add(k)));
+  allExtra.forEach(k => opts.push(["extra:" + k, k + " (RuneProfile)"]));
+  opts.forEach(([v, t]) => sel.add(new Option(t, v)));
+  sel.value = "skill:Overall";
+  sel.onchange = draw;
+  summary(last); draw();
+}).catch(() => document.getElementById("sub").textContent = "Kon data/history.json niet laden.");
+
+const value = (day, key) => {
+  const i = key.indexOf(":"), kind = key.slice(0, i), name = key.slice(i + 1);
+  if (kind === "extra") { const v = (day.extra || {})[name]; return v == null ? null : v; }
+  const o = kind === "skill" ? day.skills[name] : day.activities[name];
+  return o ? (kind === "skill" ? o.xp : o.score) : null;
+};
+
+function summary(last) {
+  const o = last.skills.Overall || {};
+  const cl = last.activities["Collections Logged"] || {};
+  document.getElementById("stats").innerHTML =
+    `<div><span>Total level</span><strong>${fmt(o.level)}</strong></div>
+     <div><span>Total xp</span><strong>${fmt(o.xp)}</strong></div>
+     <div><span>Rang (overall)</span><strong>${fmt(o.rank)}</strong></div>
+     <div><span>Collections logged</span><strong>${fmt(cl.score)}</strong></div>`;
+}
+
+function draw() {
+  const key = document.getElementById("metric").value;
+  const pts = history.days.map(d => ({ x: d.date, y: value(d, key) })).filter(p => p.y != null && p.y >= 0);
+  if (chart) chart.destroy();
+  chart = new Chart(document.getElementById("chart"), {
+    type: "line",
+    data: { labels: pts.map(p => p.x), datasets: [{ data: pts.map(p => p.y), borderColor: "#2f6b4f", tension: .2, pointRadius: 2 }] },
+    options: { plugins: { legend: { display: false } }, scales: { y: { ticks: { callback: v => fmt(v) } } } }
+  });
+
+  const rows = history.days.map((d, i) => {
+    const v = value(d, key), p = i ? value(history.days[i - 1], key) : null;
+    const diff = (v != null && p != null && v >= 0 && p >= 0) ? v - p : null;
+    return `<tr><td>${d.date}</td><td>${fmt(v)}</td><td class="${diff > 0 ? "pos" : ""}">${diff == null ? "–" : (diff > 0 ? "+" : "") + fmt(diff)}</td></tr>`;
+  }).reverse().join("");
+  document.getElementById("table").innerHTML = "<tr><th>Datum</th><th>Waarde</th><th>Verschil</th></tr>" + rows;
+}
+</script>
+</body>
+</html>
