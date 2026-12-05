@@ -47,6 +47,23 @@
   select, input { color: var(--text); background: var(--surface); border: 1px solid var(--line-2); border-radius: 999px; padding: 9px 16px; min-height: 44px; }
   input { border-radius: 14px; }
 
+  .top .wrap { position: relative; }
+  .me-wrap { display: flex; align-items: center; gap: 8px; }
+  .gear { width: 44px; height: 44px; flex: none; border-radius: 50%; border: 1px solid var(--line-2); background: var(--surface); color: var(--text-2); cursor: pointer; display: grid; place-items: center; }
+  .gear:hover, .gear[aria-expanded="true"] { color: var(--lime); border-color: rgba(184,242,92,.5); }
+  .gear svg { width: 20px; height: 20px; }
+  .prefs { position: absolute; right: 24px; top: calc(100% + 8px); width: min(380px, calc(100vw - 32px)); max-height: calc(100vh - 100px); overflow-y: auto; z-index: 30;
+           background: var(--surface); border: 1px solid var(--line-2); border-radius: 20px; padding: 18px; box-shadow: 0 18px 48px rgba(0,0,0,.5); display: flex; flex-direction: column; gap: 14px; }
+  .prefs[hidden] { display: none; }
+  .prefs h3 { font-size: 18px; }
+  .prefs .note { margin-top: -6px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line-2); background: transparent; color: var(--text-2); cursor: pointer; font-size: 14px; font-weight: 600; }
+  .chip:hover { color: var(--text); background: rgba(255,255,255,.05); }
+  .chip[aria-pressed="true"] { background: rgba(54,211,194,.16); border-color: var(--teal); color: var(--teal); }
+  .chip[disabled] { opacity: .45; cursor: not-allowed; }
+  .chip.lime[aria-pressed="true"] { background: rgba(184,242,92,.14); border-color: var(--lime); color: var(--lime); }
+
   /* hero + competition */
   .hero { position: relative; margin-top: -69px; padding: 120px 0 48px;
           background: linear-gradient(180deg, rgba(6,24,27,.3) 0%, rgba(6,24,27,.6) 55%, var(--bg) 100%), url("assets/hydra-banner.jpg") center 30% / cover no-repeat; }
@@ -113,6 +130,29 @@
   .row:hover:not(.plain) { background: rgba(255,255,255,.05); }
   .row.plain { cursor: default; }
   .row.you { background: rgba(184,242,92,.08); box-shadow: inset 3px 0 0 var(--lime); }
+  .row.friend { background: rgba(54,211,194,.07); box-shadow: inset 3px 0 0 var(--teal); }
+  .rest .r.friend { background: rgba(54,211,194,.08); border-radius: 12px; }
+  .star { flex: none; width: 36px; height: 36px; border-radius: 50%; border: 0; background: transparent; color: var(--faint); cursor: pointer; font-size: 20px; line-height: 1; }
+  .star:hover { color: var(--gold); background: rgba(255,255,255,.05); }
+  .star[aria-pressed="true"] { color: var(--gold); }
+  .card-top .tools { display: flex; align-items: center; gap: 4px; flex: none; max-width: 60%; min-width: 0; }
+  .card-top .tools .crown { max-width: none; flex: 0 1 auto; min-width: 0; }
+  .prefs:focus { outline: none; }
+  .hidden-note { margin-top: 14px; color: var(--muted); font-size: 14px; }
+  .linkbtn { border: 0; background: none; padding: 0; color: var(--lime); font-weight: 600; cursor: pointer; text-decoration: underline; }
+
+  /* your corner */
+  .corner .grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+  .tile { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .tile.lead-tile { border-color: rgba(184,242,92,.45); background: linear-gradient(180deg, rgba(184,242,92,.08), var(--surface)); }
+  .tile .t { color: var(--muted); font-size: 13px; font-weight: 600; }
+  .tile .place { font: 700 30px var(--display); letter-spacing: -.02em; display: flex; align-items: baseline; gap: 8px; }
+  .tile .place small { font: 500 14px "Inter", sans-serif; color: var(--muted); }
+  .tile .gap { color: var(--text-2); font-size: 14px; }
+  .tile .gap b { color: var(--text); }
+  .vs { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
+  .vs div { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; color: var(--text-2); }
+  .vs div b { color: var(--text); }
   .rank { font-weight: 700; color: var(--muted); text-align: center; }
   .rank.r1, .rank.r2, .rank.r3 { width: 26px; height: 26px; line-height: 26px; border-radius: 50%; color: var(--bg); font-size: 13px; }
   .rank.r1 { background: var(--gold); } .rank.r2 { background: var(--silver); } .rank.r3 { background: var(--bronze); }
@@ -176,7 +216,7 @@
 
   @media (max-width: 640px) {
     .wrap { padding: 0 16px; }
-    .top { position: static; }
+    .top { position: relative; }
     .hero { margin-top: 0; padding-top: 48px; }
     .nav a { padding: 8px 12px; }
     .grid { grid-template-columns: 1fr; }
@@ -195,7 +235,13 @@
     <nav class="nav" aria-label="Sections">
       <a href="#comp" class="on">Competition</a><a href="#boards">Leaderboards</a><a href="#insights">Insights</a><a href="#prog">Progress</a>
     </nav>
-    <label class="me">I am <select id="meSel"><option value="">Nobody</option></select></label>
+    <div class="me-wrap">
+      <label class="me">I am <select id="meSel"><option value="">Nobody</option></select></label>
+      <button class="gear" id="prefsBtn" type="button" aria-expanded="false" aria-controls="prefs" title="My settings" aria-label="My settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+      </button>
+    </div>
+    <div class="prefs" id="prefs" hidden tabindex="-1" role="dialog" aria-label="My settings"></div>
   </div>
 </header>
 
@@ -214,6 +260,8 @@
 </section>
 
 <main class="wrap">
+  <section class="corner" id="corner" aria-labelledby="cornerTitle" hidden></section>
+
   <section id="boards" aria-labelledby="boardsTitle">
     <div class="head">
       <div><h2 id="boardsTitle">Leaderboards</h2><p id="sub">Loading data…</p></div>
@@ -265,8 +313,17 @@ const $ = id => document.getElementById(id);
 const initials = n => n.split(/\s+/).filter(Boolean).map(w => w[0]).join("").slice(0, 2).toUpperCase();
 const niceDate = iso => { const d = new Date(iso + "T00:00:00Z"); return d.getUTCDate() + " " + MONTHS[d.getUTCMonth()].slice(0, 3); };
 
-let H, state = { period: 7, view: "period" }, me = "";
+let H, state = { period: 7, view: "period" }, me = "", comp = null;
 try { me = localStorage.getItem("clanMe") || ""; } catch (e) {}
+// Personal settings, kept in this browser only (no accounts).
+const PREF_KEY = "clanPrefs", PREF_DEFAULT = () => ({ friends: [], fav: [], hidden: [], period: null, view: null, metric: null });
+let prefs = PREF_DEFAULT();
+try { Object.assign(prefs, JSON.parse(localStorage.getItem(PREF_KEY)) || {}); } catch (e) {}
+const savePrefs = () => { try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {} };
+if ([1, 7, 30].includes(prefs.period)) state.period = prefs.period;
+if (["period", "total"].includes(prefs.view)) state.view = prefs.view;
+const isFriend = slug => slug !== me && prefs.friends.includes(slug);
+const rowMark = slug => slug === me ? " you" : isFriend(slug) ? " friend" : "";
 (function readHash() {
   const q = new URLSearchParams(location.hash.slice(1));
   if ([1, 7, 30].includes(Number(q.get("p")))) state.period = Number(q.get("p"));
@@ -361,6 +418,27 @@ const BOARDS = [
       return { total: parts.reduce((a, x) => a + x.total, 0), delta: parts.reduce((a, x) => a + x.delta, 0), parts, showAll: true }; } },
 ];
 
+const BOARD_UNIT = { raids: "raids", clogs: "slots", xp: "XP", levels: "levels", bosses: "kills", ca: "CAs" };
+function boardOrder() {
+  const fav = BOARDS.filter(b => prefs.fav.includes(b.id)), rest = BOARDS.filter(b => !prefs.fav.includes(b.id));
+  return fav.concat(rest).filter(b => !prefs.hidden.includes(b.id));
+}
+// Sorted rows of one board with their rank, as shown on the page.
+function boardStandings(b, r) {
+  const useDelta = !b.fixed && state.view === "period";
+  const rows = H.players.map(p => ({ p, d: b.calc(p, r) }));
+  const key = x => useDelta ? x.d.delta : x.d.total;
+  rows.sort((a, c) => (!!a.d.missing - !!c.d.missing) || key(c) - key(a) || a.p.name.localeCompare(c.p.name));
+  let place = 0, last = null;
+  rows.forEach((x, i) => {
+    x.v = key(x);
+    if (!x.d.missing && x.v !== last) { place = i + 1; last = x.v; }
+    x.rank = x.d.missing || (x.v === 0 && useDelta) ? "–" : place;
+  });
+  const live = rows.filter(x => !x.d.missing);
+  const top = live.length ? live[0].v : 0;
+  return { rows, useDelta, top, holders: top > 0 ? live.filter(x => x.v === top).map(x => x.p.name) : [] };
+}
 function renderBoards() {
   writeHash();
   const r = pickRange(state.period);
@@ -371,36 +449,37 @@ function renderBoards() {
       : "Gains from " + niceDate(r.s.date) + " to " + niceDate(r.e.date) + " (" + r.span + (r.span === 1 ? " day" : " days") +
         (r.span < state.period ? ", all data so far" : "") + ").";
   const host = $("boardGrid"); host.innerHTML = "";
-  BOARDS.forEach(b => host.appendChild(renderBoard(b, r)));
+  boardOrder().forEach(b => host.appendChild(renderBoard(b, r)));
+  let note = $("hiddenNote");
+  if (!note) { note = document.createElement("p"); note.id = "hiddenNote"; note.className = "hidden-note"; host.after(note); }
+  const hid = BOARDS.filter(b => prefs.hidden.includes(b.id));
+  note.hidden = !hid.length;
+  note.innerHTML = hid.length ? "Hidden by you: " + hid.map(b => esc(b.title)).join(", ") + ". <button type='button' class='linkbtn' id='showAll'>Show all</button>" : "";
+  if (hid.length) $("showAll").addEventListener("click", () => { prefs.hidden = []; savePrefs(); renderBoards(); renderCorner(); renderPrefs(); });
+  renderCorner();
 }
 
 function renderBoard(b, r) {
-  const useDelta = !b.fixed && state.view === "period";
-  const rows = H.players.map(p => ({ p, d: b.calc(p, r) }));
-  const key = x => useDelta ? x.d.delta : x.d.total;
-  rows.sort((a, c) => (!!a.d.missing - !!c.d.missing) || key(c) - key(a) || a.p.name.localeCompare(c.p.name));
-  const live = rows.filter(x => !x.d.missing);
-  const top = live.length ? key(live[0]) : 0;
-  const holders = top > 0 ? live.filter(x => key(x) === top).map(x => x.p.name) : [];
+  const { rows, useDelta, top, holders } = boardStandings(b, r);
+  const fav = prefs.fav.includes(b.id);
 
   const card = document.createElement("article"); card.className = "card";
   const sub = b.fixed ? b.what + ", current" : useDelta ? b.what + " gained" : b.what + ", all-time";
   card.innerHTML = "<div class='card-top'><div><h3>" + esc(b.title) + "</h3><div class='what'>" + esc(sub) + "</div></div>" +
-    "<span class='crown" + (holders.length ? "" : " none") + "' title='" + esc(holders.join(" & ")) + "'>" +
-    (holders.length ? "Crown: " + esc(holders.join(" & ")) : "No crown yet") + "</span></div>";
+    "<div class='tools'><span class='crown" + (holders.length ? "" : " none") + "' title='" + esc(holders.join(" & ")) + "'>" +
+    (holders.length ? "Crown: " + esc(holders.join(" & ")) : "No crown yet") + "</span>" +
+    "<button type='button' class='star' aria-pressed='" + fav + "' title='" + (fav ? "Unpin" : "Pin to the top") + "' aria-label='" + (fav ? "Unpin " : "Pin ") + esc(b.title) + "'>" + (fav ? "★" : "☆") + "</button></div></div>";
+  card.querySelector(".star").addEventListener("click", () => { togglePref("fav", b.id); renderBoards(); renderPrefs(); });
   const ol = document.createElement("ol"); ol.className = "list";
-  let place = 0, last = null;
-  rows.forEach((x, i) => {
+  rows.forEach(x => {
     const li = document.createElement("li");
-    const v = key(x);
-    if (!x.d.missing && v !== last) { place = i + 1; last = v; }
-    const rank = x.d.missing || (v === 0 && useDelta) ? "–" : place;
+    const v = x.v, rank = x.rank;
     const rc = rank === 1 ? "r1" : rank === 2 ? "r2" : rank === 3 ? "r3" : "";
     const pct = top > 0 && !x.d.missing ? Math.max(2, v / top * 100) : 0;
     const sec = x.d.missing ? "" : (!useDelta && x.d.delta > 0 && state.view === "period" ? "+" + fmt(x.d.delta) : "");
     const canOpen = x.d.parts.length > 0;
     const row = document.createElement(canOpen ? "button" : "div");
-    row.className = "row" + (canOpen ? "" : " plain") + (x.p.slug === me ? " you" : "");
+    row.className = "row" + (canOpen ? "" : " plain") + rowMark(x.p.slug);
     if (canOpen) { row.type = "button"; row.setAttribute("aria-expanded", "false"); }
     row.innerHTML = "<span class='rank num " + rc + "'>" + rank + "</span><span class='who'>" + esc(x.p.name) +
       "<small>" + (TYPE_LABEL[x.p.type] || "") + "</small></span><span class='bar'><i style='width:" + pct + "%'></i></span>" +
@@ -479,7 +558,9 @@ async function renderCompetition() {
   let c = null;
   try { const res = await fetch("competition.json", { cache: "no-store" }); if (res.ok) c = await res.json(); } catch (e) {}
   const pill = $("compPill"), pillText = $("compPillText");
+  comp = c && c.metric ? c : null;
   if (!c || !c.metric) {
+    renderCorner();
     pill.classList.add("off"); pillText.textContent = "No competition this month";
     $("compTitle").textContent = (H && H.clan) || "Cape CC";
     $("compLead").textContent = "Set one up below, under Competition setup.";
@@ -511,7 +592,7 @@ async function renderCompetition() {
   } else {
     const onPodium = new Set(top3.filter(Boolean).map(x => x.p.slug));
     const others = rows.filter(x => !onPodium.has(x.p.slug));
-    rest = others.map((x, i) => "<div class='r" + (x.p.slug === me ? " you" : "") + "'><span class='n'>" + (x.v > 0 ? onPodium.size + i + 1 : "–") + "</span>" +
+    rest = others.map((x, i) => "<div class='r" + rowMark(x.p.slug) + "'><span class='n'>" + (x.v > 0 ? onPodium.size + i + 1 : "–") + "</span>" +
       "<span class='ini' aria-hidden='true'>" + esc(initials(x.p.name)) + "</span><span class='who'>" + esc(x.p.name) + "</span><b class='num'>" +
       (x.v > 0 ? "+" + short(x.v) : "0") + "</b></div>").join("");
     const meRow = rows.findIndex(x => x.p.slug === me);
@@ -526,6 +607,112 @@ async function renderCompetition() {
     drawProgress();
   });
   renderSetup(c);
+  renderCorner();
+}
+
+/* ---------- your corner (personal view) ---------- */
+function togglePref(key, id) {
+  const a = prefs[key], i = a.indexOf(id);
+  if (i >= 0) a.splice(i, 1); else a.push(id);
+  savePrefs();
+}
+function renderCorner() {
+  const host = $("corner");
+  const p = H && H.days.length && H.players.find(x => x.slug === me);
+  if (!p) { host.hidden = true; host.innerHTML = ""; return; }
+  host.hidden = false;
+  const r = pickRange(state.period), e = H.days[H.days.length - 1];
+  const when = state.view === "total" ? "all-time" : r.span === 0 ? "so far" : "over the last " + (state.period === 1 ? "24 hours" : state.period + " days");
+  let tiles = "";
+
+  if (comp) {
+    const { w, rows } = compStandings(comp), unit = metricUnit(comp.metric);
+    const i = rows ? rows.findIndex(x => x.p.slug === me) : -1;
+    let place = "–", gap = "Standings appear after the first snapshot of the month.";
+    if (i >= 0) {
+      const mine = rows[i];
+      if (mine.v > 0) {
+        place = (i + 1) + "<small>of " + rows.length + "</small>";
+        const above = rows.slice(0, i).filter(x => x.v > mine.v).pop();
+        gap = above ? "<b>" + short(above.v - mine.v) + " " + unit + "</b> behind " + esc(above.p.name)
+          : rows[1] && rows[1].p !== mine.p ? "Leading by <b>" + short(mine.v - rows[1].v) + " " + unit + "</b>" : "In the lead";
+        gap = "+" + short(mine.v) + " " + unit + " · " + gap;
+      } else gap = "Nothing gained yet this month. Time to grind!";
+    }
+    tiles += "<a class='tile lead-tile' href='#comp' style='text-decoration:none;color:inherit'><span class='t'>" + esc(comp.name || (w.monthName + " competition")) + "</span>" +
+      "<span class='place num'>" + place + "</span><span class='gap'>" + gap + "</span></a>";
+  }
+
+  boardOrder().forEach(b => {
+    const st = boardStandings(b, r), rows = st.rows, i = rows.findIndex(x => x.p.slug === me), x = rows[i], unit = BOARD_UNIT[b.id] || "";
+    let place, gap;
+    if (x.d.missing) { place = "–"; gap = "Needs a RuneProfile profile"; }
+    else if (x.rank === "–") { place = "–"; gap = "Nothing gained " + when; }
+    else {
+      place = x.rank + "<small>of " + rows.filter(y => !y.d.missing).length + "</small>";
+      const above = rows.slice(0, i).filter(y => !y.d.missing && y.v > x.v).pop();
+      const val = (st.useDelta ? "+" : "") + short(x.v) + " " + unit;
+      gap = val + " · " + (above ? "<b>" + short(above.v - x.v) + "</b> behind " + esc(above.p.name)
+        : st.holders.length > 1 ? "Sharing the crown" : "You wear the crown");
+    }
+    tiles += "<div class='tile'><span class='t'>" + (prefs.fav.includes(b.id) ? "★ " : "") + esc(b.title) + "</span><span class='place num'>" + place + "</span><span class='gap'>" + gap + "</span></div>";
+  });
+
+  const ms = hasData(e, me) ? playerMilestones(p, e)[0] : null;
+  if (ms) {
+    const eta = etaText(ms.days);
+    tiles += "<div class='tile'><span class='t'>Next milestone</span><span class='place' style='font-size:24px'>" + esc(ms.label) + "</span>" +
+      "<span class='gap'><b>" + short(ms.need) + " XP</b> to go" + (eta ? " · " + eta : "") + "</span></div>";
+  }
+
+  const fr = prefs.friends.map(s => H.players.find(q => q.slug === s)).filter(q => q && q.slug !== me);
+  if (fr.length) {
+    const xpOf = slug => state.view === "total" ? xp(r.e, slug, "Overall") : Math.max(0, xp(r.e, slug, "Overall") - xp(r.s, slug, "Overall"));
+    const pre = state.view === "total" ? "" : "+";
+    tiles += "<div class='tile'><span class='t'>You vs friends, XP " + esc(when) + "</span><div class='vs'>" +
+      [p].concat(fr).map(q => ({ q, v: xpOf(q.slug) })).sort((a, b) => b.v - a.v)
+        .map(o => "<div><span" + (o.q === p ? " style='color:var(--lime);font-weight:600'" : "") + ">" + esc(o.q === p ? "You" : o.q.name) + "</span><b class='num'>" + pre + short(o.v) + "</b></div>").join("") +
+      "</div></div>";
+  }
+
+  host.innerHTML = "<div class='head'><div><h2 id='cornerTitle'>Your corner</h2><p>Hi " + esc(p.name) + ", this is where you stand " + esc(when) +
+    ". Saved in this browser only.</p></div><button type='button' class='btn slim' id='cornerPrefs'>My settings</button></div><div class='grid'>" + tiles + "</div>";
+  $("cornerPrefs").addEventListener("click", () => openPrefs(true));
+}
+
+/* ---------- settings panel ---------- */
+function openPrefs(open) {
+  $("prefs").hidden = !open; $("prefsBtn").setAttribute("aria-expanded", String(open));
+  if (open) { renderPrefs(); $("prefs").focus(); }
+}
+function renderPrefs() {
+  const el = $("prefs");
+  if (el.hidden || !H) return;
+  const others = H.players.filter(p => p.slug !== me), full = prefs.friends.filter(s => s !== me).length >= 3;
+  const chip = (group, id, label, on, dis, cls) => "<button type='button' class='chip" + (cls || "") + "' data-g='" + group + "' data-id='" + esc(id) + "' aria-pressed='" + on + "'" + (dis ? " disabled" : "") + ">" + label + "</button>";
+  const periodName = state.view === "total" ? "All time" : state.period === 1 ? "24 hours" : state.period + " days";
+  el.innerHTML = "<div style='display:flex;justify-content:space-between;align-items:center;gap:12px'><h3>My settings</h3><button type='button' class='star' id='prefsClose' aria-label='Close' style='font-size:18px'>✕</button></div>" +
+    "<p class='note' style='margin-top:-8px'>Kept in this browser only, no account needed. Your phone and PC each remember their own.</p>" +
+    (me ? "" : "<p class='note' style='margin:0;color:var(--text-2)'>Tip: pick yourself under <b>I am</b> to get <b>Your corner</b> at the top of the page.</p>") +
+    "<div><span class='subhead'>Friends to follow (up to 3)</span><div class='chips' style='margin-top:8px'>" +
+      others.map(p => { const on = prefs.friends.includes(p.slug); return chip("friends", p.slug, esc(p.name), on, !on && full); }).join("") + "</div></div>" +
+    "<div><span class='subhead'>Pin to the top</span><div class='chips' style='margin-top:8px'>" +
+      BOARDS.map(b => chip("fav", b.id, "★ " + esc(b.title), prefs.fav.includes(b.id), false, " lime")).join("") + "</div></div>" +
+    "<div><span class='subhead'>Show these leaderboards</span><div class='chips' style='margin-top:8px'>" +
+      BOARDS.map(b => chip("show", b.id, esc(b.title), !prefs.hidden.includes(b.id))).join("") + "</div></div>" +
+    "<p class='note' style='margin:0'>Your period (" + esc(periodName) + ") and the last chart you looked at are remembered automatically.</p>" +
+    "<button type='button' class='btn slim' id='prefsReset'>Reset my settings</button>";
+  el.querySelectorAll(".chip").forEach(c => c.addEventListener("click", () => {
+    const g = c.dataset.g, id = c.dataset.id;
+    if (g === "show") togglePref("hidden", id); else togglePref(g, id);
+    renderBoards(); if (g === "friends") renderCompetition(); renderPrefs();
+  }));
+  $("prefsClose").addEventListener("click", () => { openPrefs(false); $("prefsBtn").focus(); });
+  $("prefsReset").addEventListener("click", () => {
+    prefs = PREF_DEFAULT(); savePrefs(); me = ""; try { localStorage.removeItem("clanMe"); } catch (e) {}
+    $("meSel").value = ""; state.period = 7; state.view = "period"; periodButtons();
+    renderBoards(); renderCompetition(); renderPrefs();
+  });
 }
 
 function metricOptions() {
@@ -591,10 +778,7 @@ function rivalries() {
   });
   return out;
 }
-function milestones() {
-  const e = H.days[H.days.length - 1], list = [];
-  H.players.forEach(p => {
-    if (!hasData(e, p.slug)) return;
+function playerMilestones(p, e) {
     const mine = [];
     Object.keys(pd(e, p.slug).lv || {}).filter(n => n !== "Overall").forEach(skill => {
       const level = lv(e, p.slug, skill), cur = xp(e, p.slug, skill);
@@ -605,10 +789,13 @@ function milestones() {
       const rate = ratePerDay(p.slug, (d, s) => xp(d, s, skill));
       mine.push({ p, label: target + " " + skill, need, days: rate > 0 ? need / rate : null, big: target === 99 });
     });
-    // per player: the nearest two, by time if we know the pace, otherwise by xp left
+    // nearest first, by time if we know the pace, otherwise by xp left
     mine.sort((a, b) => (a.days == null) - (b.days == null) || (a.days != null ? a.days - b.days : a.need - b.need));
-    list.push(...mine.slice(0, 2));
-  });
+    return mine;
+}
+function milestones() {
+  const e = H.days[H.days.length - 1], list = [];
+  H.players.forEach(p => { if (hasData(e, p.slug)) list.push(...playerMilestones(p, e).slice(0, 2)); });
   const anyPace = list.some(x => x.days != null);
   list.sort((a, b) => anyPace ? ((a.days == null) - (b.days == null) || (a.days || 0) - (b.days || 0) || a.need - b.need) : a.need - b.need);
   return { list: list.slice(0, 5), anyPace };
@@ -726,8 +913,10 @@ function initProgress() {
   $("pPlayer").innerHTML = H.players.map(p => "<option value='" + esc(p.slug) + "'>" + esc(p.name) + "</option>").join("");
   if (me) $("pPlayer").value = me;
   $("pMetric").innerHTML = "<option value='level:Overall'>Total level</option><option value='rp:clog'>Collection log items (RuneProfile)</option><option value='rp:ca'>Combat achievements (RuneProfile)</option>" + metricOptions();
-  $("pMetric").value = "xp";
-  $("pPlayer").onchange = $("pMetric").onchange = drawProgress; drawProgress();
+  $("pMetric").value = prefs.metric && $("pMetric").querySelector("option[value='" + CSS.escape(prefs.metric) + "']") ? prefs.metric : "xp";
+  $("pPlayer").onchange = drawProgress;
+  $("pMetric").onchange = () => { prefs.metric = $("pMetric").value; savePrefs(); drawProgress(); };
+  drawProgress();
 }
 function drawProgress() {
   const slug = $("pPlayer").value, m = $("pMetric").value;
@@ -758,6 +947,7 @@ function periodButtons() {
     b.setAttribute("aria-pressed", String(isOn(val)));
     b.addEventListener("click", () => {
       if (val === "total") state.view = "total"; else { state.view = "period"; state.period = val; }
+      prefs.view = state.view; prefs.period = state.period; savePrefs(); renderPrefs();
       [...el.children].forEach((c, i) => c.setAttribute("aria-pressed", String(isOn(items[i][0]))));
       renderBoards();
     });
@@ -782,7 +972,12 @@ fetch("data/history.json", { cache: "no-store" }).then(r => r.json()).then(h => 
   sel.innerHTML = "<option value=''>Nobody</option>" + h.players.map(p => "<option value='" + esc(p.slug) + "'>" + esc(p.name) + "</option>").join("");
   if (!h.players.some(p => p.slug === me)) me = "";
   sel.value = me;
-  sel.addEventListener("change", () => { me = sel.value; try { localStorage.setItem("clanMe", me); } catch (e) {} renderBoards(); renderCompetition(); });
+  prefs.friends = prefs.friends.filter(s => h.players.some(p => p.slug === s));
+  sel.addEventListener("change", () => { me = sel.value; try { localStorage.setItem("clanMe", me); } catch (e) {}
+    if (me) $("pPlayer").value = me; drawProgress(); renderBoards(); renderCompetition(); renderPrefs(); });
+  $("prefsBtn").addEventListener("click", () => openPrefs($("prefs").hidden));
+  document.addEventListener("keydown", ev => { if (ev.key === "Escape" && !$("prefs").hidden) { openPrefs(false); $("prefsBtn").focus(); } });
+  document.addEventListener("click", ev => { if (ev.target.isConnected && !$("prefs").hidden && !$("prefs").contains(ev.target) && !ev.target.closest("#prefsBtn, #cornerPrefs")) openPrefs(false); });
   periodButtons();
   renderBoards(); renderInsights(); initProgress(); renderCompetition(); navHighlight();
 }).catch(e => { $("sub").textContent = "Could not load data/history.json."; console.error(e); });
