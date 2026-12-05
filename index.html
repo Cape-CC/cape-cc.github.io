@@ -157,8 +157,8 @@
   .rank.r1, .rank.r2, .rank.r3 { width: 26px; height: 26px; line-height: 26px; border-radius: 50%; color: var(--bg); font-size: 13px; }
   .rank.r1 { background: var(--gold); } .rank.r2 { background: var(--silver); } .rank.r3 { background: var(--bronze); }
   .who { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .who small { color: var(--faint); margin-left: 6px; font-size: 12px; }
-  @media (min-width: 641px) and (max-width: 1400px) { .who small { display: none; } }
+  .helm { width: 17px; height: 17px; margin-right: 6px; vertical-align: -3px; flex: none; }
+  .step b .helm { width: 16px; height: 16px; }
   .bar { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
   .bar i { display: block; height: 100%; border-radius: 3px; background: var(--teal); }
   .val { text-align: right; min-width: 64px; font-weight: 700; }
@@ -303,7 +303,14 @@ const RAID_RE = /chambers of xeric|theatre of blood|tombs of amascut/i;
 const NOT_BOSS_RE = /clue|bounty hunter|\blms\b|last man|pvp arena|soul wars|rifts|glory|league|deadman|collections logged|tournament|grid/i;
 const isRaid = n => RAID_RE.test(n);
 const isBoss = n => !NOT_BOSS_RE.test(n);
-const TYPE_LABEL = { ironman: "Ironman", hardcore: "HCIM", ultimate: "UIM", main: "Main" };
+const TYPE_LABEL = { ironman: "Ironman", hardcore: "Hardcore ironman", ultimate: "Ultimate ironman", main: "Main" };
+// Small helmet in front of iron accounts (our own drawing, coloured per account type like in game).
+const HELM_COLOR = { ironman: "#a9b2b7", hardcore: "#d0574b", ultimate: "#eef2f3" };
+const helm = t => HELM_COLOR[t] ? "<svg class='helm' viewBox='0 0 16 16' role='img' aria-label='" + TYPE_LABEL[t] + "'><title>" + TYPE_LABEL[t] + "</title>" +
+  "<path d='M2.5 14V8.6C2.5 4.6 5 1.6 8 1.6s5.5 3 5.5 7V14H9.2v-3.4H6.8V14z' fill='" + HELM_COLOR[t] + "' stroke='#0b1f23' stroke-width='.9' stroke-linejoin='round'/>" +
+  "<path d='M3.6 8.2h3.4M9 8.2h3.4' stroke='#0b1f23' stroke-width='1.4' stroke-linecap='round'/>" +
+  "<path d='M8 2.2v5' stroke='#0b1f23' stroke-opacity='.35' stroke-width='.8'/></svg>" : "";
+const nameHtml = p => helm(p.type) + esc(p.name);
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const fmt = n => Math.round(n).toLocaleString("en-US");
 const short = n => { const a = Math.abs(n);
@@ -315,7 +322,7 @@ const niceDate = iso => { const d = new Date(iso + "T00:00:00Z"); return d.getUT
 
 let H, state = { period: 7, view: "period" }, me = "", comp = null;
 try { me = localStorage.getItem("clanMe") || ""; } catch (e) {}
-// Personal settings, kept in this browser only (no accounts).
+// Personal settings, kept in localStorage (no accounts).
 const PREF_KEY = "clanPrefs", PREF_DEFAULT = () => ({ friends: [], fav: [], hidden: [], period: null, view: null, metric: null });
 let prefs = PREF_DEFAULT();
 try { Object.assign(prefs, JSON.parse(localStorage.getItem(PREF_KEY)) || {}); } catch (e) {}
@@ -481,8 +488,7 @@ function renderBoard(b, r) {
     const row = document.createElement(canOpen ? "button" : "div");
     row.className = "row" + (canOpen ? "" : " plain") + rowMark(x.p.slug);
     if (canOpen) { row.type = "button"; row.setAttribute("aria-expanded", "false"); }
-    row.innerHTML = "<span class='rank num " + rc + "'>" + rank + "</span><span class='who'>" + esc(x.p.name) +
-      "<small>" + (TYPE_LABEL[x.p.type] || "") + "</small></span><span class='bar'><i style='width:" + pct + "%'></i></span>" +
+    row.innerHTML = "<span class='rank num " + rc + "'>" + rank + "</span><span class='who'>" + nameHtml(x.p) + "</span><span class='bar'><i style='width:" + pct + "%'></i></span>" +
       "<span class='val num'>" + (x.d.missing ? "<span class='none'>no profile</span>" : (useDelta && v > 0 ? "+" : "") + short(v)) +
       (sec ? "<em class='" + (x.d.missing ? "warn" : "") + "'>" + sec + "</em>" : "") + "</span><span class='chev' aria-hidden='true'>" + (canOpen ? "›" : "") + "</span>";
     row.title = x.d.missing ? "" : fmt(v);
@@ -582,7 +588,7 @@ async function renderCompetition() {
   const top3 = [0, 1, 2].map(i => rows && rows[i] && rows[i].v > 0 ? rows[i] : null);
   const step = (x, cls, n) => "<div class='step " + cls + (x ? "" : " empty") + "'>" +
     "<span class='avatar' aria-hidden='true'>" + (x ? esc(initials(x.p.name)) : "?") + "</span>" +
-    "<b>" + (x ? esc(x.p.name) : "Open spot") + "</b><span class='v num'>" + (x ? "+" + short(x.v) + " " + unit : "&nbsp;") + "</span>" +
+    "<b>" + (x ? nameHtml(x.p) : "Open spot") + "</b><span class='v num'>" + (x ? "+" + short(x.v) + " " + unit : "&nbsp;") + "</span>" +
     "<div class='block' aria-label='Place " + n + "'>" + n + "</div></div>";
   $("podium").innerHTML = step(top3[1], "p2", 2) + step(top3[0], "p1", 1) + step(top3[2], "p3", 3);
 
@@ -593,7 +599,7 @@ async function renderCompetition() {
     const onPodium = new Set(top3.filter(Boolean).map(x => x.p.slug));
     const others = rows.filter(x => !onPodium.has(x.p.slug));
     rest = others.map((x, i) => "<div class='r" + rowMark(x.p.slug) + "'><span class='n'>" + (x.v > 0 ? onPodium.size + i + 1 : "–") + "</span>" +
-      "<span class='ini' aria-hidden='true'>" + esc(initials(x.p.name)) + "</span><span class='who'>" + esc(x.p.name) + "</span><b class='num'>" +
+      "<span class='ini' aria-hidden='true'>" + esc(initials(x.p.name)) + "</span><span class='who'>" + nameHtml(x.p) + "</span><b class='num'>" +
       (x.v > 0 ? "+" + short(x.v) : "0") + "</b></div>").join("");
     const meRow = rows.findIndex(x => x.p.slug === me);
     if (meRow >= 0 && meRow < 3 && rows[meRow].v > 0) rest = "<p class='small' style='margin:0 4px 6px'>You are number " + (meRow + 1) + ". Keep it up!</p>" + rest;
@@ -671,12 +677,12 @@ function renderCorner() {
     const pre = state.view === "total" ? "" : "+";
     tiles += "<div class='tile'><span class='t'>You vs friends, XP " + esc(when) + "</span><div class='vs'>" +
       [p].concat(fr).map(q => ({ q, v: xpOf(q.slug) })).sort((a, b) => b.v - a.v)
-        .map(o => "<div><span" + (o.q === p ? " style='color:var(--lime);font-weight:600'" : "") + ">" + esc(o.q === p ? "You" : o.q.name) + "</span><b class='num'>" + pre + short(o.v) + "</b></div>").join("") +
+        .map(o => "<div><span" + (o.q === p ? " style='color:var(--lime);font-weight:600'" : "") + ">" + (o.q === p ? "You" : nameHtml(o.q)) + "</span><b class='num'>" + pre + short(o.v) + "</b></div>").join("") +
       "</div></div>";
   }
 
   host.innerHTML = "<div class='head'><div><h2 id='cornerTitle'>Your corner</h2><p>Hi " + esc(p.name) + ", this is where you stand " + esc(when) +
-    ". Saved in this browser only.</p></div><button type='button' class='btn slim' id='cornerPrefs'>My settings</button></div><div class='grid'>" + tiles + "</div>";
+    ".</p></div><button type='button' class='btn slim' id='cornerPrefs'>My settings</button></div><div class='grid'>" + tiles + "</div>";
   $("cornerPrefs").addEventListener("click", () => openPrefs(true));
 }
 
@@ -692,10 +698,10 @@ function renderPrefs() {
   const chip = (group, id, label, on, dis, cls) => "<button type='button' class='chip" + (cls || "") + "' data-g='" + group + "' data-id='" + esc(id) + "' aria-pressed='" + on + "'" + (dis ? " disabled" : "") + ">" + label + "</button>";
   const periodName = state.view === "total" ? "All time" : state.period === 1 ? "24 hours" : state.period + " days";
   el.innerHTML = "<div style='display:flex;justify-content:space-between;align-items:center;gap:12px'><h3>My settings</h3><button type='button' class='star' id='prefsClose' aria-label='Close' style='font-size:18px'>✕</button></div>" +
-    "<p class='note' style='margin-top:-8px'>Kept in this browser only, no account needed. Your phone and PC each remember their own.</p>" +
+    "<p class='note' style='margin-top:-8px'>No account needed. Each device remembers its own settings.</p>" +
     (me ? "" : "<p class='note' style='margin:0;color:var(--text-2)'>Tip: pick yourself under <b>I am</b> to get <b>Your corner</b> at the top of the page.</p>") +
     "<div><span class='subhead'>Friends to follow (up to 3)</span><div class='chips' style='margin-top:8px'>" +
-      others.map(p => { const on = prefs.friends.includes(p.slug); return chip("friends", p.slug, esc(p.name), on, !on && full); }).join("") + "</div></div>" +
+      others.map(p => { const on = prefs.friends.includes(p.slug); return chip("friends", p.slug, nameHtml(p), on, !on && full); }).join("") + "</div></div>" +
     "<div><span class='subhead'>Pin to the top</span><div class='chips' style='margin-top:8px'>" +
       BOARDS.map(b => chip("fav", b.id, "★ " + esc(b.title), prefs.fav.includes(b.id), false, " lime")).join("") + "</div></div>" +
     "<div><span class='subhead'>Show these leaderboards</span><div class='chips' style='margin-top:8px'>" +
@@ -862,7 +868,7 @@ function renderInsights() {
     const share = main.a.v / (main.a.v + main.b.v) * 100;
     html += "<h3 class='big'>" + esc(main.a.p.name) + " vs " + esc(main.b.p.name) + "</h3>" +
       "<div class='duel'><b class='num'>" + main.m.fmt(main.a.v) + "</b><div class='track' role='img' aria-label='" + esc(main.a.p.name) + " leads " + esc(main.b.p.name) + "'><span style='width:" + (100 - share).toFixed(1) + "%'></span></div><b class='num'>" + main.m.fmt(main.b.v) + "</b></div>" +
-      "<div class='duel-names'><span>" + esc(main.a.p.name) + "</span><span>" + esc(main.b.p.name) + "</span></div>" +
+      "<div class='duel-names'><span>" + nameHtml(main.a.p) + "</span><span>" + nameHtml(main.b.p) + "</span></div>" +
       "<p style='margin:0;color:var(--text-2)'>" + (main.gap === 0 ? "Dead even" : "Only " + main.m.fmt(main.gap) + " " + main.m.unit + " apart") + " on " + esc(main.m.board) +
       (main.place === 1 ? ", the fight for the crown" : ", for place " + main.place) + ". " + esc(main.story) + "</p>";
     if (rv.length > 1) html += "<div class='others'>" + rv.slice(1, 3).map(r => "<span><b style='color:var(--text)'>" + esc(r.m.board) + ":</b> " + esc(r.a.p.name) + " leads " + esc(r.b.p.name) +
@@ -873,11 +879,11 @@ function renderInsights() {
   const ms = milestones(), rec = recentAchievements();
   html += "<article class='card'><span class='kicker'>Milestone radar</span><h3 class='big'>" + (ms.anyPace ? "Next up, at current pace" : "Closest to their next milestone") + "</h3><div>" +
     ms.list.map(x => { const eta = etaText(x.days);
-      return "<div class='ms'><span>" + esc(x.p.name) + " · <b>" + esc(x.label) + "</b><small>" + short(x.need) + " XP to go</small></span>" +
+       return "<div class='ms'><span>" + nameHtml(x.p) + " · <b>" + esc(x.label) + "</b><small>" + short(x.need) + " XP to go</small></span>" +
         "<span class='eta" + (eta ? "" : " dim") + "'>" + (eta || "pace soon") + "</span></div>"; }).join("") + "</div>";
   if (!ms.anyPace) html += "<p class='note'>Expected dates appear once there are a few nights of history.</p>";
   html += "<span class='subhead'>Recently reached</span>" + (rec.length
-    ? "<div class='facts'>" + rec.map(r => "<span><b>" + esc(r.p.name) + "</b> " + esc(r.text) + " <span class='muted'>· " + niceDate(r.date) + "</span></span>").join("") + "</div>"
+    ? "<div class='facts'>" + rec.map(r => "<span><b>" + nameHtml(r.p) + "</b> " + esc(r.text) + " <span class='muted'>· " + niceDate(r.date) + "</span></span>").join("") + "</div>"
     : "<p class='note'>New 99s and other milestones show up here with their date.</p>");
   html += "</article>";
 
