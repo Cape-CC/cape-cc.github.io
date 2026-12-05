@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Nightly snapshot of the hiscores (and RuneProfile) for every player in players.json."""
+"""Nightly snapshot of the hiscores (and the TempleOSRS collection log) for every player in players.json."""
 import json, sys, time, urllib.error, urllib.parse, urllib.request
 from datetime import date
 from pathlib import Path
@@ -15,8 +15,6 @@ HISCORE_URLS = {
     "hardcore": "https://secure.runescape.com/m=hiscore_oldschool_hardcore_ironman/index_lite.json?player=",
     "ultimate": "https://secure.runescape.com/m=hiscore_oldschool_ultimate/index_lite.json?player=",
 }
-# Community API, not official: check that this address still works.
-RUNEPROFILE_URL = "https://api.runeprofile.com/v1/accounts/"
 # TempleOSRS collection log (community site). Only has data for players who synced their log
 # with the TempleOSRS RuneLite plugin; everyone else gets an error and is skipped.
 TEMPLE_CLOG_URL = "https://templeosrs.com/api/collection-log/player_collection_log.php?categories=all&includenames=1&player="
@@ -59,7 +57,7 @@ def parse_name(filename):
     """'2026-12-05-2-hit-timmy-hiscores.json' -> ('2026-12-05', '2-hit-timmy', 'hiscores')."""
     stem = filename[:-5]
     day, rest = stem[:10], stem[11:]
-    for kind in ("hiscores", "runeprofile", "temple"):
+    for kind in ("hiscores", "temple"):
         if rest == kind:
             return day, LEGACY_SLUG, kind
         if rest.endswith("-" + kind):
@@ -73,26 +71,6 @@ def compact_hiscores(d):
         "lv": {s["name"]: s["level"] for s in d.get("skills", []) if s.get("level", -1) > 0},
         "act": {a["name"]: a["score"] for a in d.get("activities", []) if a.get("score", -1) > 0},
     }
-
-
-def compact_runeprofile(r):
-    out = {}
-    clog = r.get("collectionLog") or {}
-    if clog.get("obtained") is not None:
-        out["clog"] = clog["obtained"]
-        out["clogTotal"] = clog.get("total")
-    cas = r.get("combatAchievements") or []
-    if cas:
-        out["ca"] = {c["name"]: c.get("completed", 0) for c in cas}
-        out["caTotal"] = {c["name"]: c.get("total", 0) for c in cas}
-    q = r.get("quests") or {}
-    if q.get("completed") is not None:
-        out["quests"] = q["completed"]
-    dia = r.get("achievementDiaries") or []
-    if dia:
-        out["diaries"] = sum(d.get("completed", 0) for d in dia)
-    out["updated"] = r.get("updatedAt")
-    return out
 
 
 def last_temple(player_slug):
@@ -176,8 +154,7 @@ def build_history(config):
         entry = days.setdefault(day, {}).setdefault(pslug, {})
         if kind == "hiscores":
             entry.update(compact_hiscores(raw))
-        else:
-            entry["rp"] = compact_runeprofile(raw)
+        # older "runeprofile" snapshots are no longer read (RuneProfile was dropped in December 2026)
     players = [{"name": p["name"], "type": p.get("type", "main"), "slug": slug(p["name"])}
                for p in config["players"]]
     out = {"clan": config.get("clan", ""), "players": players,
@@ -205,14 +182,6 @@ def main():
         except Exception as e:
             print(f"{name}: hiscores failed ({e})", file=sys.stderr)
             failed.append(name)
-        time.sleep(1.5)
-        try:
-            save(slug(name), "runeprofile", get_json(RUNEPROFILE_URL + q))
-        except urllib.error.HTTPError as e:
-            if e.code != 404:
-                print(f"{name}: RuneProfile failed ({e})", file=sys.stderr)
-        except Exception as e:
-            print(f"{name}: RuneProfile failed ({e})", file=sys.stderr)
         time.sleep(1.5)
         try:  # optional source: never makes the run fail
             print(f"{name}: TempleOSRS {fetch_temple(name, slug(name))}")
