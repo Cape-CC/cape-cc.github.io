@@ -224,10 +224,15 @@
   .tl .chips { gap: 5px; }
   .tl .chip { min-height: 32px; padding: 0 11px; font-size: 13px; }
   .tl-list { list-style: none; margin: 0; padding: 6px 12px 12px; }
-  .tl-day { position: sticky; top: 0; z-index: 1; background: var(--surface); padding: 12px 6px 6px; color: var(--muted); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
-  .ev { position: relative; display: grid; grid-template-columns: 14px minmax(0, 1fr); gap: 10px; padding: 7px 6px 7px 6px; border-radius: 12px; font-size: 14px; color: var(--text-2); }
-  .ev::before { content: ""; position: absolute; left: 12px; top: 0; bottom: 0; width: 2px; background: var(--line); }
-  .ev .dot { position: relative; width: 14px; height: 14px; margin-top: 3px; border-radius: 50%; background: var(--c, var(--teal)); box-shadow: 0 0 0 3px var(--surface); }
+  .tl-list > li { position: relative; }
+  .tl-list > li.tl-day, .tl-list > li.ev { padding-left: 40px; }
+  .tl-list > li.tl-day::before, .tl-list > li.ev::before { content: ""; position: absolute; left: 19px; top: 0; bottom: 0; width: 2px; background: rgba(184,242,92,.4); }
+  .tl-list > li:first-child::before { top: 14px; }
+  .tl-list > li:last-child::before { bottom: auto; height: 18px; }
+  .tl-day::after { content: ""; position: absolute; left: 14px; top: 13px; width: 12px; height: 12px; border-radius: 3px; transform: rotate(45deg); background: var(--surface); border: 2px solid var(--lime); }
+  .tl-day { position: sticky; top: 0; z-index: 2; background: var(--surface); padding-top: 12px; padding-bottom: 6px; padding-right: 6px; color: var(--muted); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
+  .ev { display: block; padding-top: 7px; padding-bottom: 7px; padding-right: 8px; border-radius: 12px; font-size: 14px; color: var(--text-2); }
+  .ev .dot { position: absolute; z-index: 1; left: 13px; top: 10px; width: 14px; height: 14px; border-radius: 50%; background: var(--c, var(--teal)); box-shadow: 0 0 0 3px var(--surface); }
   .ev b { color: var(--text); font-weight: 600; }
   .ev .k { display: block; color: var(--c, var(--teal)); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 1px; }
   .ev.big { background: linear-gradient(90deg, rgba(242,201,76,.13), rgba(242,201,76,.02)); }
@@ -240,9 +245,12 @@
   .ev .more-btn { font-size: inherit; font-weight: 600; color: var(--lime); text-decoration: none; }
   .ev .more-btn:hover { text-decoration: underline; }
   @media (min-width: 1180px) {
-    .wrap { max-width: 1580px; }
-    .layout { max-width: 1580px; display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 32px; align-items: start; }
-    .tl { position: sticky; top: 84px; max-height: calc(100vh - 100px); }
+    :root { --tl-w: 360px; }
+    .wrap { max-width: 1400px; }
+    .hero, .layout, footer { margin-left: var(--tl-w); }
+    .layout { max-width: none; }
+    .tl { position: fixed; z-index: 10; left: 0; top: 69px; bottom: 0; width: var(--tl-w); margin: 0; border-radius: 0; border-width: 0 1px 0 0; background: rgba(12,35,40,.97); }
+    .tl-day { background: rgba(12,35,40,1); }
     .tl-list { overflow-y: auto; overscroll-behavior: contain; flex: 1; }
     .tl-more { display: none; }
     .nav a.tl-link { display: none; }
