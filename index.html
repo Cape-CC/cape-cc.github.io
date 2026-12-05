@@ -1120,7 +1120,17 @@ function templeEvents(add) {
   Object.entries(H.clogs || {}).forEach(([slug, c]) => {
     const p = H.players.find(q => q.slug === slug);
     if (!p || !c || !Array.isArray(c.recent)) return;
-    const perDay = {};
+    const perDay = {}, seen = new Set(c.recent.map(r => String(r.id)));
+    // Older items with a trustworthy date: Temple dates an item when it received it, so the first sync
+    // (the earliest date) and any later full re-sync (many items on one day, none of them in the recent
+    // list) are skipped. Items in the recent list are shown below with their exact drop date.
+    const byDate = {};
+    Object.entries(c.items || {}).forEach(([id, v]) => { if (!seen.has(id) && v && v[1]) (byDate[v[1]] = byDate[v[1]] || []).push(id); });
+    const first = Object.keys(c.items || {}).length ? Object.values(c.items).map(v => v[1]).filter(Boolean).sort()[0] : null;
+    Object.entries(byDate).forEach(([date, ids]) => {
+      if (date === first || ids.length >= 60 || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return;
+      perDay[date] = ids.map(id => "<b>" + esc(names[id] || ("item " + id)) + "</b>");
+    });
     c.recent.forEach(r => {
       const date = String(r.date || "").slice(0, 10), item = esc(names[r.id] || ("item " + r.id));
       if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return;
