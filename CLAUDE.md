@@ -35,6 +35,9 @@ Drop of the month winners). Names on the main page link to the player page. Trop
 Drop of the month win (rarest or most valuable) in a finished month; they are worked out in the browser from `history.json`.
 `fetch_stats.py` (`record_competition`) remembers every `competition.json` in `data/competitions.json`, and `history.json` has them as `competitions`,
 so last month's competition survives when competition.json is changed. `drops` in `history.json` now holds all drops since tracking started.
+`#players` lists every member as a card. On phones and tablets (up to 900px) a fixed tab bar at the bottom links Home, Timeline, Players and Compare.
+New since the last visit: the timeline lines of the previous visit are kept as short keys in localStorage (`clanSeen`); lines not seen then get a
+"New" tag and a short glow, with a count next to Timeline (nav, tab bar, timeline header). The first visit shows nothing as new.
 Sync check: a small icon on the King of Clogs board (and a badge on player pages) for players who never synced with TempleOSRS (struck through)
 or did not sync for 30+ days (`SYNC_STALE_DAYS`), using `checked` from TempleOSRS.
 

@@ -444,7 +444,49 @@
   .cab .cnt { display: flex; gap: 12px; flex-wrap: wrap; }
   .cab .cnt span { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; }
   .cab .cnt .medal { padding: 0; border: 0; background: none; }
-  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .chev { transition: none; } }
+
+  /* players overview */
+  .roster { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+  .pcard { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; text-decoration: none; color: inherit; min-width: 0; }
+  .pcard:hover { border-color: rgba(184,242,92,.45); color: inherit; }
+  .pcard .top-l { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .pcard .avatar { width: 46px; height: 46px; font-size: 16px; background: var(--lime); border-width: 2px; flex: none; }
+  .pcard.you .avatar { box-shadow: 0 0 0 2px var(--lime); }
+  .pcard .nm { font: 700 18px var(--display); display: flex; align-items: center; min-width: 0; }
+  .pcard .nm span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pcard .ty { color: var(--muted); font-size: 13px; }
+  .pcard .nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .pcard .nums div { display: flex; flex-direction: column; }
+  .pcard .nums small { color: var(--muted); font-size: 12px; }
+  .pcard .nums b { font: 700 17px var(--display); }
+  .pcard .foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; color: var(--text-2); min-height: 24px; }
+  .pcard .foot .medal { padding: 0; border: 0; background: none; gap: 4px; }
+  .pcard .foot .medal i { width: 20px; height: 20px; font-size: 11px; }
+
+  /* new since the last visit */
+  .newpill { display: inline-flex; align-items: center; padding: 2px 9px; margin-left: 8px; border-radius: 999px; background: var(--lime); color: var(--bg); font: 700 12px "Inter", sans-serif; letter-spacing: 0; vertical-align: 4px; }
+  .newpill[hidden] { display: none; }
+  .ev.new { background: linear-gradient(90deg, rgba(184,242,92,.16), rgba(184,242,92,.02)); animation: newglow 1.6s ease-out 2; }
+  .ev.new .dot { box-shadow: 0 0 0 3px var(--surface), 0 0 0 6px rgba(184,242,92,.45); }
+  .ev.new .k::after { content: "New"; margin-left: 8px; padding: 0 6px; border-radius: 6px; background: var(--lime); color: var(--bg); font-size: 10px; }
+  @keyframes newglow { 0% { background-color: rgba(184,242,92,.28); } 100% { background-color: transparent; } }
+
+  /* mobile tab bar */
+  .tabbar { display: none; }
+  @media (max-width: 900px) {
+    .tabbar { display: grid; grid-template-columns: repeat(4, 1fr); position: fixed; z-index: 40; left: 0; right: 0; bottom: 0; padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+              background: rgba(6,24,27,.94); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-top: 1px solid rgba(255,255,255,.08); }
+    .tabbar a { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 4px; border-radius: 14px; color: var(--muted); text-decoration: none; font-size: 12px; font-weight: 600; min-height: 52px; justify-content: center; }
+    .tabbar a svg { width: 22px; height: 22px; }
+    .tabbar a.on { color: var(--lime); background: rgba(184,242,92,.1); }
+    .tabbar .nb { position: absolute; top: 2px; left: calc(50% + 6px); min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--lime); color: var(--bg); font-size: 11px; font-weight: 700; display: grid; place-items: center; }
+    .tabbar .nb[hidden] { display: none; }
+    body { padding-bottom: calc(70px + env(safe-area-inset-bottom)); }
+    .nav { flex-wrap: nowrap; overflow-x: auto; width: 100%; scrollbar-width: none; }
+    .nav::-webkit-scrollbar { display: none; }
+    .nav a { flex: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .chev { transition: none; } .ev.new { animation: none; } }
 </style>
 </head>
 <body>
@@ -452,7 +494,7 @@
   <div class="wrap">
     <a class="brand" href="#"><span class="mark" aria-hidden="true">CC</span><b id="clanName">Cape CC</b></a>
     <nav class="nav" aria-label="Sections">
-      <a href="#comp" class="on">Competition</a><a href="#timeline" class="tl-link">Timeline</a><a href="#boards">Leaderboards</a><a href="#insights">Insights</a><a href="#prog">Progress</a><a href="#compare" class="sublink">Compare</a><a href="#archive" class="sublink">Archive</a>
+      <a href="#comp" class="on">Competition</a><a href="#timeline" class="tl-link">Timeline<span class="newpill" id="navNew" hidden></span></a><a href="#boards">Leaderboards</a><a href="#insights">Insights</a><a href="#prog">Progress</a><a href="#players" class="sublink">Players</a><a href="#compare" class="sublink">Compare</a><a href="#archive" class="sublink">Archive</a>
     </nav>
     <div class="me-wrap">
       <label class="me">I am <select id="meSel"><option value="">Nobody</option></select></label>
@@ -484,7 +526,7 @@
 <div class="layout">
 <aside class="tl" id="timeline" aria-labelledby="tlTitle">
   <div class="tl-head">
-    <div><h2 id="tlTitle">Clan timeline</h2><p>Level-ups, kills, drops and more, newest first.</p></div>
+    <div><h2 id="tlTitle">Clan timeline<span class="newpill" id="tlNew" hidden></span></h2><p>Level-ups, kills, drops and more, newest first.</p></div>
     <div class="chips" id="tlFilters" role="group" aria-label="Show in the timeline"></div>
   </div>
   <ol class="tl-list" id="tlList"><li class="tl-empty">Loading…</li></ol>
@@ -523,6 +565,13 @@
 </div>
 
 <div class="page" id="page" hidden><div class="wrap" id="pageIn"></div></div>
+
+<nav class="tabbar" id="tabbar" aria-label="Quick links">
+  <a href="#" data-tab="home"><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M3 11l9-7 9 7'/><path d='M5 10v10h14V10'/></svg>Home</a>
+  <a href="#timeline" data-tab="timeline"><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><circle cx='12' cy='12' r='9'/><path d='M12 7v5l3 2'/></svg>Timeline<span class="nb" id="tabNew" hidden></span></a>
+  <a href="#players" data-tab="players"><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><circle cx='9' cy='8' r='3.5'/><path d='M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5'/><path d='M16 4.8a3.5 3.5 0 0 1 0 6.4M18.5 14.8c1.6.8 2.6 2.6 3 5.2'/></svg>Players</a>
+  <a href="#compare" data-tab="compare"><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M7 4v16M17 4v16'/><path d='M3 8l4-4 4 4M13 16l4 4 4-4'/></svg>Compare</a>
+</nav>
 
 <footer>
   <div class="wrap">
@@ -573,7 +622,8 @@ const rowMark = slug => slug === me ? " you" : isFriend(slug) ? " friend" : "";
   if (["period", "total"].includes(q.get("v"))) state.view = q.get("v");
 })();
 function writeHash() {
-  if (routeOf()) return;  // a player, compare or archive page owns the address
+  // a sub page (player, compare, ...) or a section link like #timeline owns the address
+  if (routeOf() || /^#[a-z]+$/i.test(location.hash)) return;
   try { history.replaceState(null, "", "#p=" + state.period + "&v=" + state.view); } catch (e) {}
 }
 
@@ -1330,7 +1380,7 @@ function renderTimeline() {
   evs.slice(0, 250).forEach((e, i) => {
     const extra = i >= TL_SHORT ? " extra" : "", t = TL_TYPES[e.type];
     if (e.date !== last) { html += "<li class='tl-day" + extra + "'>" + tlLabel(e.date) + "</li>"; last = e.date; }
-    html += "<li class='ev" + (e.big ? " big" : "") + rowMark(e.p.slug) + extra + "' style='--c:" + t.c + "'><span class='dot' aria-hidden='true'></span>" +
+    html += "<li class='ev" + (e.big ? " big" : "") + (newEv.has(evKey(e)) ? " new" : "") + rowMark(e.p.slug) + extra + "' style='--c:" + t.c + "'><span class='dot' aria-hidden='true'></span>" +
       "<span><span class='k'>" + t.label + "</span>" + nameLink(e.p, "<b>" + nameHtml(e.p) + "</b>") + " " + e.html + "</span></li>";
   });
   list.innerHTML = html;
@@ -1488,22 +1538,27 @@ const backLink = "<a class='back' href='#'>‹ All leaderboards</a>";
 function routeOf() {
   let h = location.hash.slice(1);
   try { h = decodeURIComponent(h); } catch (e) {}
-  const m = h.match(/^(player|compare|archive)(?:\/(.*))?$/);
+  const m = h.match(/^(players|player|compare|archive)(?:\/(.*))?$/);
   return m ? { page: m[1], args: (m[2] || "").split("/").filter(Boolean) } : null;
 }
 let lastRoute = "";
+let routed = false;
 function route() {
   if (!H || !H.days.length) return;
+  const first = !routed; routed = true;
   const r = routeOf(), wasSub = document.body.classList.contains("sub");
   pageCharts.forEach(c => c.destroy()); pageCharts = [];
   document.querySelectorAll(".nav a").forEach(a => a.classList.toggle("on", !!r && a.getAttribute("href") === "#" + r.page));
+  const tab = !r ? (location.hash === "#timeline" ? "timeline" : "home") : r.page === "player" ? "players" : r.page;
+  document.querySelectorAll("#tabbar a").forEach(a => a.classList.toggle("on", a.dataset.tab === tab));
   if (!r) {
     lastRoute = "";
     document.body.classList.remove("sub"); $("page").hidden = true; $("pageIn").innerHTML = "";
     document.title = (H.clan || "Cape CC") + " leaderboards";
-    if (wasSub) {
+    // after a sub page, or on the first load (the data arrives after the browser's own jump)
+    if (wasSub || first) {
       const id = location.hash.slice(1), t = id && /^[a-z]+$/i.test(id) && document.getElementById(id);
-      if (t) t.scrollIntoView(); else scrollTo(0, 0);
+      if (t) t.scrollIntoView(); else if (wasSub) scrollTo(0, 0);
       dispatchEvent(new Event("scroll"));
     }
     return;
@@ -1511,6 +1566,7 @@ function route() {
   document.body.classList.add("sub"); $("page").hidden = false;
   if (r.page === "player") renderPlayerPage(r.args[0]);
   else if (r.page === "compare") renderComparePage(r.args[0], r.args[1]);
+  else if (r.page === "players") renderPlayersPage();
   else renderArchivePage();
   // switching players on the compare page keeps the scroll position
   if (r.page !== lastRoute || r.page === "player") scrollTo(0, 0);
@@ -1727,6 +1783,43 @@ function renderArchivePage() {
   $("pageIn").innerHTML = html;
 }
 
+/* ---------- players overview ---------- */
+function renderPlayersPage() {
+  document.title = "Players · " + (H.clan || "Cape CC");
+  const tro = trophies();
+  const cards = H.players.map(p => {
+    const e = lastDay(p.slug), c = trophyCounts(tro[p.slug]);
+    const medals = [["g1", "1"], ["g2", "2"], ["g3", "3"], ["gd", "◆"]].filter(([k]) => c[k]).map(([k, t]) => "<span class='medal'><i class='" + k + "'>" + t + "</i>×" + c[k] + "</span>").join("");
+    return "<a class='pcard" + (p.slug === me ? " you" : "") + "' href='#player/" + esc(p.slug) + "'><div class='top-l'><span class='avatar' aria-hidden='true'>" + esc(initials(p.name)) + "</span>" +
+      "<div style='min-width:0'><div class='nm'>" + helm(p.type) + "<span>" + esc(p.name) + "</span>" + syncIcon(p.slug) + "</div><div class='ty'>" + esc(TYPE_LABEL[p.type] || "Main") + (p.slug === me ? " · you" : "") + "</div></div></div>" +
+      (e ? "<div class='nums'><div><small>Total level</small><b class='num'>" + fmt(lv(e, p.slug, "Overall")) + "</b></div><div><small>XP</small><b class='num'>" + short(xp(e, p.slug, "Overall")) + "</b></div>" +
+           "<div><small>Log slots</small><b class='num'>" + fmt(act(e, p.slug, "Collections Logged")) + "</b></div></div>" : "<p class='note'>No hiscores data yet.</p>") +
+      "<div class='foot'><span style='display:flex;gap:8px'>" + (medals || "<span class='muted'>No trophies yet</span>") + "</span><span class='gain' style='font-weight:600'>View ›</span></div></a>";
+  }).join("");
+  $("pageIn").innerHTML = backLink + "<div class='head' style='margin:0'><div><h1 style='font-size:clamp(34px,5vw,52px);letter-spacing:-.03em'>Players</h1><p>" + H.players.length + " clan members. Pick one for their page, or put two side by side.</p></div>" +
+    "<div style='display:flex;gap:10px;flex-wrap:wrap'><a class='btn slim' href='#compare'>Compare two players</a><a class='btn slim' href='#archive'>Hall of fame</a></div></div><div class='roster'>" + cards + "</div>";
+}
+
+/* ---------- new since the last visit ---------- */
+// The timeline lines of the previous visit are remembered (as short keys); anything not seen then is "new".
+const SEEN_KEY = "clanSeen", SEEN_MAX = 500;
+let newEv = new Set();
+function evKey(e) {
+  const t = e.date + "|" + e.p.slug + "|" + e.type + "|" + e.html;
+  let h = 5381; for (let i = 0; i < t.length; i++) h = (h * 33 + t.charCodeAt(i)) | 0;
+  return (h >>> 0).toString(36);
+}
+function checkSeen() {
+  const keys = timelineEvents().slice(0, SEEN_MAX).map(evKey);
+  let seen = null; try { seen = JSON.parse(localStorage.getItem(SEEN_KEY)); } catch (e) {}
+  // first visit: nothing is new yet
+  newEv = new Set(Array.isArray(seen) ? keys.filter(k => !seen.includes(k)) : []);
+  try { localStorage.setItem(SEEN_KEY, JSON.stringify(keys)); } catch (e) {}
+  const n = newEv.size, txt = n > 99 ? "99+" : String(n);
+  [["navNew", txt + " new"], ["tlNew", txt + " new"], ["tabNew", txt]].forEach(([id, t]) => { $(id).hidden = !n; $(id).textContent = t; });
+  renderTimeline();
+}
+
 /* ---------- start ---------- */
 function periodButtons() {
   const el = $("periodSeg"), items = [[1, "24 hours"], [7, "7 days"], [30, "30 days"], ["total", "All time"]];
@@ -1807,7 +1900,7 @@ fetch("data/history.json", { cache: "no-store" }).then(r => r.json()).then(h => 
   periodButtons();
   renderBoards(); renderInsights(); renderTimeline(); initProgress(); renderDropOfMonth(); navHighlight();
   // the pages use the current competition, so they open once competition.json is in
-  renderCompetition().then(() => { addEventListener("hashchange", route); route(); });
+  renderCompetition().then(() => { checkSeen(); addEventListener("hashchange", route); route(); });
 }).catch(e => { $("sub").textContent = "Could not load data/history.json."; console.error(e); });
 </script>
 </body>
