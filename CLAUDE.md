@@ -44,7 +44,8 @@ or did not sync for 30+ days (`SYNC_STALE_DAYS`), using `checked` from TempleOSR
 
 ## The five leaderboards
 Queen of Raids (raid completions, with a breakdown per raid), King of Clogs (collection log slots), Princess of XP (xp, breakdown per skill),
-Prince of Levels (total level), Boss of Bosses (boss kills, raids included, breakdown per boss).
+Prince of Levels (levels gained; total level in All time), Boss of Bosses (boss kills, raids included, breakdown per boss).
+The page shows one board at a time: tabs with each board's crown holder, then the chosen board with the top 3 (and you); the rest folds under "Show all", and players without gains in the period are only named in one line. The last chosen board is remembered (`prefs.board`).
 Each can show gains over 24 hours (rolling, via `ago24`), 7 days or 30 days (compared with the end of that day), or the all-time total.
 The timeline puts a change on the day of the snapshot that first shows it. A monthly competition counts from the last snapshot before the 1st to the last snapshot of the final day.
 
