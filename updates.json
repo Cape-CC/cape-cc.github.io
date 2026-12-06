@@ -1,5 +1,5 @@
 [
-  { "date": "2026-12-06", "text": "Player pages are laid out in two columns (progress on the left, loot on the right), skills follow the in-game order, and lucky drops are now green.", "pr": 52 },
+  { "date": "2026-12-06", "text": "Player pages have a tidier two-column layout, skills follow the in-game order, and lucky drops are now green.", "pr": 52 },
   { "date": "2026-12-06", "text": "The Players page is calmer: one row per member with their total level.", "pr": 52 },
   { "date": "2026-12-06", "text": "Every pet in the Pet log now has its picture, also the ones you are still missing.", "pr": 51 },
   { "date": "2026-12-06", "text": "Player pages have a new Pet log with every pet a member has (and the ones still missing), calmer stat tiles with icons, nicer next milestones, and the progress chart at the bottom.", "pr": 50 },

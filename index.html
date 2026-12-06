@@ -1861,8 +1861,8 @@ function renderPlayerPage(slug) {
   }
   html += "</div>";
 
-  // Two columns: progress on the left (milestones, skills, chart, trophies, timeline), loot on the right
-  // (collection log, pets, best drops, luck, dry streaks, bosses). On phones the left one comes first.
+  // Two columns: milestones, chart, collection log, pets, trophies, bosses and timeline on the left; skills (narrow, like the
+  // in-game tab), best drops, luck and dry streaks on the right. On phones the left one comes first.
   // the in-game skills tab: three columns, read row by row, unknown skills at the end
   const have = Object.keys(pd(e, slug).lv || {}).filter(n => n !== "Overall");
   const skills = SKILL_TAB.filter(k => have.includes(k)).concat(have.filter(k => !SKILL_TAB.includes(k)));
@@ -1890,8 +1890,8 @@ function renderPlayerPage(slug) {
         return "<div><span>" + topicIcon(n, "sm") + esc(n) + (isRaid(n) ? "<span class='tag'>raid</span>" : "") + "</span><b class='num'>" + fmt(v) + (g > 0 ? " <span class='gain' style='font-weight:600'>+" + fmt(g) + "</span>" : "") + "</b></div>"; }).join("") + "</div>"
     : "<p class='empty-note'>No boss kills on the hiscores yet.</p>") + "</article>";
   const progCard = "<article class='card'><div class='ch'><h3>Progress</h3>" + metricSelect("pvMetric") + "</div>" + rangeSeg("pvRange") + "<div class='chartbox'><canvas id='pvChart' role='img' aria-label='Progress over time'></canvas></div></article>";
-  const left = "<article class='card'><h3>Next milestones</h3>" + pmsHtml(p, e) + "</article>" + skillsCard + progCard + trophyCard + tlCard;
-  const right = clogCard(slug) + petCard(slug) + "<article class='card'><h3>Best drops</h3>" + dropsHtml(slug) + "</article>" + luckCard(slug) + dryCard(slug) + bossCard;
+  const left = "<article class='card'><h3>Next milestones</h3>" + pmsHtml(p, e) + "</article>" + progCard + clogCard(slug) + petCard(slug) + trophyCard + bossCard + tlCard;
+  const right = skillsCard + "<article class='card'><h3>Best drops</h3>" + dropsHtml(slug) + "</article>" + luckCard(slug) + dryCard(slug);
   html += "<div class='pgrid'><div class='col'>" + left + "</div><div class='col'>" + right + "</div></div>";
   host.innerHTML = html;
   wirePlayer(p);

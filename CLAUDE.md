@@ -43,7 +43,7 @@ on the player page and "Luckiest of Cape CC" next to "Driest" on the main page; 
 
 ## Player pages, compare and archive
 `index.html` has three sub pages, picked by the address (a small hash router, `route()`): `#player/<slug>` (stat tiles with an icon and the change this week, no ranks (owner's choice, December 2026), plus a Pet log tile;
-two columns: progress on the left (next milestones, skills in the in-game skills-tab order `SKILL_TAB` with total level under them, progress chart, trophy cabinet, own timeline) and loot on the right (collection log, pet log, best drops, lucky drops, dry streaks, bosses); owner's choice, December 2026), `#compare/<a>/<b>` (overview, chart with both, skills, bosses,
+two columns: next milestones, progress chart, collection log, pet log, trophy cabinet, bosses and own timeline on the left; skills in the in-game skills-tab order (`SKILL_TAB`, three columns, total level under them), best drops, lucky drops and dry streaks on the right; owner's choice, December 2026), `#compare/<a>/<b>` (overview, chart with both, skills, bosses,
 competition record = per month who of the two finished higher) and `#archive` (Hall of fame: trophy cabinet and every month with its standings and
 Drop of the month winners). Names on the main page link to the player page. Trophies: top 3 of each finished competition, plus a ◆ for each
 Drop of the month win (rarest or most valuable) in a finished month; they are worked out in the browser from `history.json`.
