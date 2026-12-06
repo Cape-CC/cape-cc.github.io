@@ -1981,11 +1981,26 @@ const dryX = x => (x >= 10 ? Math.round(x) : x < 0.1 ? "<0.1" : x.toFixed(1)) + 
 const dryPct = p => p >= 0.995 ? "99%+" : p < 0.01 ? "<1%" : Math.round(p * 100) + "%";
 function dryRow(d, p) {
   const ic = "<img class='wicon sm' src='" + wikiFile(d.item) + "' alt='' loading='lazy' referrerpolicy='no-referrer' onerror='this.remove()'>";
-  return "<div class='dry' style='--dc:" + dryColor(d.x) + "'><span class='dn'>" + ic + "<span><b title='" + esc(listText([d.item].concat(d.more || []))) + "'>" + esc(d.item) + (d.more && d.more.length ? " <button type='button' class='linkbtn drymore' aria-expanded='false'>+" + d.more.length + " more</button>" : "") + "</b><small>" + (p ? nameLink(p) + " · " : "") + fmt(d.kc) + " " + esc(d.label) + " kc" + (d.est ? " · estimate" : "") + "</small></span></span>" +
+  return "<div class='dry' style='--dc:" + dryColor(d.x) + "'><span class='dn'>" + ic + "<span><b title='" + esc(listText([d.item].concat(d.more || []))) + "'>" + esc(d.item) + (d.more && d.more.length ? dryFull(d.more) + " <button type='button' class='linkbtn drymore' aria-expanded='false'>+" + d.more.length + " more</button>" : "") + "</b><small>" + (p ? nameLink(p) + " · " : "") + fmt(d.kc) + " " + esc(d.label) + " kc" + (d.est ? " · estimate" : "") + "</small></span></span>" +
     "<span class='dv num'><b>" + dryX(d.x) + " dry</b><small>drier than " + dryPct(d.pct) + "</small></span>" +
     "<span class='dbar' role='img' aria-label='" + esc("Drier than " + dryPct(d.pct) + " of players") + "'><i style='width:" + (d.pct * 100).toFixed(1) + "%'></i></span>" +
     (d.more && d.more.length ? "<div class='dmore' hidden><small>Same boss and rate, so the same numbers:</small>" + d.more.map(n => "<span>" + dryImg(n) + esc(n) + "</span>").join("") + "</div>" : "") + "</div>";
 }
+// Rows that share numbers name every item when the names fit on the line; otherwise they keep "+N more" (fitDry decides after layout).
+const dryFull = more => "<span class='dfull' hidden>, " + esc(more.join(", ")) + "</span>";
+function fitDry() {
+  document.querySelectorAll(".dry .dn b").forEach(b => {
+    const full = b.querySelector(".dfull"), btn = b.querySelector(".drymore");
+    if (!full || !btn || !b.clientWidth || btn.getAttribute("aria-expanded") === "true") return;
+    full.hidden = false; btn.hidden = true;
+    const fits = b.scrollWidth <= b.clientWidth;
+    full.hidden = !fits; btn.hidden = fits;
+  });
+}
+let fitDryT = 0;
+const fitDrySoon = () => { cancelAnimationFrame(fitDryT); fitDryT = requestAnimationFrame(fitDry); };
+new MutationObserver(fitDrySoon).observe(document.body, { childList: true, subtree: true });
+addEventListener("resize", fitDrySoon);
 const dryImg = n => "<img class='wicon xs' src='" + wikiFile(n) + "' alt='' loading='lazy' referrerpolicy='no-referrer' onerror='this.remove()'>";
 const rateTxt = n => "1/" + fmt(n);
 // "Which items count?": every tracked boss with its uniques and rates; with a player, the ones they have are ticked.
@@ -2004,7 +2019,7 @@ document.addEventListener("click", ev => {
   if (m) { const box = m.closest(".dry").querySelector(".dmore"), open = box.hidden; box.hidden = !open; m.setAttribute("aria-expanded", String(open)); return; }
   const a = ev.target.closest(".dryall");
   if (a) { const rows = a.closest(".card").querySelectorAll(".dry.dextra"), open = rows[0] && rows[0].hidden;
-    rows.forEach(r => r.hidden = !open); a.setAttribute("aria-expanded", String(open)); a.textContent = open ? "Show less" : a.dataset.label; }
+    rows.forEach(r => r.hidden = !open); a.setAttribute("aria-expanded", String(open)); a.textContent = open ? "Show less" : a.dataset.label; fitDry(); }
 });
 const DRY_NOTE = "“2× dry” means twice the drop rate in kills without the item. Kill counts come from the hiscores (they only show after a minimum), the log from TempleOSRS, rates from the OSRS Wiki. Raid items are estimates.";
 function dryCard(slug) {
@@ -2064,7 +2079,7 @@ function luckRow(d, p) {
   const ic = "<img class='wicon sm' src='" + wikiFile(d.item) + "' alt='' loading='lazy' referrerpolicy='no-referrer' onerror='this.remove()'>";
   const exp = d.x < 0.1 ? "<0.1" : d.x.toFixed(1);
   return "<div class='dry luck' style='--dc:" + luckColor(d.luck) + "'><span class='dn'>" + ic + "<span><b title='" + esc(listText([d.item].concat(d.more))) + "'>" + (d.n > 1 ? d.n + " × " : "") + esc(d.item) +
-    (d.more.length ? " <button type='button' class='linkbtn drymore' aria-expanded='false'>+" + d.more.length + " more</button>" : "") + "</b><small>" + (p ? nameLink(p) + " · " : "") + fmt(d.kc) + " " + esc(d.label) + " kc · " + exp + " expected" + (d.est ? " · estimate" : "") + "</small></span></span>" +
+    (d.more.length ? dryFull(d.more) + " <button type='button' class='linkbtn drymore' aria-expanded='false'>+" + d.more.length + " more</button>" : "") + "</b><small>" + (p ? nameLink(p) + " · " : "") + fmt(d.kc) + " " + esc(d.label) + " kc · " + exp + " expected" + (d.est ? " · estimate" : "") + "</small></span></span>" +
     "<span class='dv num'><b>" + (d.ratio >= 10 ? Math.round(d.ratio) : d.ratio.toFixed(1)) + "× expected</b><small>luckier than " + luckPct(d.luck) + "</small></span>" +
     "<span class='dbar' role='img' aria-label='" + esc("Luckier than " + luckPct(d.luck) + " of players") + "'><i style='width:" + (d.luck * 100).toFixed(1) + "%'></i></span>" +
     (d.more.length ? "<div class='dmore' hidden><small>Same boss, rate and count, so the same numbers:</small>" + d.more.map(n => "<span>" + dryImg(n) + esc(n) + "</span>").join("") + "</div>" : "") + "</div>";
