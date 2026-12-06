@@ -220,6 +220,11 @@
   .cstats div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
   .cstats small { color: var(--muted); font-size: 13px; font-weight: 600; }
   .cstats b { font: 700 24px var(--display); letter-spacing: -.02em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .clegend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 12px; font-size: 14px; color: var(--text-2); align-items: center; }
+  .clegend .cl { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+  .clegend .cl i { width: 12px; height: 12px; border-radius: 4px; flex: none; }
+  .clegend .cl b { color: var(--text); font-weight: 600; }
+  .clegend .cl.off { color: var(--muted); white-space: normal; flex-basis: 100%; font-size: 13px; }
   /* your corner: one calm card */
   .ccard { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; display: flex; flex-direction: column; gap: 14px; }
   .ctop { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
@@ -2465,17 +2470,33 @@ function inRange(days) {
 }
 
 /* ---------- clan progress (main page) ---------- */
-// The whole clan added up per day, for the same metrics as the player charts.
+// What the clan gained since the start of the chosen range, stacked per member: every band is one
+// player's own gain (biggest at the bottom), in their own colour (fixed per player, so it never changes with the range).
 let clanChart = null;
+const CLAN_COLORS = ["#338ced", "#e76624", "#00a888", "#d28e05", "#e24d8b", "#0aac23", "#9887ef", "#eb6263"];
+const clanColor = p => CLAN_COLORS[H.players.indexOf(p) % CLAN_COLORS.length];
 function clanValue(day, m) { return H.players.reduce((s, p) => s + (hasData(day, p.slug) ? progressValue(day, p.slug, m) || 0 : 0), 0); }
+// Per player: gain since their first snapshot in the range, carried forward over days without data.
+function clanGains(days, m) {
+  return H.players.map(p => {
+    let base = null, last = 0;
+    const data = days.map(d => {
+      if (hasData(d, p.slug)) { const val = progressValue(d, p.slug, m) || 0;
+        if (val >= 0) { if (base == null) base = val; last = Math.max(0, val - base); } }
+      return last;
+    });
+    return { p, data, total: data.length ? data[data.length - 1] : 0 };
+  });
+}
 function renderClanProgress() {
   const host = $("prog");
   host.hidden = false;
-  host.innerHTML = "<div class='head'><div><h2 id='progTitle'>Clan progress</h2><p>All members added up, per day.</p></div>" + metricSelect("clanMetric") + "</div>" +
-    "<div class='card'><div class='cstats' id='clanStats'></div>" + rangeSeg("clanRange") + "<div class='chartbox'><canvas id='clanChart' role='img' aria-label='Clan total over time'></canvas></div></div>";
+  host.innerHTML = "<div class='head'><div><h2 id='progTitle'>Clan progress</h2><p>What the clan gained in the chosen period, stacked per member.</p></div>" + metricSelect("clanMetric") + "</div>" +
+    "<div class='card'><div class='cstats' id='clanStats'></div>" + rangeSeg("clanRange") +
+    "<div class='chartbox'><canvas id='clanChart' role='img' aria-label='Clan progress per member over time'></canvas></div><div class='clegend' id='clanLegend'></div></div>";
   const sel = $("clanMetric"); setSelect(sel, prefs.clanMetric || "xp");
   const draw = () => {
-    const m = sel.value, days = inRange(H.days), pts = days.map(d => clanValue(d, m)), last = clanValue(H.days[H.days.length - 1], m);
+    const m = sel.value, days = inRange(H.days), last = clanValue(H.days[H.days.length - 1], m);
     const gain = n => { const r = pickRange(n); return r.span ? clanValue(r.e, m) - clanValue(r.s, m) : null; };
     const g7 = gain(7), g30 = gain(30), top = (() => { const r = pickRange(7); if (!r.span) return null;
       return H.players.map(p => ({ p, v: hasData(r.s, p.slug) && hasData(r.e, p.slug) ? progressValue(r.e, p.slug, m) - progressValue(r.s, p.slug, m) : 0 })).sort((a, b) => b.v - a.v)[0]; })();
@@ -2483,14 +2504,24 @@ function renderClanProgress() {
       "<div><small>Last 7 days</small><b class='num gain'>" + (g7 == null ? "–" : "+" + short(g7)) + "</b></div>" +
       "<div><small>Last 30 days</small><b class='num gain'>" + (g30 == null ? "–" : "+" + short(g30)) + "</b></div>" +
       "<div><small>Top this week</small><b>" + (top && top.v > 0 ? nameLink(top.p) + " <span class='gain num' style='font-size:14px'>+" + short(top.v) + "</span>" : "–") + "</b></div>";
+    const rows = clanGains(days, m), on = rows.filter(r => r.total > 0).sort((a, b) => b.total - a.total), off = rows.filter(r => r.total <= 0);
+    $("clanLegend").innerHTML = (on.length ? on.map(r =>
+        "<span class='cl'><i style='background:" + clanColor(r.p) + "'></i>" + nameLink(r.p) + " <b class='num'>+" + short(r.total) + "</b></span>").join("") : "<span class='muted'>No progress in this period yet.</span>") +
+      (on.length && off.length ? "<span class='cl off'>No progress: " + off.map(r => esc(r.p.name)).join(", ") + "</span>" : "");
     if (clanChart) clanChart.destroy();
     if (!window.Chart) return;
     const css = getComputedStyle(document.documentElement), v = n => css.getPropertyValue(n).trim();
+    const unit = metricUnit(m);
     clanChart = new Chart($("clanChart"), { type: "line",
-      data: { labels: days.map(d => niceDate(d.date)), datasets: [{ label: sel.selectedOptions[0].text, data: pts, borderColor: v("--lime"), backgroundColor: "rgba(184,242,92,.12)", fill: true, borderWidth: 2, tension: .25,
-        pointRadius: days.length < 20 ? 4 : 0, pointHoverRadius: 6, pointBackgroundColor: v("--lime") }] },
-      options: { interaction: { mode: "index", intersect: false }, plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => " " + fmt(c.raw) } } },
-        scales: { x: { grid: { display: false }, ticks: { color: v("--muted"), maxRotation: 0, autoSkip: true } }, y: { grid: { color: v("--line") }, ticks: { color: v("--muted"), callback: n => short(n) } } } } });
+      data: { labels: days.map(d => niceDate(d.date)), datasets: on.map((r, i) => ({ label: r.p.name, data: r.data, fill: i ? "-1" : "origin",
+        backgroundColor: clanColor(r.p) + "cc", borderColor: v("--bg"), borderWidth: 1.5, tension: 0,
+        pointRadius: 0, pointHoverRadius: 5, pointHoverBackgroundColor: clanColor(r.p), pointHoverBorderColor: v("--bg"), pointHoverBorderWidth: 2 })) },
+      options: { interaction: { mode: "index", intersect: false }, plugins: { legend: { display: false }, tooltip: {
+          itemSort: (a, b) => b.raw - a.raw, filter: c => c.raw > 0,
+          callbacks: { label: c => " " + c.dataset.label + ": +" + fmt(c.raw), labelColor: c => ({ borderColor: clanColor(on[c.datasetIndex].p), backgroundColor: clanColor(on[c.datasetIndex].p) }),
+            footer: items => items.length ? "Clan: +" + fmt(on.reduce((s, r) => s + r.data[items[0].dataIndex], 0)) + (unit ? " " + unit : "") : "" } } },
+        scales: { x: { grid: { display: false }, ticks: { color: v("--muted"), maxRotation: 0, autoSkip: true } },
+                  y: { stacked: true, beginAtZero: true, grid: { color: v("--line") }, ticks: { color: v("--muted"), callback: n => short(n), precision: 0 } } } } });
   };
   sel.addEventListener("change", () => { prefs.clanMetric = sel.value; savePrefs(); draw(); });
   wireRange("clanRange", draw);
