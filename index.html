@@ -474,6 +474,10 @@
   .stat .v { font: 700 24px var(--display); letter-spacing: -.02em; line-height: 1.15; }
   .stat .s { font-size: 13px; color: var(--text-2); }
   .stat .s .gain { font-weight: 600; }
+  /* player page: all tiles on one row on wide screens */
+  @media (min-width: 1100px) { .stats.prow { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; }
+    .stats.prow .stat { padding: 12px; gap: 9px; flex-direction: column; align-items: flex-start; } .stats.prow .stat .ic { width: 32px; height: 32px; border-radius: 10px; }
+    .stats.prow .stat .ic svg { width: 18px; height: 18px; } .stats.prow .stat .v { font-size: 22px; } }
   @media (max-width: 640px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .stat { padding: 10px 12px; gap: 10px; } .stat .ic { width: 34px; height: 34px; border-radius: 10px; } .stat .ic svg { width: 18px; height: 18px; } .stat .v { font-size: 20px; } .stat .t, .stat .s { font-size: 12px; } .stat.comp { grid-column: 1 / -1; } }
   .pms { display: flex; flex-direction: column; gap: 8px; }
   .pm1[hidden] { display: none; }
@@ -1931,7 +1935,7 @@ function renderPlayerPage(slug) {
   // stat tiles: an icon, the value and the change this week (no ranks: the leaderboards have those)
   const tile = (icon, t, v, sub, cls, href) => "<" + (href ? "a href='" + href + "'" : "div") + " class='stat" + (cls ? " " + cls : "") + "'><span class='ic' aria-hidden='true'>" + icon + "</span>" +
     "<span class='tx'><span class='t'>" + t + "</span><span class='v num'>" + v + "</span>" + (sub ? "<span class='s'>" + sub + "</span>" : "") + "</span></" + (href ? "a" : "div") + ">";
-  html += "<div class='stats'>";
+  html += "<div class='stats prow'>";
   PSTAT.forEach(m => { const g = gain7(slug, m.get);
     html += tile(KPI_ICON[m.id], m.t, m.f(m.get(e, slug)), g > 0 ? gainTxt(g) : "", m.id); });
   const pets = petLog(slug);
