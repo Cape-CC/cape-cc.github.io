@@ -19,7 +19,7 @@ It is hosted on GitHub Pages and updated every hour by a GitHub Action. Not affi
 - `competition.json` holds the current competition, one per calendar month (`name`, `metric`, `month` as `YYYY-MM`; old `start`/`end` files still work). Metrics: `xp`, `skill:<Skill>`, `activity:<Name>`, `raids`, `bosses`, `clogs`, `level`.
 
 ## Drop of the month
-Two cards side by side under the competition podium (top 3 each, best drop per player, as a ranked list; the podium spans the full width; owner's choice, December 2026), for the Dutch calendar month: the rarest drop and the most valuable drop. A drop is a new item or a higher count
+Two cards side by side under the competition podium (top 3 each, as a ranked list; every drop counts, so a player can hold more than one place, but one item per player only once (`dropBest`); "View top 25" folds out the rest; the podium spans the full width; owner's choice, December 2026), for the Dutch calendar month: the rarest drop and the most valuable drop. A drop is a new item or a higher count
 between two TempleOSRS snapshots of a player (so only synced players, and never items from a first sync or from a catch-up sync after 14+ quiet days, `CATCHUP_DAYS`). `fetch_stats.py` (`find_drops`) works these out;
 `history.json` has `drops` (this and last month: `p`, `id`, `d` date, `q`, `n` = 1 in n, `src`, `gp`). Rates come from the OSRS Wiki drop tables
 (`dropsline` bucket), chosen by the item's collection log category: clue items use the casket of that tier, raid purples are the Wiki's per-purple rate
@@ -28,7 +28,7 @@ first seen (untradeables are 0 and only compete for rarest). Both are cached in 
 Until someone gets a drop this month, last month's winners are shown.
 Below them, a Latest pet bar shows the clan's newest pet whatever the month (`latestPet` in `history.json`, kept in `data/drops.json`; it moves on a new
 drop in the `all_pets` or `skilling_pets` category). It was seeded by hand with iron poedie's Skotos, 15 Nov 2026.
-Every drop in a month's top 3 (rarest or most valuable) also gets a gold "Drop of the month" timeline line (`dotmEvents`), so extra copies of an item show up too; the place is the current standing.
+Every drop worth 250K or more (`DROP_LINE_GP`, also an extra copy of an item the player already had) and every drop in a month's top 3 gets a "Drop" timeline line (`dotmEvents`; gold for the top 3 or 10M+): the item with small tags for value, drop rate, "New slot" and the place ("#1 of December", the current standing). New log slots under that are "New log slot" lines with item pictures; a drop with its own line is not repeated there (owner's choice, December 2026).
 
 ## Dry streaks
 How dry a player is on the boss uniques they still miss, worked out in the browser (`dryList` in `index.html`). `DRY_TABLE` lists per boss the hiscores

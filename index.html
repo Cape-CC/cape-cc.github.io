@@ -118,12 +118,15 @@
   .drank li { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-top: 1px solid rgba(255,255,255,.06); min-width: 0; }
   .drank li:first-child { border-top: 0; }
   .drank .md { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font: 700 12px var(--display); color: var(--bg); }
+  .drank .md:not(.m1):not(.m2):not(.m3) { background: rgba(255,255,255,.1); color: var(--text-2); }
+  .drank li[hidden] { display: none; }
+  .dmore { margin: 8px 0 0; font-size: 14px; }
   .drank .md.m1 { background: var(--gold); } .drank .md.m2 { background: var(--silver); } .drank .md.m3 { background: var(--bronze); }
   .drank .w { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.3; }
   .drank .w b { font-size: 15px; color: var(--text); overflow-wrap: anywhere; }
   .drank .w small { font-size: 13px; color: var(--text); overflow-wrap: anywhere; }
   .drank .v { flex: none; white-space: nowrap; font-size: 14px; font-weight: 700; color: var(--gold); }
-  .dstrip { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .dstrip { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
   .dstrip[hidden] { display: none; }
   .dstrip .wide { grid-column: 1 / -1; }
   .dstrip .petbar { padding: 0; border: 0; background: none; }
@@ -378,6 +381,11 @@
   .tl-empty { padding: 16px 8px; color: var(--muted); font-size: 14px; margin: 0; }
   .tl-more { margin: 0 12px 14px; }
   .tl-more[hidden] { display: none; }
+  .ev .tags { display: inline-flex; flex-wrap: wrap; gap: 4px; margin-left: 8px; vertical-align: 1px; }
+  .ev .tag { padding: 1px 7px; border-radius: 6px; font-size: 11.5px; font-weight: 600; line-height: 17px; background: rgba(255,255,255,.07); color: var(--text-2); white-space: nowrap; }
+  .ev .tag.gp { color: var(--gold); background: rgba(242,201,76,.12); }
+  .ev .tag.slot { color: #5fb7f0; background: rgba(95,183,240,.12); }
+  .ev .tag.top { color: var(--bg); background: var(--gold); }
   .ev .more-btn { font-size: inherit; font-weight: 600; color: var(--lime); text-decoration: none; }
   .ev .more-btn:hover { text-decoration: underline; }
   @media (min-width: 1180px) {
@@ -1538,11 +1546,11 @@ const TL_TYPES = {
   xp:      { label: "XP milestone",   c: "var(--lime)",   f: "levels" },
   boss:    { label: "Boss kills",     c: "#e0795a",       f: "bosses" },
   raid:    { label: "Raids",          c: "#b18cf0",       f: "raids" },
-  clog:    { label: "Collection log", c: "#5fb7f0",       f: "clog" },
+  clog:    { label: "New log slot",   c: "#5fb7f0",       f: "clog" },
   drop:    { label: "Notable drop",   c: "var(--gold)",   f: "clog" },
   dry:     { label: "Finally!",       c: "#e0795a",       f: "clog" },
   lucky:   { label: "Lucky!",         c: "var(--gold)",   f: "clog" },
-  dotm:    { label: "Drop of the month", c: "var(--gold)", f: "clog" },
+  dotm:    { label: "Drop",           c: "var(--gold)",   f: "clog" },
   clue:    { label: "Clue scrolls",   c: "#e8b36a",       f: "bosses" },
   pass:    { label: "Overtake",       c: "var(--silver)", f: "clan" },
   comp:    { label: "Competition",    c: "var(--gold)",   f: "clan" },
@@ -1645,23 +1653,38 @@ function compEvents(i, when, add) {
     if (now) add(when, now, "comp", "<b>won " + name + "</b>", true);
   } else if (now && now !== before) add(when, now, "comp", "took the lead in <b>" + name + "</b>");
 }
-// Drop of the month: every drop in a month's top 3 (rarest or most valuable) gets its own line, also when it is an
-// extra copy of an item the player already had (those never show up as a new log slot). The place is today's standing.
+// Drops: one line per drop worth DROP_LINE_GP or more, also an extra copy of an item the player already had
+// (those never show up as a new log slot), plus every drop in a month's top 3 (rarest or most valuable).
+// Value and rarity sit in small tags behind the item; the place is today's standing.
+const DROP_LINE_GP = 250000;
 let dotmShown = new Set();
 function dotmEvents(add) {
   dotmShown = new Set();
-  const drops = H.drops || [], ord = ["#1", "#2", "#3"];
+  const drops = H.drops || [], places = new Map();
   [...new Set(drops.map(d => String(d.d).slice(0, 7)))].forEach(ym => {
-    const list = drops.filter(d => String(d.d).slice(0, 7) === ym), places = new Map();
+    const list = drops.filter(d => String(d.d).slice(0, 7) === ym);
     [["n", "rarest"], ["gp", "most valuable"]].forEach(([key, what]) => dropBest(list, key).slice(0, 3).forEach((d, i) => {
-      if (!places.has(d)) places.set(d, []); places.get(d).push(ord[i] + " " + what); }));
-    places.forEach((pl, d) => {
-      const p = H.players.find(q => q.slug === d.p); if (!p) return;
-      dotmShown.add(d.p + "|" + d.d + "|" + d.id);
-      const info = [d.n ? "1/" + fmt(d.n) : "", d.gp ? gpShort(d.gp) + " gp" : ""].filter(Boolean).join(" · ");
-      add(d.d, p, "dotm", "got " + wikiIcon(d.id, "xs") + "<b>" + (d.q > 1 ? d.q + " × " : "") + esc(itemName(d.id)) + "</b>" + (info ? " <span class='muted'>(" + info + ")</span>" : "") +
-        ", " + listText(pl) + " drop of " + esc(monthName(ym)), true);
-    });
+      if (!places.has(d)) places.set(d, []); places.get(d).push({ i: i + 1, what, ym }); }));
+  });
+  drops.forEach(d => {
+    const pl = places.get(d) || [];
+    if (!pl.length && !(d.gp >= DROP_LINE_GP)) return;
+    const p = H.players.find(q => q.slug === d.p); if (!p) return;
+    const key = d.p + "|" + d.d + "|" + d.id, c = (H.clogs || {})[d.p], it = c && c.items && c.items[d.id];
+    dotmShown.add(key);
+    // A new log slot: Temple dates an item on the day the player first got it.
+    const fresh = !!it && it[1] === d.d && !(H.drops || []).some(x => x !== d && x.p === d.p && x.id === d.id && x.d < d.d);
+    const tags = [];
+    if (d.gp) tags.push("<span class='tag gp' title='" + (d.q > 1 ? d.q + " × " + fmt(d.gp) + " gp" : fmt(d.gp) + " gp") + "'>" + gpShort(d.gp * d.q) + "</span>");
+    if (d.n) tags.push("<span class='tag' title='Drop rate" + (d.src ? " from " + esc(d.src) : "") + "'>1/" + fmt(d.n) + "</span>");
+    if (fresh) tags.push("<span class='tag slot'>New slot</span>");
+    if (pl.length) {
+      const m = MONTHS[Number(pl[0].ym.slice(5)) - 1];
+      const same = pl.length === 2 && pl[0].i === pl[1].i;
+      tags.push("<span class='tag top'>#" + (same ? pl[0].i + " of " + m : pl.map(x => "#" + x.i + " " + (x.what === "rarest" ? "rarest" : "valuable")).join(" · ").slice(1) + " · " + m) + "</span>");
+    }
+    add(d.d, p, "dotm", wikiIcon(d.id, "xs") + "<b>" + (d.q > 1 ? d.q + " × " : "") + esc(itemName(d.id)) + "</b><span class='tags'>" + tags.join("") + "</span>",
+      pl.length > 0 || d.gp * d.q >= 1e7);
   });
 }
 // TempleOSRS collection log: real drop dates. Notable drops (pets, rare items) get their own line.
@@ -1681,19 +1704,20 @@ function templeEvents(add) {
     const skip = date => (c.since && date <= c.since) || (c.catchup || []).includes(date);
     Object.entries(byDate).forEach(([date, ids]) => {
       if (date === first || ids.length >= 60 || skip(date) || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return;
-      perDay[date] = ids.map(id => "<b>" + esc(names[id] || ("item " + id)) + "</b>");
+      const left = ids.filter(id => !dotmShown.has(slug + "|" + date + "|" + id));
+      if (left.length) perDay[date] = left.map(id => wikiIcon(id, "xs") + "<b>" + esc(names[id] || ("item " + id)) + "</b>");
     });
     c.recent.forEach(r => {
       const date = String(r.date || "").slice(0, 10), item = esc(names[r.id] || ("item " + r.id));
       if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || skip(date)) return;
       if (dotmShown.has(slug + "|" + date + "|" + r.id)) return;  // already a Drop of the month line
-      if (r.notable) { add(date, p, "drop", "got <b>" + item + "</b>", true); }
-      else (perDay[date] = perDay[date] || []).push("<b>" + item + "</b>");
+      if (r.notable) { add(date, p, "drop", wikiIcon(r.id, "xs") + "<b>" + item + "</b>", true); }
+      else (perDay[date] = perDay[date] || []).push(wikiIcon(r.id, "xs") + "<b>" + item + "</b>");
     });
     Object.entries(perDay).forEach(([date, items]) =>
-      add(date, p, "clog", "added " + (items.length > 4
+      add(date, p, "clog", (items.length > 4
         ? items.slice(0, 3).join(", ") + "<span class='more-items' hidden>, " + listText(items.slice(3)) + "</span> <button type='button' class='linkbtn more-btn' aria-expanded='false' data-n='" + (items.length - 3) + "'>and " + (items.length - 3) + " more</button>"
-        : listText(items)) + " to their collection log"));
+        : listText(items))));
   });
 }
 function tlLabel(date) {
@@ -1801,9 +1825,10 @@ const firstDay = slug => H.days.find(d => hasData(d, slug)) || null;
 function gain7(slug, get) { const r = playerRange(slug, 7); return r ? get(r.e, slug) - get(r.s, slug) : null; }
 const gainTxt = g => g > 0 ? "<span class='gain'>+" + short(g) + "</span> this week" : g === 0 ? "no change" : "";
 // Best drop per player in a list of drops, by key ("n" = rarity, "gp" = value), best first.
+// Top drops of a list: every drop counts (a player can hold more than one place), but one item of a player only once.
 function dropBest(list, key) {
   const best = {};
-  list.filter(d => d[key] > 0).forEach(d => { const b = best[d.p]; if (!b || d[key] > b[key] || (d[key] === b[key] && d.d < b.d)) best[d.p] = d; });
+  list.filter(d => d[key] > 0).forEach(d => { const k = d.p + "|" + d.id, b = best[k]; if (!b || d[key] > b[key] || (d[key] === b[key] && d.d < b.d)) best[k] = d; });
   return Object.values(best).sort((a, b) => b[key] - a[key] || a.d.localeCompare(b.d));
 }
 const dropsIn = ym => (H.drops || []).filter(d => String(d.d).slice(0, 7) === ym);
@@ -2924,7 +2949,6 @@ function renderDropOfMonth() {
   if (!list.length && drops.some(d => d.d.slice(0, 7) === prevYm)) { month = prevYm; list = drops.filter(d => d.d.slice(0, 7) === prevYm); }
   const player = slug => H.players.find(q => q.slug === slug) || { slug, name: slug };
   const item = d => (H.clogNames || {})[d.id] || ("Item " + d.id);
-  const top3 = key => dropBest(list, key).slice(0, 3);
   // Latest pet: the clan's newest pet whatever the month, with the date it dropped.
   const lp = H.latestPet;
   const petHtml = lp ? (() => {
@@ -2937,8 +2961,10 @@ function renderDropOfMonth() {
   const head = (t, small, id) => "<div class='dotm-h'><span" + (id ? " id='" + id + "'" : "") + ">" + t + "</span><small>" + (small || "") + "</small></div>";
   const none = "<p class='none'>No rare or valuable drops yet this month. The first one lands here.</p>";
   // Under the podium: the two Drop of the month lists side by side, then the Latest pet as a bar.
-  const rank = (key, value) => { const t = top3(key);
-    return t.length ? "<ol class='drank'>" + t.map((d, i) => "<li><span class='md m" + (i + 1) + "'>" + (i + 1) + "</span><span class='w'><b>" + nameLink(player(d.p)) + "</b><small>" + wikiIcon(d.id, "xs") + esc(item(d)) + "</small></span><span class='v num'>" + value(d) + "</span></li>").join("") + "</ol>"
+  // Top 3 per list; "View top 25" folds out the rest of the month (places 4+ get a plain number).
+  const rank = (key, value) => { const t = dropBest(list, key).slice(0, 25);
+    return t.length ? "<ol class='drank'>" + t.map((d, i) => "<li" + (i >= 3 ? " class='more' hidden" : "") + "><span class='md m" + (i + 1) + "'>" + (i + 1) + "</span><span class='w'><b>" + nameLink(player(d.p)) + "</b><small>" + wikiIcon(d.id, "xs") + esc(item(d)) + (d.q > 1 ? " <span class='muted'>×" + d.q + "</span>" : "") + "</small></span><span class='v num'>" + value(d) + "</span></li>").join("") + "</ol>" +
+      (t.length > 3 ? "<p class='dmore'><button type='button' class='linkbtn' aria-expanded='false' data-n='" + t.length + "'>View top " + t.length + "</button></p>" : "")
       : "<p class='none'>No drops yet.</p>"; };
   box.hidden = true; box.innerHTML = "";
   $("stage").classList.add("solo");
@@ -2947,6 +2973,11 @@ function renderDropOfMonth() {
         "<div class='dpanel'>" + head("Most valuable drop", mName) + rank("gp", d => gpShort(d.gp) + " gp") + "</div>"
       : "<div class='dpanel wide'>" + head("Drop of the month", mName) + none + "</div>") +
     (petHtml ? "<div class='dpanel wide petbar'>" + petHtml.replace("<h3>Latest pet</h3>", "").replace("<div class='t'>", "<div class='t'><small class='lbl'>Latest pet</small>") + "</div>" : "");
+  $("dstrip").querySelectorAll(".dmore button").forEach(b => b.addEventListener("click", () => {
+    const open = b.getAttribute("aria-expanded") !== "true";
+    b.closest(".dpanel").querySelectorAll(".drank li.more").forEach(li => li.hidden = !open);
+    b.setAttribute("aria-expanded", String(open)); b.textContent = open ? "Show top 3" : "View top " + b.dataset.n;
+  }));
   $("dstrip").hidden = false;
   $("stage").hidden = false;
 }
