@@ -1,4 +1,5 @@
 [
+  { "date": "2026-12-06", "text": "On the Players page each member now has the picture of the boss they killed most.", "pr": 54 },
   { "date": "2026-12-06", "text": "The top of the home page is tidier: the podium uses the full width, with the rarest and most valuable drops side by side and the latest pet underneath.", "pr": 55 },
   { "date": "2026-12-06", "text": "Less text everywhere: explanations now show when you hover a heading, and the Hall of fame shows the skill or boss of each month's competition.", "pr": 55 },
   { "date": "2026-12-06", "text": "The compare page now looks like the player pages, with stat tiles, both players' pets and skills in the in-game order.", "pr": 53 },
