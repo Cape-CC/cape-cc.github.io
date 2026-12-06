@@ -640,6 +640,14 @@
   .bl-a, .bl-b, .bl-s { font-weight: 700; font-size: 11px; min-width: 26px; padding: 2px 6px; border-radius: 999px; text-align: center; line-height: 1.3; }
   .bl-a { color: var(--pa); background: color-mix(in srgb, var(--pa) 14%, transparent); } .bl-b { color: var(--pb); background: color-mix(in srgb, var(--pb) 14%, transparent); }
   .bl-s { color: var(--lime); background: rgba(184,242,92,.12); }
+  .clogbox { margin-top: 12px; display: flex; flex-direction: column; gap: 16px; } .clogbox[hidden] { display: none; }
+  .catab h4 { margin: 0 0 8px; font: 600 12px var(--display); letter-spacing: .08em; text-transform: uppercase; color: var(--gold); }
+  .cath { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; border-top: 1px solid var(--line); font-size: 14px; color: var(--text-2); cursor: pointer; border-radius: 8px; transition: background .15s; }
+  .catab .cat:first-of-type .cath { border-top: 0; }
+  .cath:hover, .cath:focus-visible, .cath.open { background: rgba(255,255,255,.05); color: var(--text); outline: none; }
+  .cath small { color: var(--muted); font-weight: 600; font-size: 13px; } .cath i { font-style: normal; display: inline-block; margin-left: 6px; transition: transform .15s; }
+  .cath.open i { transform: rotate(90deg); } .cath.open { border-radius: 8px 8px 0 0; }
+  .catab .bl-grid { background: rgba(255,255,255,.03); padding: 8px; border-radius: 0 0 8px 8px; } .catab .bl-grid[hidden] { display: none; }
   .bl-leg { display: flex; justify-content: flex-end; gap: 14px; margin: 0 2px 8px; font-size: 12px; color: var(--text-2); }
   .bl-leg .k { display: inline-flex; align-items: center; gap: 6px; } .bl-leg i { width: 8px; height: 8px; border-radius: 50%; }
   .bl-leg .a i { background: var(--pa); } .bl-leg .b i { background: var(--pb); } .bl-leg small { color: var(--muted); }
@@ -2568,7 +2576,8 @@ function bossCat(name) {
   const raw = name.replace(/\s*(:|-)\s*(hard|expert|entry|challenge|corrupted)?\s*mode$/i, "");
   if (BOSS_CAT[raw]) return BOSS_CAT[raw];
   const sl = raw.toLowerCase().replace(/['’]/g, "").replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
-  const tries = [sl, sl.replace(/^the_/, ""), "the_" + sl];
+  const sl2 = raw.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");  // Kree'Arra -> kree_arra
+  const tries = [sl, sl2, sl.replace(/^the_/, ""), "the_" + sl];
   return tries.find(t => clogCats.has(t)) || [...clogCats].find(c => c.startsWith(sl + "_and_")) || tries[1];
 }
 function bossLogHtml(name, A, B) {
@@ -2640,8 +2649,43 @@ function clogCard(slug) {
     (latest.length ? "" : "<p class='empty-note'>First sync on " + esc(niceDate(ser[0].date)) + " with " + fmt(ser[0].total) + " items. New items show up here as they come in.</p>") +
     (latest.length ? "<span class='subhead'>Latest additions</span><div class='clogs'>" + latest.map(x => { const pet = isPetId(slug, x.id);
       return "<div class='clog" + (pet ? " pet" : "") + "' title='" + esc(itemName(x.id) + (pet ? " (pet)" : "")) + "'>" + wikiIcon(x.id) +
-      "<span><b>" + esc(itemName(x.id)) + "</b><small>" + (pet ? "<span class='pettag'>Pet</span> · " : "") + esc(niceDate(x.date)) + "</small></span></div>"; }).join("") + "</div>" : "") + "</article>";
+      "<span><b>" + esc(itemName(x.id)) + "</b><small>" + (pet ? "<span class='pettag'>Pet</span> · " : "") + esc(niceDate(x.date)) + "</small></span></div>"; }).join("") + "</div>" : "") +
+    clogAllHtml(slug) + "</article>";
 }
+// "View all": every log item the player has, grouped like the in-game log (Clues, Minigames, Other) and per TempleOSRS
+// category. Boss and raid categories are left out (they open under Bosses and raids), and so are pets (Pet log).
+const CLOG_MINIGAMES = new Set(["barbarian_assault", "brimhaven_agility_arena", "castle_wars", "fishing_trawler", "giants_foundry", "gnome_restaurant",
+  "guardians_of_the_rift", "hallowed_sepulchre", "last_man_standing", "magic_training_arena", "mahogany_homes", "mastering_mixology", "pest_control",
+  "rogues_den", "shades_of_mortton", "soul_wars", "temple_trekking", "tithe_farm", "trouble_brewing", "volcanic_mine", "vale_totems", "barracuda_trials"]);
+const CLOG_NAME = { rogues_den: "Rogues' Den", gloughs_experiments: "Glough's Experiments", tzhaar: "TzHaar", my_notes: "My Notes", gilded: "Gilded",
+  shared_treasure_trail_rewards: "Shared Treasure Trail Rewards", the_fractured_archive: "The Fractured Archive" };
+const clogCatName = c => CLOG_NAME[c] || c.split("_").map((w, i) => i && /^(of|the|and)$/.test(w) ? w : w[0].toUpperCase() + w.slice(1)).join(" ");
+function clogAllHtml(slug) {
+  const c = (H.clogs || {})[slug]; if (!c || !c.items) return "";
+  const bossC = new Set(); H.days.forEach(d => Object.values(d.p).forEach(x => Object.keys(x.act || {}).forEach(n => isBoss(n) && bossC.add(bossCat(n)))));
+  const groups = {};
+  Object.entries(c.items).forEach(([id, v]) => { const cat = v[2] || "miscellaneous";
+    if (bossC.has(cat) || /pets$/.test(cat)) return; (groups[cat] = groups[cat] || []).push({ id, q: v[0] }); });
+  const tabOf = cat => /treasure_trail|scroll_cases|^gilded$/.test(cat) ? "Clues" : CLOG_MINIGAMES.has(cat) ? "Minigames" : "Other";
+  const tabs = { Clues: [], Minigames: [], Other: [] };
+  Object.keys(groups).sort((x, y) => clogCatName(x).localeCompare(clogCatName(y))).forEach(cat => tabs[tabOf(cat)].push(cat));
+  const n = Object.values(groups).reduce((t, l) => t + l.length, 0); if (!n) return "";
+  const body = Object.entries(tabs).filter(([, l]) => l.length).map(([t, l]) => "<div class='catab'><h4>" + t + "</h4>" + l.map(cat =>
+    "<div class='cat'><div class='cath' role='button' tabindex='0' aria-expanded='false'><span>" + esc(clogCatName(cat)) + "</span><small>" + groups[cat].length + " <i>›</i></small></div><div class='bl-grid' hidden>" +
+    groups[cat].sort((x, y) => itemName(x.id).localeCompare(itemName(y.id))).map(it => "<div class='bl-it' title='" + esc(itemName(it.id)) + "'><span class='pic'>" + wikiIcon(it.id, "sm") +
+      "</span><b>" + esc(itemName(it.id)) + "</b><span class='bl-s'>" + fmt(it.q || 1) + "</span></div>").join("") + "</div></div>").join("") + "</div>").join("");
+  return "<p class='bfoot' style='margin-top:10px'><button type='button' class='linkbtn clogall' aria-expanded='false' data-label='View all " + fmt(n) + "'>View all " + fmt(n) + "</button></p><div class='clogbox' hidden>" + body + "</div>";
+}
+document.addEventListener("click", ev => { const b = ev.target.closest(".clogall"); if (!b) return;
+  const box = b.parentElement.nextElementSibling, open = box.hidden; box.hidden = !open; b.setAttribute("aria-expanded", String(open));
+  b.textContent = open ? "Show less" : b.dataset.label; });
+// one category open at a time inside "View all"
+document.addEventListener("click", ev => { const h = ev.target.closest(".clogbox .cath"); if (!h) return;
+  const grid = h.nextElementSibling, open = grid.hidden, top0 = h.getBoundingClientRect().top;
+  h.closest(".clogbox").querySelectorAll(".cath.open").forEach(o => { if (o !== h) { o.classList.remove("open"); o.setAttribute("aria-expanded", "false"); o.nextElementSibling.hidden = true; } });
+  grid.hidden = !open; h.classList.toggle("open", open); h.setAttribute("aria-expanded", String(open));
+  const dy = h.getBoundingClientRect().top - top0; if (Math.abs(dy) > 1) window.scrollBy({ top: dy, behavior: "instant" }); });
+document.addEventListener("keydown", ev => { if ((ev.key === "Enter" || ev.key === " ") && ev.target.matches && ev.target.matches(".clogbox .cath")) { ev.preventDefault(); ev.target.click(); } });
 
 /* ---------- pet log ---------- */
 // Every pet in the game, from the OSRS Wiki "Pet" page (December 2026), in three groups. A player's pets are found by
