@@ -2512,8 +2512,8 @@ function petCard(slug) {
   const missing = PETS.map(([g, names]) => [g, names.filter(n => !have.has(petKey(n)))]).filter(g => g[1].length);
   const nMiss = missing.reduce((n, g) => n + g[1].length, 0);
   return "<article class='card petlog'><div class='ch'><h3>Pet log</h3><span class='muted' style='font-size:13px'>" + mine.length + " of " + PET_TOTAL + " pets · TempleOSRS</span></div>" +
-    (mine.length ? "<div class='pets'>" + mine.map(x => "<div class='petc' title='" + esc(x.name) + "'><span class='pic'>" + (wikiIcon(x.id) || PAW) + "</span><span><b>" + esc(x.name) + (x.count > 1 ? " <em>×" + x.count + "</em>" : "") + "</b><small>" +
-      (x.date ? esc(niceDate(x.date)) : "before tracking") + "</small></span></div>").join("") + "</div>"
+    (mine.length ? "<div class='pets'>" + mine.map(x => "<div class='petc' title='" + esc(x.name) + "'><span class='pic'>" + (wikiIcon(x.id) || PAW) + "</span><span><b>" + esc(x.name) + (x.count > 1 ? " <em>×" + x.count + "</em>" : "") + "</b>" +
+      (x.date ? "<small>" + esc(niceDate(x.date)) + "</small>" : "") + "</span></div>").join("") + "</div>"
       : "<p class='empty-note'>No pets yet. The first one is always the best one.</p>") +
     "<details class='petmiss'><summary>Still missing (" + nMiss + ")</summary>" + missing.map(([g, names]) => "<span class='subhead'>" + esc(g) + "</span><div class='petgrid'>" +
       names.map(n => "<span class='pm' title='" + esc(n) + "'><img class='wicon' src='" + wikiFile(PET_FILE[n] || n) + "' alt='' loading='lazy' referrerpolicy='no-referrer' onerror='this.remove()'><small>" + esc(n) + "</small></span>").join("") + "</div>").join("") +
