@@ -421,6 +421,7 @@
   .syncbadge.old { color: #e8b36a; border-color: rgba(232,179,106,.45); background: rgba(232,179,106,.1); }
   .syncbadge.ok { color: var(--teal); border-color: rgba(54,211,194,.4); background: rgba(54,211,194,.08); }
   .card .legend { color: var(--muted); font-size: 13px; margin: 0; }
+  .tip[title] { cursor: help; }
   .card .legend .sync { margin-left: 0; margin-right: 4px; }
   .card .legend .sync + .sync, .card .legend span + .sync { margin-left: 8px; }
   .row .who { display: flex; align-items: center; min-width: 0; }
@@ -800,7 +801,7 @@
 <div class="layout">
 <aside class="tl" id="timeline" aria-labelledby="tlTitle">
   <div class="tl-head">
-    <div><h2 id="tlTitle">Clan timeline<span class="newpill" id="tlNew" hidden></span></h2><p>Level-ups, kills, drops and more, newest first.</p></div>
+    <div><h2 id="tlTitle" class="tip" title="Level-ups, kills, drops and more, newest first">Clan timeline<span class="newpill" id="tlNew" hidden></span></h2></div>
     <div class="chips" id="tlFilters" role="group" aria-label="Show in the timeline"></div>
   </div>
   <ol class="tl-list" id="tlList"><li class="tl-empty">Loading…</li></ol>
@@ -822,7 +823,7 @@
   <section class="msec" id="milestones" aria-labelledby="msTitle" hidden></section>
 
   <section id="luck" aria-labelledby="luckTitle" hidden>
-    <div class="head"><div><h2 id="luckTitle">Luck</h2><p>Who is still waiting for a drop, and who got it early.</p></div>
+    <div class="head"><div><h2 id="luckTitle" class="tip" title="Who is still waiting for a drop, and who got it early">Luck</h2></div>
       <div class="seg luckseg" role="group" aria-label="Show" id="luckSeg"><button type="button" data-l="dry" aria-pressed="true">Driest</button><button type="button" data-l="luck" aria-pressed="false">Luckiest</button></div></div>
     <div class="drypair" data-show="dry"><article class="card dryboard" id="dryBoard" aria-label="Driest of the clan" hidden></article><article class="card dryboard" id="luckBoard" aria-label="Luckiest of the clan" hidden></article></div>
   </section>
@@ -1026,15 +1027,14 @@ function renderBoards() {
   writeHash();
   const r = pickRange(state.period);
   $("sub").textContent = state.view === "total"
-    ? "All-time totals from the snapshot of " + niceDate(r.e.date) + "."
+    ? "Totals on " + niceDate(r.e.date)
     : r.since
       ? (Date.parse(H.updated || 0) - Date.parse(r.since) < 23 * 36e5
-          ? "Gains since " + niceDate(dutchDate(r.since)) + ", " + niceTime(r.since) + " (all data so far)."
-          : "Gains over the last 24 hours.")
+          ? "Since " + niceDate(dutchDate(r.since)) + ", " + niceTime(r.since)
+          : "Last 24 hours")
     : r.span === 0
-      ? "Only one snapshot so far (" + niceDate(r.e.date) + "). Gains show up after the next update."
-      : "Gains from " + niceDate(r.s.date) + " to " + niceDate(r.e.date) + " (" + r.span + (r.span === 1 ? " day" : " days") +
-        (r.span < state.period ? ", all data so far" : "") + ").";
+      ? "Only one snapshot so far"
+      : niceDate(r.s.date) + " – " + niceDate(r.e.date);
   // All boards at once: a small card per board with the top 3; "Show all" opens the rest of that board.
   const host = $("boardGrid"); host.innerHTML = "";
   boardOrder().forEach(b => host.appendChild(renderBoard(b, r)));
@@ -1053,7 +1053,7 @@ function renderBoard(b, r) {
 
   const card = document.createElement("article"); card.className = "card";
   const sub = b.fixed ? b.what + ", current" : useDelta ? b.gained || b.what + " gained" : b.what + ", all-time";
-  card.innerHTML = "<div class='card-top'><div><h3>" + esc(b.title) + "</h3><div class='what'>" + esc(sub) + "</div></div>" +
+  card.innerHTML = "<div class='card-top'><div><h3 class='tip' title='" + esc(sub) + "'>" + esc(b.title) + "</h3></div>" +
     "<div class='tools'><span class='crown" + (holders.length ? "" : " none") + "' title='" + esc(holders.join(" & ")) + "'>" +
     (holders.length ? "Crown: " + esc(holders.join(" & ")) : "No crown yet") + "</span>" +
     "<button type='button' class='star' aria-pressed='" + fav + "' title='" + (fav ? "Unpin" : "Pin to the top") + "' aria-label='" + (fav ? "Unpin " : "Pin ") + esc(b.title) + "'>" + (fav ? "★" : "☆") + "</button></div></div>";
@@ -1104,7 +1104,7 @@ function renderBoard(b, r) {
   const foot = [];
   const open = !!boardsOpen[b.id];
   if (extra) foot.push("<button type='button' class='linkbtn more' aria-expanded='" + open + "'>" + (open ? "Show less" : "Show all " + live.length) + "</button>");
-  if (!live.length) foot.push("<span>" + (useDelta ? "Nothing gained yet in this period." : "Nothing here yet.") + "</span>");
+  if (!live.length) foot.push("<span>Nothing yet.</span>");
   if (foot.length) {
     card.insertAdjacentHTML("beforeend", "<p class='bfoot'>" + foot.join("") + "</p>");
     const mb = card.querySelector(".bfoot .more");
@@ -1112,7 +1112,7 @@ function renderBoard(b, r) {
       mb.textContent = o ? "Show less" : "Show all " + live.length; mb.setAttribute("aria-expanded", String(o)); });
   }
   if (b.id === "clogs" && H.players.some(p => syncInfo(p.slug).k !== "ok"))
-    card.insertAdjacentHTML("beforeend", "<p class='legend'>" + syncIcon(null, "none") + "not synced with TempleOSRS " + syncIcon(null, "old") + "no sync in 30+ days. Their new drops don't count for Drop of the month.</p>");
+    card.insertAdjacentHTML("beforeend", "<p class='legend tip' title='Not synced with TempleOSRS, or no sync in 30+ days. Their new drops don&#39;t count for Drop of the month.'>" + syncIcon(null, "none") + "not synced " + syncIcon(null, "old") + "30+ days</p>");
   return card;
 }
 
@@ -1237,7 +1237,7 @@ function renderTraining() {
   }).filter(Boolean).sort((a, b) => mode === "lv" ? b.l - a.l || b.x - a.x : b.x - a.x);
   host.hidden = false;
   const span = per === 1 ? "last 24 hours" : "last " + per + " days";
-  host.innerHTML = "<div class='head'><div><h2 id='trTitle'>What have members been training?</h2><p>Top skill per member, " + span + ".</p></div>" +
+  host.innerHTML = "<div class='head'><div><h2 id='trTitle' class='tip' title='Top skill per member'>What have members been training?</h2><p>" + span[0].toUpperCase() + span.slice(1) + "</p></div>" +
     "<div class='seg small' role='group' aria-label='Show' id='trSeg'><button type='button' data-m='xp' aria-pressed='" + (mode === "xp") + "'>XP</button><button type='button' data-m='lv' aria-pressed='" + (mode === "lv") + "'>Levels</button></div></div>" +
     (rows.length ? "<div class='trgrid'>" + rows.map(x => "<a class='trcard" + rowMark(x.p.slug) + "' href='#player/" + esc(x.p.slug) + "'>" +
         "<b class='trn'>" + nameHtml(x.p) + "</b><span class='trs'>" + topicIcon(x.k, "md") + "<span class='trsk'>" + esc(x.k) + "</span>" +
@@ -2121,7 +2121,7 @@ function renderDryBoard() {
   H.players.forEach(p => { const l = dryList(p.slug); if (l) l.forEach(d => all.push({ d, p })); else off.push(p.name); });
   all.sort((a, b) => b.d.x - a.d.x);
   host.hidden = !all.length && !Object.keys(H.clogs || {}).length;
-  host.innerHTML = "<div class='card-top'><div><h3>Driest of " + esc(H.clan || "Cape CC") + "</h3><div class='what'>Uniques still missing, against the kill count</div></div></div>" +
+  host.innerHTML = "<div class='card-top'><div><h3 class='tip' title='Uniques still missing, against the kill count'>Driest of " + esc(H.clan || "Cape CC") + "</h3></div></div>" +
     (all.length ? clanTop(all.map(x => dryRow(x.d, x.p))) : "<p class='empty-note'>No dry streaks yet.</p>") +
     dryInfo(null, off.length ? "Not counted (no recent TempleOSRS sync): " + esc(listText(off)) + "." : "");
 }
@@ -2189,7 +2189,7 @@ function renderLuckBoard() {
     $("luckSeg").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
     document.querySelector("#luck .drypair").dataset.show = b.dataset.l;
   });
-  host.innerHTML = "<div class='card-top'><div><h3>Luckiest of " + esc(H.clan || "Cape CC") + "</h3><div class='what'>Uniques above the rate, against the kill count</div></div></div>" +
+  host.innerHTML = "<div class='card-top'><div><h3 class='tip' title='Uniques above the rate, against the kill count'>Luckiest of " + esc(H.clan || "Cape CC") + "</h3></div></div>" +
     (all.length ? clanTop(all.map(x => luckRow(x.d, x.p))) : "<p class='empty-note'>No lucky drops yet.</p>");
 }
 // Timeline: a tracked unique that dropped very early, at most a tenth of the rate (only 1 in 10 players gets it that fast).
@@ -2352,7 +2352,7 @@ function renderPlayersPage() {
       "<span class='who'><span class='nm'>" + helm(p.type) + "<span>" + esc(p.name) + "</span>" + syncIcon(p.slug) + "</span><span class='ty'>" + esc(TYPE_LABEL[p.type] || "Main") + (p.slug === me ? " · you" : "") + medals + "</span></span>" +
       (e ? "<span class='lvl'><b class='num'>" + fmt(lv(e, p.slug, "Overall")) + "</b><small>total level</small></span>" : "") + "<span class='chev' aria-hidden='true'>›</span></a>";
   }).join("");
-  $("pageIn").innerHTML = backLink + "<div class='head' style='margin:0'><div><h1 style='font-size:clamp(34px,5vw,52px);letter-spacing:-.03em'>Players</h1><p>" + H.players.length + " clan members. Pick one for their page, or put two side by side.</p></div>" +
+  $("pageIn").innerHTML = backLink + "<div class='head' style='margin:0'><div><h1 style='font-size:clamp(34px,5vw,52px);letter-spacing:-.03em'>Players</h1><p>" + H.players.length + " members</p></div>" +
     "<div style='display:flex;gap:10px;flex-wrap:wrap'><a class='btn slim' href='#compare'>Compare two players</a><a class='btn slim' href='#archive'>Hall of fame</a></div></div><div class='roster'>" + cards + "</div>";
 }
 
@@ -2590,7 +2590,7 @@ function renderMilestones() {
   const host = $("milestones"), ms = milestones(), rec = recentAchievements();
   if (!ms.each.length) { host.hidden = true; return; }
   host.hidden = false;
-  host.innerHTML = "<div class='head'><div><h2 id='msTitle'>Coming up</h2><p>" + (ms.anyPace ? "Everyone's next milestone, nearest first, at the current pace." : "Everyone's next milestone. Expected dates appear after a few days of history.") + "</p></div></div>" +
+  host.innerHTML = "<div class='head'><div><h2 id='msTitle' class='tip' title='" + (ms.anyPace ? "Everyone&#39;s next milestone, nearest first, at the current pace" : "Everyone&#39;s next milestone. Expected dates appear after a few days of history") + "'>Coming up</h2></div></div>" +
     "<div class='mscards'>" + ms.each.map(msCard).join("") + "</div>" +
     (ms.extra.length ? "<h3 class='msh'>Also coming up</h3><div class='mscards'>" + ms.extra.map(msCard).join("") + "</div>" : "") +
     (rec.length ? "<div class='msrec'><span class='t'>Recently reached</span>" + rec.map(r => "<span>" + nameLink(r.p, "<b>" + nameHtml(r.p) + "</b>") + " " + esc(r.text) + " <span class='muted'>· " + niceDate(r.date) + "</span></span>").join("") + "</div>" : "");
@@ -2637,7 +2637,7 @@ function clanGains(days, m) {
 function renderClanProgress() {
   const host = $("prog");
   host.hidden = false;
-  host.innerHTML = "<div class='head'><div><h2 id='progTitle'>Clan progress</h2><p>What the clan gained in the chosen period, per member. Tap or click a band to open that player.</p></div>" + metricSelect("clanMetric") + "</div>" +
+  host.innerHTML = "<div class='head'><div><h2 id='progTitle' class='tip' title='What the clan gained in the chosen period, per member. Click a band to open that player.'>Clan progress</h2></div>" + metricSelect("clanMetric") + "</div>" +
     "<div class='card'><div class='cstats' id='clanStats'></div>" + rangeSeg("clanRange") +
     "<div class='chartbox'><canvas id='clanChart' role='img' aria-label='Clan progress per member over time'></canvas></div><div class='clegend' id='clanLegend'></div></div>";
   const sel = $("clanMetric"); setSelect(sel, prefs.clanMetric || "xp");

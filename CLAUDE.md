@@ -86,6 +86,7 @@ The timeline puts a change on the day of the snapshot that first shows it. A mon
 - Header menu: Home, Timeline, Players, Compare, Hall of fame (pages only, no section links). Feedback is a speech-bubble button next to My settings (owner's choice, December 2026), plus a footer link. On 901–1199px the "I am" word is hidden so the header stays on one row.
 - Order: competition hero (an empty Drop of the month is one short line), Leaderboards, What have members been training?, Coming up, Luck, Clan progress. Clan pulse was dropped (Clan progress shows the same XP).
 - Competition setup lives at the bottom of the Hall of fame (`#archive`). Under the podium there is no text or buttons any more (no "Keep it up", "Counted from", "Follow my progress" or "Next month"; owner's choice, December 2026), only places 4+. The hero has no subtitle and the pill reads "Live · <Month> · N days left" (no word "competition"; owner's choice, December 2026). The Hall of fame keeps text to a minimum: no lead or section explanations, each month shows the competition name with its skill or boss picture (`compIcon`) and the month small underneath.
+- Explanations are not shown as subtitles: they sit in a hover tooltip on the heading (`title`, class `tip`); only short, relevant facts stay visible (e.g. the leaderboard period as "4 Dec – 6 Dec"). Owner's choice, December 2026.
 - Section headings are 26px (24px on phones) with 44px between sections. Prefer folding new things into an existing block over adding a new section.
 
 ## Choices made so far
