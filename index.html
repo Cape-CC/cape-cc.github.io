@@ -117,6 +117,14 @@
   .dotm-h small { color: var(--muted); font-size: 13px; }
   .dotm .cat { display: flex; flex-direction: column; gap: 8px; }
   .dotm .cat h3 { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .dotm .pet { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 14px; background: rgba(242,201,76,.07); border: 1px solid rgba(242,201,76,.25); }
+  .dotm .pet .pic { width: 42px; height: 42px; flex: none; display: grid; place-items: center; border-radius: 12px; background: rgba(6,24,27,.6); }
+  .dotm .pet .pic .wicon { width: 34px; height: 34px; margin: 0; }
+  .dotm .pet .t { min-width: 0; flex: 1; line-height: 1.3; }
+  .dotm .pet b { display: block; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dotm .pet .m { font-size: 13px; color: var(--text-2); }
+  .dotm .pet .when { flex: none; font-size: 13px; font-weight: 600; color: var(--gold); text-align: right; }
+  .dotm.quiet .cat.petcat { margin-top: 6px; }
   .dotm .none { margin: 0; color: var(--muted); font-size: 14px; padding: 10px 12px; border: 1px dashed var(--line-2); border-radius: 12px; }
   .mini { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; align-items: end; }
   .mstep { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; text-align: center; }
@@ -2610,14 +2618,22 @@ function renderDropOfMonth() {
       "<div class='mb' aria-label='Place " + n + "'>" + n + "</div></div>";
     return "<div class='cat'><h3>" + title + "</h3><div class='mini'>" + step(t[1], 2) + step(t[0], 1) + step(t[2], 3) + "</div></div>";
   };
+  // Latest pet: the clan's newest pet whatever the month, with the date it dropped.
+  const lp = H.latestPet;
+  const petHtml = lp ? (() => {
+    const p = player(lp.p), y = lp.d.slice(0, 4);
+    const when = niceDate(lp.d) + (y !== ym.slice(0, 4) ? " " + y : "");
+    return "<div class='cat petcat'><h3>Latest pet</h3><div class='pet'><span class='pic' aria-hidden='true'>" + (wikiIcon(lp.id, "") || "&#9733;") + "</span>" +
+      "<div class='t'><b>" + esc(item(lp)) + "</b><span class='m'>" + nameLink(p) + "</span></div><span class='when'>" + esc(when) + "</span></div></div>";
+  })() : "";
   box.classList.toggle("quiet", !list.length);
   if (!list.length) {
     box.innerHTML = "<div class='dotm-h'><span id='dotmTitle'>Drop of the month</span><small>" + MONTHS[Number(ym.slice(5)) - 1] + "</small></div>" +
-      "<p class='none'>No rare or valuable drops yet this month. The first one lands here.</p>";
+      "<p class='none'>No rare or valuable drops yet this month. The first one lands here.</p>" + petHtml;
   } else
   box.innerHTML = "<div class='dotm-h'><span id='dotmTitle'>Drop of the month</span><small>" + MONTHS[Number(month.slice(5)) - 1] + (month === ym ? "" : " (last month)") + "</small></div>" +
     cat("Rarest drop", "n", d => "1/" + fmt(d.n), d => "drop rate from the OSRS Wiki" + (d.src ? " (" + d.src + ")" : "")) +
-    cat("Most valuable drop", "gp", d => gpShort(d.gp) + " gp", () => "Grand Exchange price (OSRS Wiki) when the drop was seen");
+    cat("Most valuable drop", "gp", d => gpShort(d.gp) + " gp", () => "Grand Exchange price (OSRS Wiki) when the drop was seen") + petHtml;
   box.hidden = false;
   $("stage").classList.remove("solo");
   $("stage").hidden = false;

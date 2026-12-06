@@ -26,6 +26,8 @@ between two TempleOSRS snapshots of a player (so only synced players, and never 
 times an assumed personal purple chance (`RAID_PURPLE`: CoX 1/29, ToB 1/36, ToA 1/25). Prices come from prices.runescape.wiki, taken when the drop is
 first seen (untradeables are 0 and only compete for rarest). Both are cached in `data/drops.json`, so the Wiki is only asked about new drops.
 Until someone gets a drop this month, last month's winners are shown.
+Below the podiums, Latest pet shows the clan's newest pet whatever the month (`latestPet` in `history.json`, kept in `data/drops.json`; it moves on a new
+drop in the `all_pets` or `skilling_pets` category). It was seeded by hand with iron poedie's Skotos, 15 Nov 2026.
 Every drop in a month's top 3 (rarest or most valuable) also gets a gold "Drop of the month" timeline line (`dotmEvents`), so extra copies of an item show up too; the place is the current standing.
 
 ## Dry streaks

@@ -531,7 +531,26 @@ def record_competition():
     return comps
 
 
-def build_history(config, drops=None):
+def update_latest_pet(found):
+    """The clan's newest pet, kept in data/drops.json as {p, id, d}. It only moves when a new pet drop
+    (an item in the all_pets or skilling_pets log category) is at least as recent as the stored one.
+    The first value (iron poedie's Skotos, 15 Nov 2026) was set by hand, from before pets were tracked."""
+    try:
+        info = json.loads(DROPS_FILE.read_text(encoding="utf-8"))
+    except Exception:
+        info = {}
+    cur = info.get("latestPet")
+    new = cur
+    for dr in found:
+        if {"all_pets", "skilling_pets"} & set(dr.get("cats") or []) and (not new or dr["d"] >= new["d"]):
+            new = {"p": dr["p"], "id": dr["id"], "d": dr["d"]}
+    if new != cur:
+        info["latestPet"] = new
+        DROPS_FILE.write_text(json.dumps(info, ensure_ascii=False, sort_keys=True, indent=0), encoding="utf-8")
+    return new
+
+
+def build_history(config, drops=None, latest_pet=None):
     days, clogs, clog_names = {}, {}, {}
     for f in sorted(SNAP.glob("*.json")):
         parsed = parse_name(f.name)
@@ -570,6 +589,8 @@ def build_history(config, drops=None):
            "clogImg": clog_images(clog_names),
            # All drops since tracking started (Drop of the month, archive, player pages; see find_drops).
            "drops": drops or [],
+           # The clan's newest pet, whatever the month (see update_latest_pet).
+           "latestPet": latest_pet,
            # Every monthly competition seen in competition.json, oldest first (see record_competition).
            "competitions": record_competition()}
     DATA.mkdir(parents=True, exist_ok=True)
@@ -613,13 +634,14 @@ def main():
             except Exception as e:
                 print(f"{name}: TempleOSRS failed ({e})", file=sys.stderr)
             time.sleep(1.5)
-    drops = []
+    drops, latest_pet = [], None
     try:  # Drop of the month is optional: a Wiki hiccup never fails the run
         found = find_drops()
         drops = drops_for_history(found, update_drop_info(found))
+        latest_pet = update_latest_pet(found)
     except Exception as e:
         print(f"Drop of the month failed ({e})", file=sys.stderr)
-    print("history.json " + ("updated" if build_history(config, drops) else "unchanged"))
+    print("history.json " + ("updated" if build_history(config, drops, latest_pet) else "unchanged"))
     # A single player failing (hiscores hiccup, renamed account) is only logged, so an hourly run
     # does not send a failure e-mail every hour. The run fails only when nobody could be fetched.
     sys.exit(1 if failed and len(failed) == len(config["players"]) else 0)
