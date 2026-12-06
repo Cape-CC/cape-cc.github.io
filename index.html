@@ -2094,6 +2094,9 @@ const DRY_TABLE = [
   ["Cerberus", ["Cerberus"], [["Primordial crystal", 520], ["Pegasian crystal", 520], ["Eternal crystal", 520], ["Smouldering stone", 520], ["Jar of souls", 2000], ["Hellpuppy", 3000]]],
   ["Alchemical Hydra", ["Alchemical Hydra"], [["Hydra's eye", 181], ["Hydra's fang", 181], ["Hydra's heart", 181], ["Hydra tail", 513], ["Hydra leather", 514], ["Hydra's claw", 1001], ["Jar of chemicals", 2000], ["Ikkle hydra", 3000]]],
   ["Araxxor", ["Araxxor"], [["Noxious point", 200], ["Noxious blade", 200], ["Noxious pommel", 200], ["Araxyte fang", 600], ["Nid", 3000]]],
+  // Sire uniques come from the Unsired (1/100 per kill), then its Font of Consumption table: a bludgeon piece 62/128 (always one you don't have
+  // yet, so the first piece counts as "any piece"), dagger 26/128, jar 13/128, orphan 5/128. Whip and head also drop from abyssal demons: left out.
+  ["Abyssal Sire", ["Abyssal Sire"], [["Unsired", 100], ["Any bludgeon piece", 206], ["Abyssal dagger", 492], ["Jar of miasma", 985], ["Abyssal orphan", 2560]]],
   ["Kraken", ["Kraken"], [["Trident of the seas", 512], ["Jar of dirt", 1000], ["Pet kraken", 3000]]],
   ["Thermonuclear Smoke Devil", ["Thermonuclear Smoke Devil"], [["Jar of smoke", 2000], ["Pet smoke devil", 3000]]],
   ["Grotesque Guardians", ["Grotesque Guardians"], [["Granite gloves", 500], ["Granite ring", 500], ["Granite hammer", 750], ["Black tourmaline core", 1000], ["Jar of stone", 5000], ["Noon", 3000]]],
@@ -2122,6 +2125,10 @@ const DRY_TABLE = [
   ["Tombs of Amascut", ["Tombs of Amascut", "Tombs of Amascut: Expert Mode"], [["Osmumten's fang", 86], ["Lightbearer", 86], ["Elidinis' ward", 200], ["Masori mask", 300], ["Masori body", 300],
     ["Masori chaps", 300], ["Tumeken's shadow", 600], ["Tumeken's guardian", 3500]]],
 ];
+// A table item that stands for a group of log items: you "have" it once you have any of them (its count is their total).
+const DRY_ANY = { "any bludgeon piece": ["bludgeon claw", "bludgeon spine", "bludgeon axon"] };
+const logKeys = slug => { const s = new Set(Object.keys(H.clogs[slug].items || {}).map(id => dryKey(itemName(id))));
+  Object.entries(DRY_ANY).forEach(([k, parts]) => { if (parts.some(x => s.has(x))) s.add(k); }); return s; };
 const dryKey = n => String(n).toLowerCase().replace(/\s*\([^)]*\)\s*$/, "").trim();  // "Scythe of vitur (uncharged)" -> "scythe of vitur"
 const isRaidTable = t => isRaid(t[0]);
 // Per item: who drops it, with which KC names and rates. Items on two tables (Virtus: Duke Sucellus and Vardorvis) add up.
@@ -2152,7 +2159,7 @@ function dryDay(slug) {
 // Every missing boss unique of a player with a known kill count, driest first.
 function dryList(slug) {
   const day = dryDay(slug); if (!day) return null;
-  const have = new Set(Object.keys(H.clogs[slug].items).map(id => dryKey(itemName(id))));
+  const have = logKeys(slug);
   const out = [], by = {};
   // Items of one boss with the same rate (the three noxious pieces) share one row.
   Object.keys(DRY_ITEMS).filter(k => !have.has(k)).map(k => dryness(day, slug, k)).filter(Boolean).forEach(d => {
@@ -2192,7 +2199,7 @@ const dryImg = n => itemImg(n, "xs");
 const rateTxt = n => "1/" + fmt(n);
 // "Which items count?": every tracked boss with its uniques and rates; with a player, the ones they have are ticked.
 function dryInfo(slug, extra) {
-  const have = slug && (H.clogs || {})[slug] ? new Set(Object.keys(H.clogs[slug].items || {}).map(id => dryKey(itemName(id)))) : null;
+  const have = slug && (H.clogs || {})[slug] ? logKeys(slug) : null;
   return "<details class='dryinfo'><summary>Which items count?</summary><p class='note'>Boss uniques and pets, with the drop rate per kill from the OSRS Wiki" + (have ? ". ✓ = already in your log" : "") +
     ". Items that also drop from ordinary monsters without a kill count (Occult necklace, Kraken tentacle, Granite maul, Dragon chainbody, Draconic visage) and non-boss logs (skilling, minigames, clues) are left out.</p><div class='dinfo'>" +
     DRY_TABLE.map(t => "<div><b>" + topicIcon(t[1][0], "xs") + esc(t[0]) + (isRaidTable(t) ? " <span class='muted' style='font-weight:500'>(estimate)</span>" : "") + "</b><span>" +
@@ -2262,6 +2269,7 @@ function luckList(slug) {
   const day = dryDay(slug); if (!day) return null;
   const counts = {};
   Object.entries(H.clogs[slug].items).forEach(([id, v]) => { const k = dryKey(itemName(id)); counts[k] = Math.max(counts[k] || 0, v && v[0] || 0); });
+  Object.entries(DRY_ANY).forEach(([k, parts]) => { counts[k] = parts.reduce((n, x) => n + (counts[x] || 0), 0); });
   const out = [], by = {};
   Object.keys(DRY_ITEMS).filter(k => counts[k] > 0).forEach(k => {
     const d = dryness(day, slug, k), n = counts[k];
@@ -2657,6 +2665,7 @@ document.addEventListener("click", ev => {
 });
 document.addEventListener("keydown", ev => { if ((ev.key === "Enter" || ev.key === " ") && ev.target.matches && ev.target.matches(".tug.clk, .kv > .clk")) { ev.preventDefault(); ev.target.click(); } });
 function itemImg(name, cls) {
+  if (/^any bludgeon piece$/i.test(name)) name = "Bludgeon claw";
   if (!clogIds) { clogIds = {}; Object.entries(H.clogNames || {}).forEach(([id, n]) => clogIds[n.toLowerCase()] = id); }
   const id = clogIds[String(name).toLowerCase()];
   if (id) return wikiIcon(id, cls);
