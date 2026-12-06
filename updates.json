@@ -1,4 +1,5 @@
 [
+  { "date": "2026-12-06", "text": "Araxxor luck is fixed: the 1 in 200 halberd rate is for any piece, so the pieces now count as one \"Any halberd piece\" row, the Jar of venom counts too, and the Hueycoatl is left out like Nex.", "pr": 73 },
   { "date": "2026-12-06", "text": "Luck per boss now weighs every unique the same, so one rare drop counts as much as many common ones; Royal Titans and Yama count as a duo, and Nex is left out because team sizes differ.", "pr": 72 },
   { "date": "2026-12-06", "text": "Luck can now be counted per boss: switch between Items and Bosses to see who got more or fewer uniques than their kill count gives, on the main page, player pages and Compare.", "pr": 71 },
   { "date": "2026-12-06", "text": "The timeline has new lines: a Week MVP every Monday, big XP days, combat levels, clue milestones per tier, and boss kills every 100 after the first 100.", "pr": 70 },
