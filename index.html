@@ -426,14 +426,56 @@
   .phead .grow { flex: 1 1 280px; min-width: 0; }
   .phead .acts { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
   .phead .acts select { min-width: 170px; }
-  .stats { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
-  .stat { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 14px 16px; display: flex; flex-direction: column; gap: 2px; min-width: 0; text-decoration: none; color: inherit; }
+  .stats { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); }
+  .stat { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 12px 14px; display: flex; gap: 10px; align-items: center; min-width: 0; text-decoration: none; color: inherit; }
+  .stat .ic { flex: none; width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; background: rgba(184,242,92,.1); color: var(--lime); }
+  .stat .ic svg { width: 21px; height: 21px; }
+  .stat.petk .ic svg { fill: currentColor; }
+  .stat.xp .ic { background: rgba(95,183,240,.12); color: #5fb7f0; }
+  .stat.clogs .ic { background: rgba(177,140,240,.13); color: #b18cf0; }
+  .stat.raids .ic { background: rgba(240,160,95,.12); color: #f0a05f; }
+  .stat.bosses .ic { background: rgba(240,95,110,.12); color: #f0707e; }
+  .stat.petk .ic, .stat.comp .ic { background: rgba(242,201,76,.12); color: var(--gold); }
+  .stat .tx { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+  .stat .tx > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .stat .tx > .s { white-space: normal; line-height: 1.3; }
   a.stat:hover { border-color: var(--line-2); background: var(--surface-2); color: inherit; }
   .stat .t { color: var(--muted); font-size: 13px; font-weight: 600; }
-  .stat .v { font: 700 26px var(--display); letter-spacing: -.02em; }
+  .stat .v { font: 700 24px var(--display); letter-spacing: -.02em; line-height: 1.15; }
   .stat .s { font-size: 13px; color: var(--text-2); }
   .stat .s .gain { font-weight: 600; }
-  .stat.crowned { border-color: rgba(242,201,76,.45); background: linear-gradient(180deg, rgba(242,201,76,.08), var(--surface)); }
+  @media (max-width: 640px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .stat { padding: 10px 12px; gap: 10px; } .stat .ic { width: 34px; height: 34px; border-radius: 10px; } .stat .ic svg { width: 18px; height: 18px; } .stat .v { font-size: 20px; } .stat .t, .stat .s { font-size: 12px; } .stat.comp { grid-column: 1 / -1; } }
+  .pvprog { margin-top: 16px; }
+  .pms { display: flex; flex-direction: column; gap: 8px; }
+  .pm1 { display: flex; gap: 12px; align-items: center; background: var(--bg); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; min-width: 0; }
+  .pm1.big .cbar i { background: var(--gold); }
+  .pm1 .msw { gap: 5px; }
+  .pm1 .top { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+  .pm1 .top b { font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pm1 .cbar { width: 100%; height: 7px; }
+  .pm1 .msn { font-size: 12px; }
+  .msic { flex: none; width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: var(--surface-2); color: var(--text-2); }
+  .msic svg { width: 19px; height: 19px; }
+  /* pet log */
+  .clog.pet { border-color: rgba(242,201,76,.5); background: linear-gradient(180deg, rgba(242,201,76,.09), var(--bg)); }
+  .pettag { color: var(--gold); font-weight: 700; }
+  .petlog > .cbar { width: 100%; height: 6px; margin: 10px 0 12px; }
+  .petlog > .cbar i { background: var(--gold); }
+  .pets { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
+  .petc { display: flex; align-items: center; gap: 10px; background: var(--bg); border: 1px solid rgba(242,201,76,.35); border-radius: 12px; padding: 7px 10px; min-width: 0; }
+  .petc .pic { flex: none; width: 34px; height: 34px; display: grid; place-items: center; color: var(--gold); }
+  .petc .pic .wicon { width: 32px; height: 32px; }
+  .petc .pic svg { width: 22px; height: 22px; fill: currentColor; }
+  .petc > span:last-child { display: flex; flex-direction: column; min-width: 0; }
+  .petc b { font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .petc b em { font-style: normal; color: var(--gold); }
+  .petc small { font-size: 12px; color: var(--muted); }
+  .petmiss { margin-top: 12px; }
+  .petmiss summary { cursor: pointer; color: var(--text-2); font-size: 14px; font-weight: 600; }
+  .petgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 6px; margin-top: 6px; }
+  .pm { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 4px; border-radius: 10px; background: var(--bg); border: 1px dashed var(--line); min-width: 0; min-height: 64px; justify-content: center; }
+  .pm .wicon { width: 30px; height: 30px; filter: grayscale(1) brightness(.55); opacity: .55; }
+  .pm small { font-size: 10px; color: var(--muted); text-align: center; line-height: 1.2; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
   .pgrid { display: grid; gap: 16px; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); align-items: start; }
   .pgrid .col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
   @media (max-width: 900px) { .pgrid { grid-template-columns: minmax(0, 1fr); } }
@@ -1653,7 +1695,7 @@ const lastDay = slug => { for (let i = H.days.length - 1; i >= 0; i--) if (hasDa
 const firstDay = slug => H.days.find(d => hasData(d, slug)) || null;
 // Gain over the last 7 days for one player (null without two snapshots in that window).
 function gain7(slug, get) { const r = playerRange(slug, 7); return r ? get(r.e, slug) - get(r.s, slug) : null; }
-const gainTxt = g => g > 0 ? "<span class='gain'>+" + short(g) + "</span> this week" : g === 0 ? "no change this week" : "";
+const gainTxt = g => g > 0 ? "<span class='gain'>+" + short(g) + "</span> this week" : g === 0 ? "no change" : "";
 // Best drop per player in a list of drops, by key ("n" = rarity, "gp" = value), best first.
 function dropBest(list, key) {
   const best = {};
@@ -1764,6 +1806,28 @@ function route() {
 }
 
 /* ---------- player page ---------- */
+// Small line icons for the stat tiles on the player page (own drawings, no game art).
+const KPI_SVG = d => "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'>" + d + "</svg>";
+const KPI_ICON = {
+  levels: KPI_SVG("<path d='M4 20V14M10 20V9M16 20V4M22 20H2'/>"),
+  xp: KPI_SVG("<path d='M12 2l2.6 6.4L21 9l-5 4.4L17.5 20 12 16.6 6.5 20 8 13.4 3 9l6.4-.6z'/>"),
+  clogs: KPI_SVG("<path d='M4 4.5A2.5 2.5 0 016.5 2H20v17H6.5A2.5 2.5 0 004 21.5z'/><path d='M4 21.5A2.5 2.5 0 016.5 19H20v3H6.5'/><path d='M9 7h7M9 11h5'/>"),
+  raids: KPI_SVG("<path d='M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z'/><path d='M9 12l2 2 4-4'/>"),
+  bosses: KPI_SVG("<path d='M14.5 17.5L3 6V3h3l11.5 11.5'/><path d='M13 19l6-6M16 16l4 4M19 21l2-2'/>"),
+  comp: KPI_SVG("<path d='M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0z'/><path d='M17 5h3v2a3 3 0 01-3 3M7 5H4v2a3 3 0 003 3'/>"),
+};
+// Next milestones on the player page: the nearest skills plus kill steps, log slots and total level, nearest first,
+// each with its icon, a bar from the previous step and the expected date at the current pace.
+function pmsHtml(p, e) {
+  const skills = playerMilestones(p, e).map(x => { const m = msProgress(x); return Object.assign({}, x, { kind: "skill", icon: m.skill, unit: "XP", pct: m.pct }); });
+  const all = skills.slice(0, 4).concat(otherMilestones(p, e)).sort(msSort).slice(0, 6);
+  if (!all.length) return "<p class='empty-note'>Nothing left to chase. Respect.</p>";
+  return "<div class='pms'>" + all.map(x => { const eta = etaText(x.days);
+    const ic = topicIcon(x.icon, "md") || "<span class='msic' aria-hidden='true'>" + (x.kind === "clog" ? KPI_ICON.clogs : KPI_ICON.levels) + "</span>";
+    return "<div class='pm1" + (x.big ? " big" : "") + "'>" + ic + "<span class='msw'><span class='top'><b>" + esc(x.label) + "</b><span class='mseta" + (eta ? "" : " dim") + "'>" + (eta || "pace soon") + "</span></span>" +
+      "<span class='cbar' role='img' aria-label='" + x.pct.toFixed(0) + "% of the way'><i style='width:" + x.pct.toFixed(1) + "%'></i></span>" +
+      "<span class='msn'><span>" + msNeed(x) + "</span><span>" + x.pct.toFixed(0) + "%</span></span></span></div>"; }).join("") + "</div>";
+}
 function renderPlayerPage(slug) {
   const host = $("pageIn"), p = H.players.find(q => q.slug === slug);
   if (!p) {
@@ -1780,28 +1844,25 @@ function renderPlayerPage(slug) {
     "<select id='pvSwitch' aria-label='Other player'>" + H.players.map(q => "<option value='" + esc(q.slug) + "'" + (q === p ? " selected" : "") + ">" + esc(q.name) + "</option>").join("") + "</select></div></div>";
   if (!e) { host.innerHTML = html + "<p class='empty-note'>No hiscores data for this player yet.</p>"; wirePlayer(p); return; }
 
-  // stat tiles with the all-time rank on each leaderboard
   const tot = pickRange(7);
+  // stat tiles: an icon, the value and the change this week (no ranks: the leaderboards have those)
+  const tile = (icon, t, v, sub, cls, href) => "<" + (href ? "a href='" + href + "'" : "div") + " class='stat" + (cls ? " " + cls : "") + "'><span class='ic' aria-hidden='true'>" + icon + "</span>" +
+    "<span class='tx'><span class='t'>" + t + "</span><span class='v num'>" + v + "</span><span class='s'>" + sub + "</span></span></" + (href ? "a" : "div") + ">";
   html += "<div class='stats'>";
-  PSTAT.forEach(m => {
-    const b = BOARDS.find(x => x.id === m.id), st = boardStandings(b, tot, "total"), x = st.rows.find(y => y.p.slug === slug);
-    const crown = st.holders.includes(p.name), n = st.rows.filter(y => !y.d.missing).length;
-    html += "<div class='stat" + (crown ? " crowned" : "") + "'><span class='t'>" + m.t + (crown ? " · <span style='color:var(--gold)'>♛ " + esc(b.title) + "</span>" : "") + "</span>" +
-      "<span class='v num'>" + m.f(m.get(e, slug)) + "</span><span class='s'>" + (x.rank === "–" ? "–" : "#" + x.rank + " of " + n) +
-      (gain7(slug, m.get) != null ? " · " + gainTxt(gain7(slug, m.get)) : "") + "</span></div>";
-  });
+  PSTAT.forEach(m => { const g = gain7(slug, m.get);
+    html += tile(KPI_ICON[m.id], m.t, m.f(m.get(e, slug)), g > 0 ? gainTxt(g) : g === 0 ? "no change" : "&nbsp;", m.id); });
+  const pets = petLog(slug);
+  html += tile(PAW, "Pet log", pets ? String(pets.length) : "–", pets ? "of " + PET_TOTAL + " pets" : "not synced", "petk");
   if (comp) {
     const { rows } = compStandings(comp), pl = placed(rows).find(x => x.p.slug === slug);
-    html += "<a class='stat' href='#comp'><span class='t'>" + esc(comp.name || "Competition") + "</span><span class='v num'>" + (pl ? "#" + pl.place : "–") + "</span><span class='s'>" +
-      (pl ? "+" + short(pl.v) + " " + metricUnit(comp.metric) : "no progress yet") + "</span></a>";
+    html += tile(KPI_ICON.comp, esc(comp.name || "Competition"), pl ? "+" + short(pl.v) : "–", pl ? esc(metricUnit(comp.metric)) + " this month" : "no progress yet", "comp", "#comp");
   }
   html += "</div>";
 
   // left: chart, skills, own timeline. right: trophies, milestones, drops, bosses.
   const skills = Object.keys(pd(e, slug).lv || {}).filter(n => n !== "Overall");
   const r7 = playerRange(slug, 7);
-  let left = "<article class='card'><div class='ch'><h3>Progress</h3>" + metricSelect("pvMetric") + "</div>" + rangeSeg("pvRange") + "<div class='chartbox'><canvas id='pvChart' role='img' aria-label='Progress over time'></canvas></div></article>";
-  left += clogCard(slug);
+  let left = clogCard(slug) + petCard(slug);
   left += "<article class='card'><div class='ch'><h3>Skills</h3><span class='muted' style='font-size:13px'>" + (r7 ? "Gains over the last " + r7.span + (r7.span === 1 ? " day" : " days") : "Gains show up after a second day") + "</span></div><div class='skills'>" +
     skills.map(k => { const l = lv(e, slug, k), x = xp(e, slug, k), g = r7 ? xp(r7.e, slug, k) - xp(r7.s, slug, k) : 0;
       return "<div class='sk' title='" + esc(k + ": " + fmt(x) + " XP") + "'><span>" + topicIcon(k) + esc(k) + "</span><b class='num" + (l >= 99 ? " max" : "") + "'>" + l + "</b><small class='num'>" + short(x) + (g > 0 ? " <span class='gain'>+" + short(g) + "</span>" : "") + "</small></div>"; }).join("") +
@@ -1819,10 +1880,7 @@ function renderPlayerPage(slug) {
       tro.slice().sort((a, b) => b.month.localeCompare(a.month)).map(o => medal(o)).join("") + "</div>"
     : "<p class='empty-note'>No trophies yet. " + esc(firstTrophyNote()) + "</p>";
   right += "</article>";
-  const ms = playerMilestones(p, e).slice(0, 5);
-  right += "<article class='card'><h3>Next milestones</h3>" + (ms.length ? "<div class='kv'>" + ms.map(x => { const eta = etaText(x.days);
-    return "<div><span><b style='color:var(--text)'>" + esc(x.label) + "</b> · " + short(x.need) + " XP to go</span><b class='" + (eta ? "gain" : "muted") + "'>" + (eta || "pace soon") + "</b></div>"; }).join("") + "</div>"
-    : "<p class='empty-note'>Every skill is 99. Respect.</p>") + "</article>";
+  right += "<article class='card'><h3>Next milestones</h3>" + pmsHtml(p, e) + "</article>";
   right += "<article class='card'><h3>Best drops</h3>" + dropsHtml(slug) + "</article>";
   right += dryCard(slug) + luckCard(slug);
   const bosses = Object.entries(pd(e, slug).act || {}).filter(([n, v]) => isBoss(n) && v > 0).sort((a, b) => b[1] - a[1]);
@@ -1831,6 +1889,7 @@ function renderPlayerPage(slug) {
         return "<div><span>" + topicIcon(n, "sm") + esc(n) + (isRaid(n) ? "<span class='tag'>raid</span>" : "") + "</span><b class='num'>" + fmt(v) + (g > 0 ? " <span class='gain' style='font-weight:600'>+" + fmt(g) + "</span>" : "") + "</b></div>"; }).join("") + "</div>"
     : "<p class='empty-note'>No boss kills on the hiscores yet.</p>") + "</article>";
   html += "<div class='pgrid'><div class='col'>" + left + "</div><div class='col'>" + right + "</div></div>";
+  html += "<article class='card pvprog'><div class='ch'><h3>Progress</h3>" + metricSelect("pvMetric") + "</div>" + rangeSeg("pvRange") + "<div class='chartbox'><canvas id='pvChart' role='img' aria-label='Progress over time'></canvas></div></article>";
   host.innerHTML = html;
   wirePlayer(p);
   const ms0 = $("pvMetric"); setSelect(ms0, prefs.metric || (comp && comp.metric) || "xp");
@@ -1839,7 +1898,6 @@ function renderPlayerPage(slug) {
     const pts = inRange(H.days.filter(d => hasData(d, slug)));
     pv = pageChart($("pvChart"), pts.map(d => niceDate(d.date)), [{ label: ms0.selectedOptions[0].text, data: pts.map(d => progressValue(d, slug, ms0.value)), color: "#b8f25c", fill: "rgba(184,242,92,.12)" }]); };
   ms0.addEventListener("change", () => { prefs.metric = ms0.value; savePrefs(); draw(); }); wireRange("pvRange", draw); draw();
-  drawClogChart(slug);
 }
 function wirePlayer(p) {
   $("pvCmp").addEventListener("change", ev => { if (ev.target.value) location.hash = "#compare/" + p.slug + "/" + ev.target.value; });
@@ -2403,29 +2461,59 @@ function clogCard(slug) {
   const latest = [];
   last.slice().reverse().forEach(x => x.ids.forEach(id => latest.length < 12 && latest.push({ id, date: x.date })));
   return "<article class='card'><div class='ch'><h3>Collection log</h3><span class='muted' style='font-size:13px'>" + fmt(c.total || ser[ser.length - 1].total) + (c.of ? " of " + fmt(c.of) : "") + " slots · TempleOSRS</span></div>" +
-    (ser.length > 1 ? "<div class='chartbox'><canvas id='pvClog' role='img' aria-label='Collection log slots over time'></canvas></div><p class='note'>Hover a point to see which items were logged that day.</p>"
-      : "<p class='empty-note'>First sync on " + esc(niceDate(ser[0].date)) + " with " + fmt(ser[0].total) + " items. New items show up here as they come in.</p>") +
-    (latest.length ? "<span class='subhead'>Latest additions</span><div class='clogs'>" + latest.map(x => "<div class='clog' title='" + esc(itemName(x.id)) + "'>" + wikiIcon(x.id) +
-      "<span><b>" + esc(itemName(x.id)) + "</b><small>" + esc(niceDate(x.date)) + "</small></span></div>").join("") + "</div>" : "") + "</article>";
+    (latest.length ? "" : "<p class='empty-note'>First sync on " + esc(niceDate(ser[0].date)) + " with " + fmt(ser[0].total) + " items. New items show up here as they come in.</p>") +
+    (latest.length ? "<span class='subhead'>Latest additions</span><div class='clogs'>" + latest.map(x => { const pet = isPetId(slug, x.id);
+      return "<div class='clog" + (pet ? " pet" : "") + "' title='" + esc(itemName(x.id) + (pet ? " (pet)" : "")) + "'>" + wikiIcon(x.id) +
+      "<span><b>" + esc(itemName(x.id)) + "</b><small>" + (pet ? "<span class='pettag'>Pet</span> · " : "") + esc(niceDate(x.date)) + "</small></span></div>"; }).join("") + "</div>" : "") + "</article>";
 }
-function drawClogChart(slug) {
-  const ser = clogSeries(slug), cv = $("pvClog");
-  if (!ser || ser.length < 2 || !cv || !window.Chart) return;
-  const css = getComputedStyle(document.documentElement), v = n => css.getPropertyValue(n).trim();
-  const yr = ser[0].date.slice(0, 4) !== ser[ser.length - 1].date.slice(0, 4);
-  pageCharts.push(new Chart(cv, {
-    type: "line",
-    data: { labels: ser.map(x => niceDate(x.date) + (yr ? " " + x.date.slice(2, 4) : "")), datasets: [{ data: ser.map(x => x.total), borderColor: "#5fb7f0", backgroundColor: "rgba(95,183,240,.12)", fill: true, borderWidth: 2,
-      stepped: true, pointRadius: ser.map(x => x.bulk ? 3 : 5), pointHoverRadius: 7, pointBackgroundColor: ser.map(x => x.bulk ? v("--muted") : "#5fb7f0") }] },
-    options: { interaction: { mode: "index", intersect: false }, plugins: { legend: { display: false }, tooltip: { callbacks: {
-        label: ctx => " " + fmt(ser[ctx.dataIndex].total) + " slots",
-        afterBody: items => { const x = ser[items[0].dataIndex];
-          if (x.bulk) return [(x.first ? "First sync" : "Sync") + ": " + fmt(x.ids.length) + " items"];
-          const names = x.ids.map(itemName);
-          return names.slice(0, 10).map(n => "+ " + n).concat(names.length > 10 ? ["and " + (names.length - 10) + " more"] : []); } } } },
-      scales: { x: { grid: { display: false }, ticks: { color: v("--muted"), maxRotation: 0, autoSkip: true } },
-                y: { grid: { color: v("--line") }, ticks: { color: v("--muted"), precision: 0 } } } }
-  }));
+
+/* ---------- pet log ---------- */
+// Every pet in the game, from the OSRS Wiki "Pet" page (December 2026), in three groups. A player's pets are found by
+// name in their TempleOSRS log (names compared without case or punctuation), plus any other item Temple files under its pet categories.
+const PETS = [
+  ["Boss pets", ["Abyssal orphan", "Aggy", "Baby mole", "Baron", "Beef", "Bran", "Butch", "Callisto cub", "Dom", "Gull", "Hellpuppy", "Huberte", "Ikkle hydra",
+    "Jal-nib-rek", "Kalphite princess", "Lil' zik", "Lil'viathan", "Little nightmare", "Maggot marquess", "Moxi", "Muphin", "Nexling", "Nid", "Noon", "Olmlet",
+    "Orion", "Pet chaos elemental", "Pet dagannoth prime", "Pet dagannoth rex", "Pet dagannoth supreme", "Pet dark core", "Pet general graardor",
+    "Pet k'ril tsutsaroth", "Pet kraken", "Pet kree'arra", "Pet smoke devil", "Pet snakeling", "Pet zilyana", "Phoenix", "Prince black dragon",
+    "Scorpia's offspring", "Scurry", "Skotos", "Smol heredit", "Smolcano", "Sraracha", "Tiny tempor", "Tumeken's guardian", "Tzrek-jad",
+    "Venenatis spiderling", "Vet'ion jr.", "Vorki", "Wisp", "Yami", "Youngllef"]],
+  ["Skilling pets", ["Baby chinchompa", "Beaver", "Giant squirrel", "Heron", "Rift guardian", "Rock golem", "Rocky", "Soup", "Tangleroot"]],
+  ["Other pets", ["Abyssal protector", "Bloodhound", "Chompy chick", "Herbi", "Lil' creator", "Mr. Mcgroot", "Pet penance queen", "Quetzin"]],
+];
+const PET_TOTAL = PETS.reduce((n, g) => n + g[1].length, 0);
+const petKey = n => String(n).toLowerCase().replace(/\s*\(pet\)$/, "").replace(/[^a-z0-9]/g, "");
+let petKeys = null;
+// The pets in a player's log: [{ id, name, count, date }] (date only when it is a real drop date), or null without a sync.
+function petLog(slug) {
+  const c = (H.clogs || {})[slug];
+  if (!c || !c.items || !Object.keys(c.items).length) return null;
+  if (!petKeys) { petKeys = new Set(); PETS.forEach(g => g[1].forEach(n => petKeys.add(petKey(n)))); }
+  const exact = {};
+  (c.recent || []).forEach(r => { const d = String(r.date || "").slice(0, 10); if (/^\d{4}-\d{2}-\d{2}$/.test(d) && !exact[r.id]) exact[String(r.id)] = d; });
+  const lp = H.latestPet && H.latestPet.p === slug ? H.latestPet : null;
+  return Object.entries(c.items).filter(([id, v]) => petKeys.has(petKey(itemName(id))) || /pets$/.test((v && v[2]) || "")).map(([id, v]) => {
+    let date = exact[id] || (lp && String(lp.id) === id ? lp.d : null);
+    if (!date && v && v[1] && (!c.since || v[1] > c.since) && !(c.catchup || []).includes(v[1])) date = v[1];
+    return { id, name: itemName(id), key: petKey(itemName(id)), count: (v && v[0]) || 1, date };
+  }).sort((a, b) => (b.date || "").localeCompare(a.date || "") || a.name.localeCompare(b.name));
+}
+const isPetId = (slug, id) => { const l = petLog(slug); return !!l && l.some(x => x.id === String(id)); };
+const PAW = "<svg viewBox='0 0 24 24' aria-hidden='true'><circle cx='5.5' cy='10' r='2.2'/><circle cx='9.5' cy='5.8' r='2.2'/><circle cx='14.5' cy='5.8' r='2.2'/><circle cx='18.5' cy='10' r='2.2'/><path d='M12 11c-3 0-6.5 4.6-6.5 7.2 0 1.6 1.3 2.3 2.8 2.3 1.4 0 2.3-.8 3.7-.8s2.3.8 3.7.8c1.5 0 2.8-.7 2.8-2.3C18.5 15.6 15 11 12 11z'/></svg>";
+function petCard(slug) {
+  const s = syncInfo(slug), mine = petLog(slug);
+  if (!mine) return "<article class='card'><h3>Pet log</h3><p class='empty-note' style='display:flex;gap:8px;align-items:flex-start'>" + syncSvg(s.k) +
+    "<span>" + esc(s.text) + ". " + esc(SYNC_HOW) + " Then every pet shows up here.</span></p></article>";
+  const have = new Set(mine.map(x => x.key));
+  const missing = PETS.map(([g, names]) => [g, names.filter(n => !have.has(petKey(n)))]).filter(g => g[1].length);
+  const nMiss = missing.reduce((n, g) => n + g[1].length, 0);
+  return "<article class='card petlog'><div class='ch'><h3>Pet log</h3><span class='muted' style='font-size:13px'>" + mine.length + " of " + PET_TOTAL + " pets · TempleOSRS</span></div>" +
+    "<span class='cbar' role='img' aria-label='" + mine.length + " of " + PET_TOTAL + " pets'><i style='width:" + Math.max(1, mine.length / PET_TOTAL * 100).toFixed(1) + "%'></i></span>" +
+    (mine.length ? "<div class='pets'>" + mine.map(x => "<div class='petc' title='" + esc(x.name) + "'><span class='pic'>" + (wikiIcon(x.id) || PAW) + "</span><span><b>" + esc(x.name) + (x.count > 1 ? " <em>×" + x.count + "</em>" : "") + "</b><small>" +
+      (x.date ? esc(niceDate(x.date)) : "before tracking") + "</small></span></div>").join("") + "</div>"
+      : "<p class='empty-note'>No pets yet. The first one is always the best one.</p>") +
+    "<details class='petmiss'><summary>Still missing (" + nMiss + ")</summary>" + missing.map(([g, names]) => "<span class='subhead'>" + esc(g) + "</span><div class='petgrid'>" +
+      names.map(n => "<span class='pm' title='" + esc(n) + "'><img class='wicon' src='" + wikiFile(n) + "' alt='' loading='lazy' referrerpolicy='no-referrer' onerror='this.remove()'><small>" + esc(n) + "</small></span>").join("") + "</div>").join("") +
+    "</details></article>";
 }
 
 /* ---------- milestones coming up (main page) ---------- */
