@@ -15,7 +15,7 @@ It is hosted on GitHub Pages and updated every hour by a GitHub Action. Not affi
   It then rebuilds `data/history.json`, which the page reads; `updated` is the time of the last change. `history.json` has `clogs` (per player slug: `total`, `of`, `checked`, `changed`,
   `items` as item id -> [count, date, category], `recent` drops with a `notable` flag) and `clogNames` (item id -> name). Items from a player's first sync all carry that sync date;
   only `recent` has real drop dates. Old snapshots without a player name in the file name belong to `iron poedie`.
-- `index.html` is the whole site: a hero with the monthly competition and its podium (top 3, with places 4+ underneath; players without progress are left out), five leaderboards, Clan insights (rivalry watch, milestone radar, clan pulse) and a per-player progress chart. Plain HTML/JS, Chart.js from a CDN, no build step. The hero image is `assets/hydra-banner.jpg`, supplied by the owner.
+- `index.html` is the whole site: a hero with the monthly competition and its podium (top 3, with places 4+ underneath; players without progress are left out), five leaderboards, Clan insights (rivalry watch, milestone radar, clan pulse) and a per-player progress chart. Plain HTML/JS, no build step. Chart.js 4.4.1 is a copy of the official npm file in `assets/chart.umd.js` (with its MIT licence), so no outside script runs on the page apart from Google Fonts CSS. The hero image is `assets/hydra-banner.jpg`, supplied by the owner.
 - `competition.json` holds the current competition, one per calendar month (`name`, `metric`, `month` as `YYYY-MM`; old `start`/`end` files still work). Metrics: `xp`, `skill:<Skill>`, `activity:<Name>`, `raids`, `bosses`, `clogs`, `level`.
 
 ## Drop of the month
