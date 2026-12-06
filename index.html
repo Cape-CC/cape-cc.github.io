@@ -2236,18 +2236,6 @@ function renderComparePage(a, b) {
     .map(n => ({ n, a: get(ea, A.slug, (d, s) => act(d, s, n)), b: get(eb, B.slug, (d, s) => act(d, s, n)) })).filter(x => x.a + x.b > 0).sort((x, y) => (y.a + y.b) - (x.a + x.b));
   const bossRows = bn.map((x, i) => { const r = tug(x.n, x.a, x.b, fmt, null, null, false); return i < 10 ? r : r.replace("<div class='tug'>", "<div class='tug dextra' hidden>"); }).join("") +
     (bn.length > 10 ? "<p class='bfoot' style='margin-top:6px'><button type='button' class='linkbtn dryall' aria-expanded='false' data-label='Show all " + bn.length + "'>Show all " + bn.length + "</button></p>" : "");
-  // head-to-head record in the monthly competitions
-  const h2h = { a: 0, b: 0, tie: 0 }, months = allComps().filter(c => compStatus(c) !== "soon").map(c => {
-    const { rows } = compStandings(c); if (!rows) return null;
-    const pl = placed(rows), ra = rows.find(x => x.p === A), rb = rows.find(x => x.p === B);
-    const va = ra ? ra.v : 0, vb = rb ? rb.v : 0, done = compStatus(c) === "done";
-    const w = va > vb ? "a" : vb > va ? "b" : va > 0 ? "tie" : "";
-    if (done && w) h2h[w]++;
-    const plc = x => { const f = pl.find(y => y.p === x); return f ? "#" + f.place + " · " : ""; };
-    return "<tr><td>" + esc(monthShort(compMonth(c))) + (done ? "" : " <span class='gain' style='font-size:12px;font-weight:700'>LIVE</span>") + "<br><span class='muted' style='font-size:13px'>" + esc(c.name || "Competition") + "</span></td>" +
-      "<td class='n num" + (w === "a" ? " w a" : "") + "'>" + plc(A) + "+" + short(va) + "</td><td class='n num" + (w === "b" ? " w b" : "") + "'>" + plc(B) + "+" + short(vb) + "</td></tr>";
-  }).filter(Boolean);
-  const finished = h2h.a + h2h.b + h2h.tie;
   // pets: every pet either of them has, with who has it
   const pets = {}; [[pa, "a"], [pb, "b"]].forEach(([l, k]) => (l || []).forEach(x => { (pets[x.key] = pets[x.key] || { x, a: 0, b: 0 })[k] = x.count; }));
   const petList = Object.values(pets).sort((u, v) => (v.a && v.b) - (u.a && u.b) || u.x.name.localeCompare(v.x.name));
@@ -2261,17 +2249,13 @@ function renderComparePage(a, b) {
   const side = (P, cls, n, extra) => "<div class='cmp-side " + cls + "' style='--ca:var(--" + (cls === "a" ? "pa" : "pb") + ")'><select id='cmp" + cls.toUpperCase() + "' aria-label='Player " + cls.toUpperCase() + "'>" + opts(P) + "</select>" +
     "<span class='score num'>" + n + "</span><span class='s2'>stats won</span><span style='display:flex;gap:8px;flex-wrap:wrap'>" + nameLink(P, "Player page ›") + "</span>" + extra + syncBadge(P.slug) + "</div>";
   const cabinet = P => { const c = trophyCounts(trophies()[P.slug]); return "<span class='s2'>" + ([[c.g1, "gold"], [c.g2, "silver"], [c.g3, "bronze"], [c.gd, "drop win"]].filter(x => x[0]).map(x => x[0] + " " + x[1] + (x[0] > 1 && x[1] === "drop win" ? "s" : "")).join(" · ") || "no trophies yet") + "</span>"; };
-  let html = backLink + "<div><h1 style='font-size:clamp(34px,5vw,52px);letter-spacing:-.03em'>Head to head</h1><p class='lead muted' style='margin:8px 0 0'>Two clan members side by side, from the latest snapshot.</p></div>" +
+  let html = backLink + "<div><h1 style='font-size:clamp(34px,5vw,52px);letter-spacing:-.03em'>Compare</h1><p class='lead muted' style='margin:8px 0 0'>Two clan members side by side, from the latest snapshot.</p></div>" +
     "<div class='cmp-pick'>" + side(A, "a", score.a, cabinet(A)) + "<div class='cmp-mid'><span class='vs-badge'>VS</span><button type='button' id='cmpSwap' title='Swap' aria-label='Swap players'>⇄</button></div>" + side(B, "b", score.b, cabinet(B)) + "</div>";
   html += "<div class='stats cstats2'>" + over + "</div>";
   const skillsCard = "<article class='card'><div class='ch'><h3>Skills</h3><span class='muted' style='font-size:13px'>" + esc(A.name) + " leads " + skWins.a + ", " + esc(B.name) + " leads " + skWins.b + "</span></div><div class='skills'>" + skillRows + "</div></article>";
-  const left = petCmp + "<article class='card'><div class='ch'><h3>Bosses and raids</h3><span class='muted' style='font-size:13px'>" + bn.length + " bosses</span></div>" + (bn.length ? "<div>" + bossRows + "</div>" : "<p class='empty-note'>No boss kills yet.</p>") + "</article>" +
-    "<article class='card'><div class='ch'><h3>Over time</h3>" + metricSelect("cmpMetric") + "</div>" + rangeSeg("cmpRange") + "<div class='chartbox'><canvas id='cmpChart' role='img' aria-label='Both players over time'></canvas></div></article>";
-  const right = "<article class='card'><h3>Competition record</h3>" + (months.length
-      ? "<div class='bigscore num'><span class='a'>" + h2h.a + "</span><span class='dash'>–</span><span class='b'>" + h2h.b + "</span>" + (h2h.tie ? "<span class='muted' style='font-size:16px;font-weight:600'>" + h2h.tie + " tied</span>" : "") + "</div>" +
-        "<p class='note'>" + (finished ? "Months where they finished higher than the other." : "No finished month yet. " + esc(firstTrophyNote())) + "</p>" +
-        "<table class='h2h'><tr><th>Month</th><th class='n'>" + esc(A.name) + "</th><th class='n'>" + esc(B.name) + "</th></tr>" + months.join("") + "</table>"
-      : "<p class='empty-note'>No monthly competitions yet.</p>") + "</article>" + dryCompare(A, B) + skillsCard;
+  const left = petCmp + dryCompare(A, B) + "<article class='card'><div class='ch'><h3>Bosses and raids</h3><span class='muted' style='font-size:13px'>" + bn.length + " bosses</span></div>" + (bn.length ? "<div>" + bossRows + "</div>" : "<p class='empty-note'>No boss kills yet.</p>") + "</article>";
+  const chartCard = "<article class='card'><div class='ch'><h3>Over time</h3>" + metricSelect("cmpMetric") + "</div>" + rangeSeg("cmpRange") + "<div class='chartbox'><canvas id='cmpChart' role='img' aria-label='Both players over time'></canvas></div></article>";
+  const right = skillsCard + chartCard;
   html += "<div class='pgrid'><div class='col'>" + left + "</div><div class='col'>" + right + "</div></div>";
   $("pageIn").innerHTML = html;
   // the score is only known after the skills were counted, so fill it in now
