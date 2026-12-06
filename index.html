@@ -421,7 +421,17 @@
   .syncbadge.old { color: #e8b36a; border-color: rgba(232,179,106,.45); background: rgba(232,179,106,.1); }
   .syncbadge.ok { color: var(--teal); border-color: rgba(54,211,194,.4); background: rgba(54,211,194,.08); }
   .card .legend { color: var(--muted); font-size: 13px; margin: 0; }
-  .tip[title] { cursor: help; }
+  .tip[title], .tip[data-tip] { cursor: help; }
+  /* our own tooltip for every title attribute: shows at once, in the site's style */
+  .tt { position: fixed; z-index: 200; max-width: 280px; padding: 8px 11px; border-radius: 10px; background: #0f2c31; border: 1px solid rgba(184,242,92,.28);
+        color: var(--text); font: 500 13px/1.4 Inter, system-ui, sans-serif; box-shadow: 0 10px 30px rgba(0,0,0,.45); pointer-events: none;
+        opacity: 0; transform: translateY(4px); transition: opacity .12s ease, transform .12s ease; }
+  .tt.on { opacity: 1; transform: none; }
+  .tt.below { transform: translateY(-4px); } .tt.below.on { transform: none; }
+  .tt::after { content: ""; position: absolute; left: var(--ax, 50%); width: 8px; height: 8px; background: #0f2c31; transform: translateX(-50%) rotate(45deg); }
+  .tt:not(.below)::after { bottom: -5px; border-right: 1px solid rgba(184,242,92,.28); border-bottom: 1px solid rgba(184,242,92,.28); }
+  .tt.below::after { top: -5px; border-left: 1px solid rgba(184,242,92,.28); border-top: 1px solid rgba(184,242,92,.28); }
+  @media (prefers-reduced-motion: reduce) { .tt { transition: none; } }
   .card .legend .sync { margin-left: 0; margin-right: 4px; }
   .card .legend .sync + .sync, .card .legend span + .sync { margin-left: 8px; }
   .row .who { display: flex; align-items: center; min-width: 0; }
@@ -2864,6 +2874,40 @@ function renderDropOfMonth() {
   $("dstrip").hidden = false;
   $("stage").hidden = false;
 }
+/* ---------- tooltips ---------- */
+// Replaces the browser's slow title tooltip: on hover the title moves to data-tip and a styled bubble shows right away.
+(() => {
+  const tt = document.createElement("div"); tt.className = "tt"; tt.setAttribute("role", "tooltip"); document.body.appendChild(tt);
+  let cur = null, timer = 0;
+  const hide = () => { clearTimeout(timer); tt.classList.remove("on"); cur = null; };
+  const show = el => {
+    const text = el.dataset.tip; if (!text) return;
+    tt.textContent = text; tt.classList.remove("below"); tt.style.left = "0px"; tt.style.top = "0px";
+    const r = el.getBoundingClientRect(), w = tt.offsetWidth, h = tt.offsetHeight;
+    const x = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2));
+    let y = r.top - h - 10;
+    if (y < 76) { y = r.bottom + 10; tt.classList.add("below"); }
+    tt.style.left = x + "px"; tt.style.top = y + "px";
+    tt.style.setProperty("--ax", Math.max(12, Math.min(w - 12, r.left + r.width / 2 - x)) + "px");
+    requestAnimationFrame(() => tt.classList.add("on"));
+  };
+  document.addEventListener("pointerover", ev => {
+    if (ev.pointerType === "touch") return;
+    const el = ev.target.closest && ev.target.closest("[title], [data-tip]");
+    if (!el || el === cur) return;
+    if (el.matches("select, input, textarea, iframe")) return;
+    if (el.hasAttribute("title")) { el.dataset.tip = el.getAttribute("title"); el.removeAttribute("title"); }
+    hide(); cur = el; timer = setTimeout(() => cur === el && show(el), 60);
+  });
+  document.addEventListener("pointerout", ev => { if (cur && !cur.contains(ev.relatedTarget)) hide(); });
+  ["scroll", "pointerdown", "keydown"].forEach(t => addEventListener(t, hide, { passive: true, capture: true }));
+  // keyboard users get the same bubble on focus
+  document.addEventListener("focusin", ev => { const el = ev.target.closest && ev.target.closest("[title], [data-tip]");
+    if (!el || el.matches("select, input, textarea")) return;
+    if (el.hasAttribute("title")) { el.dataset.tip = el.getAttribute("title"); el.removeAttribute("title"); }
+    hide(); cur = el; show(el); });
+  document.addEventListener("focusout", hide);
+})();
 fetch("data/history.json", { cache: "no-store" }).then(r => r.json()).then(h => {
   H = h;
   if (h.clan) { $("clanName").textContent = h.clan; document.title = h.clan + " leaderboards"; }
