@@ -2334,7 +2334,7 @@ function renderComparePage(a, b) {
   let html = backLink + "<div><h1 style='font-size:clamp(34px,5vw,52px);letter-spacing:-.03em'>Compare</h1></div>" +
     "<div class='cmp-pick'>" + side(A, "a", score.a, cabinet(A)) + "<div class='cmp-mid'><span class='vs-badge'>VS</span><button type='button' id='cmpSwap' title='Swap' aria-label='Swap players'>⇄</button></div>" + side(B, "b", score.b, cabinet(B)) + "</div>";
   html += "<div class='stats cstats2'>" + over + "</div>";
-  const skillsCard = "<article class='card'><div class='ch'><h3>Skills</h3><span class='muted' style='font-size:13px'>" + esc(A.name) + " leads " + skWins.a + ", " + esc(B.name) + " leads " + skWins.b + "</span></div><div class='skills'>" + skillRows + "</div></article>";
+  const skillsCard = "<article class='card'><div class='ch'><h3 class='tip' title='" + esc(A.name + " leads " + skWins.a + ", " + B.name + " leads " + skWins.b) + "'>Skills</h3></div><div class='skills'>" + skillRows + "</div></article>";
   const left = petCmp + dryCompare(A, B) + "<article class='card'><div class='ch'><h3>Bosses and raids</h3><span class='muted' style='font-size:13px'>" + bn.length + " bosses</span></div>" + (bn.length ? "<div>" + bossRows + "</div>" : "<p class='empty-note'>No boss kills yet.</p>") + "</article>";
   const chartCard = "<article class='card'><div class='ch'><h3>Over time</h3>" + metricSelect("cmpMetric") + "</div>" + rangeSeg("cmpRange") + "<div class='chartbox'><canvas id='cmpChart' role='img' aria-label='Both players over time'></canvas></div></article>";
   const right = skillsCard + chartCard;
