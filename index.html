@@ -239,18 +239,17 @@
   .clegend .cl.off { color: var(--muted); white-space: normal; flex-basis: 100%; font-size: 13px; }
   /* what have members been training: one small card per member */
   .trgrid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
-  .trcard { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit; min-width: 0; }
+  .trcard { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; text-decoration: none; color: inherit; min-width: 0; }
   .trcard:hover { border-color: rgba(184,242,92,.45); color: inherit; }
   .trcard.you { border-color: rgba(184,242,92,.45); }
-  .trcard .wicon, .trcard .avatar { width: 36px; height: 36px; flex: none; }
-  .trcard .avatar { font-size: 13px; border-width: 2px; background: var(--surface-2); color: var(--text-2); }
-  .trw { display: flex; flex-direction: column; min-width: 0; flex: 1; }
-  .trw b { font: 700 16px var(--display); letter-spacing: -.01em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .trw small { color: var(--muted); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .trv { flex: none; color: var(--lime); font-weight: 700; font-size: 15px; text-align: right; }
-  .trv small { display: block; color: var(--muted); font-weight: 500; font-size: 12px; }
+  .trn { font: 700 16px var(--display); letter-spacing: -.01em; overflow-wrap: anywhere; }
+  .trs { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .trs .wicon { width: 28px; height: 28px; flex: none; margin: 0; }
+  .trs .trsk { flex: 1; min-width: 0; color: var(--text-2); font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .trv { flex: none; color: var(--lime); font-weight: 700; font-size: 15px; white-space: nowrap; }
+  .trv small { color: var(--muted); font-weight: 500; font-size: 12px; margin-left: 3px; }
   .trnone { margin: 10px 0 0; color: var(--muted); font-size: 13px; }
-  @media (max-width: 640px) { .trgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .trcard { flex-wrap: wrap; gap: 4px 10px; padding: 10px 12px; } .trv { text-align: left; width: 100%; } .trv small { display: inline; margin-left: 4px; } }
+  @media (max-width: 640px) { .trgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .trcard { padding: 10px 12px; } .trs { flex-wrap: wrap; gap: 4px 8px; } .trv { width: 100%; } }
   .cbar { width: 120px; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; display: inline-block; }
   .cbar i { display: block; height: 100%; background: var(--lime); border-radius: 3px; }
   .tile { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
@@ -1147,9 +1146,8 @@ function renderTraining() {
   host.innerHTML = "<div class='head'><div><h2 id='trTitle'>What have members been training?</h2><p>Top skill per member, " + span + ".</p></div>" +
     "<div class='seg small' role='group' aria-label='Show' id='trSeg'><button type='button' data-m='xp' aria-pressed='" + (mode === "xp") + "'>XP</button><button type='button' data-m='lv' aria-pressed='" + (mode === "lv") + "'>Levels</button></div></div>" +
     (rows.length ? "<div class='trgrid'>" + rows.map(x => "<a class='trcard" + rowMark(x.p.slug) + "' href='#player/" + esc(x.p.slug) + "'>" +
-        (topicIcon(x.k, "md") || "<span class='avatar' aria-hidden='true'>" + esc(initials(x.p.name)) + "</span>") +
-        "<span class='trw'><b>" + esc(x.k) + "</b><small>" + nameHtml(x.p) + "</small></span>" +
-        "<span class='trv num'>" + (mode === "lv" ? "+" + x.l + (x.l === 1 ? " lvl" : " lvls") + "<small>now " + x.now + "</small>" : "+" + short(x.x) + "<small>XP</small>") + "</span></a>").join("") + "</div>"
+        "<b class='trn'>" + nameHtml(x.p) + "</b><span class='trs'>" + topicIcon(x.k, "md") + "<span class='trsk'>" + esc(x.k) + "</span>" +
+        "<span class='trv num'>" + (mode === "lv" ? "+" + x.l + (x.l === 1 ? " lvl" : " lvls") + "<small>now " + x.now + "</small>" : "+" + short(x.x) + "<small>XP</small>") + "</span></span></a>").join("") + "</div>"
       : "<p class='trnone'>Nobody trained anything yet in this period.</p>");
   host.querySelectorAll("#trSeg button").forEach(b => b.addEventListener("click", () => { prefs.trainMode = b.dataset.m; savePrefs(); renderTraining(); }));
 }
