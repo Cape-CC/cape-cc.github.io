@@ -1210,7 +1210,7 @@ function setupFeedback() {
     if (!text) return;
     if ($("fbHp").value) { dlg.close(); return; }   // a bot filled the hidden field
     let last = 0; try { last = +localStorage.getItem("clanFbAt") || 0; } catch (e) {}
-    if (Date.now() - last < 60000) { intro.textContent = "Thanks! Please wait a minute before sending more."; return; }
+    if (Date.now() - last < 10000) { intro.textContent = "Thanks! Please wait a few seconds before sending more."; return; }
     const name = $("fbName").value.trim().slice(0, 40);
     const body = "[" + kind + "] from " + (name || "anonymous") + " · page " + (/^#(player|compare|archive|players)\b/.test(location.hash) ? decodeURIComponent(location.hash) : "home") + "\n\n" + text;
     const data = new URLSearchParams(); data.set("entry." + FEEDBACK.entry, body);
