@@ -1265,6 +1265,8 @@ function openPrefs(open) {
   $("prefs").hidden = !open; $("prefsBtn").setAttribute("aria-expanded", String(open));
   if (open) { renderPrefs(); $("prefs").focus(); }
 }
+/* manual refresh: no token in the page, GitHub itself checks who may start the hourly workflow */
+const REFRESH_URL = "https://github.com/Cape-CC/cape-cc.github.io/actions/workflows/snapshot.yml";
 function renderPrefs() {
   const el = $("prefs");
   if (el.hidden || !H) return;
@@ -1285,6 +1287,10 @@ function renderPrefs() {
       "<button type='button' class='chip lime' data-fx='sound' aria-pressed='" + !!prefs.sound + "'>" + (prefs.sound ? "🔊" : "🔈") + " Sound</button>" +
       "<button type='button' class='chip' id='fxTry'>Try it</button></div>" +
       "<p class='note' style='margin:6px 0 0'>Plays once when a 99, pet, lucky drop or other gold moment is new since your last visit.</p></div>" +
+    "<div><span class='subhead'>Data</span>" +
+      "<p class='note' style='margin:6px 0 8px'>" + (H.updated ? "Last change: " + esc(niceDate(dutchDate(H.updated))) + ", " + esc(niceTime(H.updated)) + " Dutch time. " : "") + "Stats update by themselves every hour.</p>" +
+      "<a class='btn slim' href='" + REFRESH_URL + "' target='_blank' rel='noopener'>↻ Refresh data now ↗</a>" +
+      "<p class='note' style='margin:6px 0 0'>For whoever runs the site: opens GitHub, where you press <b>Run workflow</b> (you must be signed in with access to the site). It also fetches the collection logs from TempleOSRS. After about 3 minutes, reload this page.</p></div>" +
     "<p class='note' style='margin:0'>Your period (" + esc(periodName) + ") and the last chart you looked at are remembered automatically.</p>" +
     "<button type='button' class='btn slim' id='prefsReset'>Reset my settings</button>";
   el.querySelectorAll("[data-fx]").forEach(c => c.addEventListener("click", () => {
