@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: write
+  issues: write   # feedback from the site becomes an issue
 
 # Nooit twee runs tegelijk: een nieuwe run wacht tot de vorige klaar is.
 concurrency:
@@ -26,6 +27,12 @@ jobs:
         run: python fetch_stats.py
         env:
           FORCE_TEMPLE: ${{ github.event_name == 'workflow_dispatch' && '1' || '' }}
+      - name: Feedback van de site als issue overnemen
+        if: always()
+        run: python feedback_sync.py
+        env:
+          FEEDBACK_CSV: ${{ secrets.FEEDBACK_CSV }}
+          GITHUB_TOKEN: ${{ github.token }}
       - name: Opslaan in de repo (alleen als er iets veranderd is)
         if: always()
         run: |

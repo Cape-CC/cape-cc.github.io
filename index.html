@@ -612,6 +612,19 @@
     .nav::-webkit-scrollbar { display: none; }
     .nav a { flex: none; }
   }
+  /* feedback: a small dialog that posts to a Google Form (no account needed) */
+  .fb { width: min(440px, calc(100vw - 24px)); padding: 20px; border: 1px solid var(--line-2); border-radius: 20px; background: var(--surface); color: var(--text); box-shadow: 0 18px 48px rgba(0,0,0,.5); }
+  .fb::backdrop { background: rgba(2, 10, 12, .6); }
+  .fb form { display: flex; flex-direction: column; gap: 12px; margin: 0; }
+  .fb h3 { font-size: 18px; }
+  .fb label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--muted); font-weight: 600; }
+  .fb textarea { font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line-2); border-radius: 14px; padding: 10px 14px; min-height: 120px; resize: vertical; }
+  .fb textarea:focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
+  .fb input { background: var(--bg); }
+  .fb .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .fb .acts { display: flex; gap: 8px; justify-content: flex-end; }
+  .fb .msg { margin: 0; font-size: 14px; color: var(--text-2); }
+  footer .linkbtn { font-size: 13px; }
   /* big-moment celebration: confetti canvas and a small toast */
   .confetti { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 60; }
   .cele { position: fixed; left: 50%; top: 16px; transform: translate(-50%, -12px); opacity: 0; z-index: 61; max-width: min(520px, calc(100vw - 24px));
@@ -632,6 +645,9 @@
     </nav>
     <div class="me-wrap">
       <label class="me">I am <select id="meSel"><option value="">Nobody</option></select></label>
+      <button class="gear" id="fbBtn" type="button" title="Send feedback" aria-label="Send feedback" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 11h7M8.5 14h4"/></svg>
+      </button>
       <button class="gear" id="prefsBtn" type="button" aria-expanded="false" aria-controls="prefs" title="My settings" aria-label="My settings">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
       </button>
@@ -698,6 +714,18 @@
 
 <div class="page" id="page" hidden><div class="wrap" id="pageIn"></div></div>
 
+<dialog class="fb" id="fb" aria-labelledby="fbTitle">
+  <form id="fbForm" method="dialog">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h3 id="fbTitle">Send feedback</h3><button type="button" class="star" id="fbClose" aria-label="Close" style="font-size:18px">✕</button></div>
+    <p class="msg" id="fbIntro">Ideas, bugs, wishes: everything helps. No account needed.</p>
+    <div class="chips" role="group" aria-label="Kind of feedback" id="fbKind"><button type="button" class="chip lime" data-k="Idea" aria-pressed="true">💡 Idea</button><button type="button" class="chip lime" data-k="Bug" aria-pressed="false">🐞 Bug</button><button type="button" class="chip lime" data-k="Other" aria-pressed="false">💬 Other</button></div>
+    <label>Your feedback<textarea id="fbText" maxlength="1500" required placeholder="What would make the site better?"></textarea></label>
+    <label>Your name (optional)<input id="fbName" maxlength="40" autocomplete="nickname"></label>
+    <label class="hp" aria-hidden="true">Leave this empty<input id="fbHp" tabindex="-1" autocomplete="off"></label>
+    <div class="acts"><button type="submit" class="btn slim primary" id="fbSend">Send</button></div>
+  </form>
+</dialog>
+
 <nav class="tabbar" id="tabbar" aria-label="Quick links">
   <a href="#" data-tab="home"><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M3 11l9-7 9 7'/><path d='M5 10v10h14V10'/></svg>Home</a>
   <a href="#timeline" data-tab="timeline"><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><circle cx='12' cy='12' r='9'/><path d='M12 7v5l3 2'/></svg>Timeline<span class="nb" id="tabNew" hidden></span></a>
@@ -708,6 +736,7 @@
 <footer>
   <div class="wrap">
     <p id="updated"></p>
+    <p id="fbFoot" hidden>Got an idea or found a bug? <button type="button" class="linkbtn" id="fbLink">Send feedback</button>, no account needed.</p>
     <p>Fan-made tracker. Not affiliated with or endorsed by Jagex. Data comes from the official Old School RuneScape hiscores and from TempleOSRS. Drop rates, prices and item images come from the <a href="https://oldschool.runescape.wiki/">OSRS Wiki</a>.</p>
   </div>
 </footer>
@@ -1151,6 +1180,52 @@ function renderCorner() {
     (msHtml || frHtml ? "<div class='cbottom'>" + msHtml + frHtml + "</div>" : "") + "</div>";
   $("cornerPrefs").addEventListener("click", () => openPrefs(true));
 }
+
+/* ---------- feedback ---------- */
+// Feedback goes to a Google Form owned by the site owner; the answers land in its responses sheet.
+// Fill in the form id (from the form's "d/e/<id>/viewform" link) and the entry id of its one paragraph question.
+// Left empty, the feedback button stays hidden. Nothing secret here: the form only accepts answers.
+const FEEDBACK = { form: "", entry: "" };
+function setupFeedback() {
+  if (!FEEDBACK.form || !FEEDBACK.entry) return;
+  const dlg = $("fb"), form = $("fbForm");
+  if (!dlg.showModal) return;
+  let kind = "Idea";
+  $("fbBtn").hidden = false; $("fbFoot").hidden = false;
+  const open = () => {
+    form.hidden = false; $("fbIntro").textContent = "Ideas, bugs, wishes: everything helps. No account needed.";
+    $("fbSend").disabled = false; $("fbText").disabled = false;
+    if (!$("fbName").value && me) { const p = H && H.players.find(x => x.slug === me); if (p) $("fbName").value = p.name; }
+    dlg.showModal(); $("fbText").focus();
+  };
+  $("fbBtn").addEventListener("click", open); $("fbLink").addEventListener("click", open);
+  $("fbClose").addEventListener("click", () => dlg.close());
+  dlg.addEventListener("click", ev => { if (ev.target === dlg) dlg.close(); });
+  $("fbKind").querySelectorAll("[data-k]").forEach(b => b.addEventListener("click", () => {
+    kind = b.dataset.k; $("fbKind").querySelectorAll("[data-k]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+  }));
+  form.addEventListener("submit", ev => {
+    ev.preventDefault();
+    const text = $("fbText").value.trim(), intro = $("fbIntro");
+    if (!text) return;
+    if ($("fbHp").value) { dlg.close(); return; }   // a bot filled the hidden field
+    let last = 0; try { last = +localStorage.getItem("clanFbAt") || 0; } catch (e) {}
+    if (Date.now() - last < 60000) { intro.textContent = "Thanks! Please wait a minute before sending more."; return; }
+    const name = $("fbName").value.trim().slice(0, 40);
+    const body = "[" + kind + "] from " + (name || "anonymous") + " · page " + (/^#(player|compare|archive|players)\b/.test(location.hash) ? decodeURIComponent(location.hash) : "home") + "\n\n" + text;
+    const data = new URLSearchParams(); data.set("entry." + FEEDBACK.entry, body);
+    $("fbSend").disabled = true; intro.textContent = "Sending…";
+    // no-cors: Google answers without CORS headers, so the reply can't be read; a network error still throws.
+    fetch("https://docs.google.com/forms/d/e/" + FEEDBACK.form + "/formResponse", { method: "POST", mode: "no-cors", body: data })
+      .then(() => {
+        try { localStorage.setItem("clanFbAt", String(Date.now())); } catch (e) {}
+        $("fbText").value = ""; intro.textContent = "Thanks, your feedback is in! The site owner reads every message.";
+        $("fbText").disabled = true; setTimeout(() => dlg.open && dlg.close(), 2500);
+      })
+      .catch(() => { intro.textContent = "Sending failed. Check your connection and try again."; $("fbSend").disabled = false; });
+  });
+}
+setupFeedback();
 
 /* ---------- settings panel ---------- */
 function openPrefs(open) {
