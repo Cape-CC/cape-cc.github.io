@@ -15,7 +15,7 @@ It is hosted on GitHub Pages and updated every hour by a GitHub Action. Not affi
   It then rebuilds `data/history.json`, which the page reads; `updated` is the time of the last change. `history.json` has `clogs` (per player slug: `total`, `of`, `checked`, `changed`,
   `items` as item id -> [count, date, category], `recent` drops with a `notable` flag) and `clogNames` (item id -> name). Items from a player's first sync all carry that sync date;
   only `recent` has real drop dates. Old snapshots without a player name in the file name belong to `iron poedie`.
-- `index.html` is the whole site: a hero with the monthly competition and its podium (top 3, with places 4+ underneath; players without progress are left out), then Your corner, the leaderboards (with a one-line Rivalry under them), Coming up, Clan progress and Luck (Driest and Luckiest). Plain HTML/JS, no build step. Chart.js 4.4.1 is a copy of the official npm file in `assets/chart.umd.js` (with its MIT licence), so no outside script runs on the page apart from Google Fonts CSS. The hero image is `assets/hydra-banner.jpg`, supplied by the owner.
+- `index.html` is the whole site: a hero with the monthly competition and its podium (top 3, with places 4+ underneath; players without progress are left out), then Your corner, the leaderboards, Coming up, Clan progress and Luck (Driest and Luckiest). Plain HTML/JS, no build step. Chart.js 4.4.1 is a copy of the official npm file in `assets/chart.umd.js` (with its MIT licence), so no outside script runs on the page apart from Google Fonts CSS. The hero image is `assets/hydra-banner.jpg`, supplied by the owner.
 - `competition.json` holds the current competition, one per calendar month (`name`, `metric`, `month` as `YYYY-MM`; old `start`/`end` files still work). Metrics: `xp`, `skill:<Skill>`, `activity:<Name>`, `raids`, `bosses`, `clogs`, `level`.
 
 ## Drop of the month
@@ -51,7 +51,7 @@ Your corner (when you pick yourself under "I am") is one calm card: a summary li
 New since the last visit: the timeline lines of the previous visit are kept as short keys in localStorage (`clanSeen`); lines not seen then get a
 "New" tag and a short glow, with a count next to Timeline (nav, tab bar, timeline header). The first visit shows nothing as new.
 Big moments: when gold timeline lines (99, 200M, maxed, notable drop, Finally!, Lucky!, competition win) are new since the last visit, a short confetti burst (own canvas code, off with prefers-reduced-motion) and a small toast play once. An optional soft chime is synthesised with the Web Audio API (no sound files, no game audio); it is off by default and waits for the first click or tap. Toggles and "Try it" are under Big moments in My settings (`prefs.confetti`, `prefs.sound`).
-Sync check: a small icon on the King of Clogs board (and a badge on player pages) for players who never synced with TempleOSRS (struck through)
+Sync check: a small icon on the Clogger board (and a badge on player pages) for players who never synced with TempleOSRS (struck through)
 or did not sync for 30+ days (`SYNC_STALE_DAYS`), using `checked` from TempleOSRS.
 
 ## Clan progress, coming up, images
@@ -71,15 +71,16 @@ changes something visitors notice, add one line at the top: `{ "date": "YYYY-MM-
 Lines added since your last look give the button a small lime dot and are highlighted (`clanNewsSeen` in localStorage; the first visit shows nothing as new).
 
 ## The five leaderboards
-Queen of Raids (raid completions, with a breakdown per raid), King of Clogs (collection log slots), Princess of XP (xp, breakdown per skill),
-Prince of Levels (levels gained; total level in All time), Boss of Bosses (boss kills, raids included, breakdown per boss).
-The page shows one board at a time: tabs with each board's crown holder, then the chosen board with the top 3 (and you); the rest folds under "Show all", and players without gains in the period are only named in one line. The last chosen board is remembered (`prefs.board`).
+In this order (owner's names, December 2026): Raider (raid completions, with a breakdown per raid), Boss (boss kills, raids included, breakdown per boss),
+Experience (xp, breakdown per skill), Total levels (levels gained; total level in All time), Clogger (collection log slots).
+All five show at once as small cards in a grid (one column on phones), each with its top 3 (and you); the rest of a board folds under its own "Show all", and players without gains in the period are only named in one line. A starred board moves to the front.
+Rivalry watch was removed in December 2026 (owner's choice); overtakes still show in the timeline.
 Each can show gains over 24 hours (rolling, via `ago24`), 7 days or 30 days (compared with the end of that day), or the all-time total.
 The timeline puts a change on the day of the snapshot that first shows it. A monthly competition counts from the last snapshot before the 1st to the last snapshot of the final day.
 
 ## Home page layout (December 2026, owner's choice: calmer and shorter)
 - Header menu: Home, Timeline, Players, Compare, Hall of fame (pages only, no section links). Feedback is in the footer, not in the header.
-- Order: competition hero (an empty Drop of the month is one short line), Your corner, Leaderboards + Rivalry line, Coming up (3 cards), Clan progress, Luck. Clan pulse was dropped (Clan progress shows the same XP).
+- Order: competition hero (an empty Drop of the month is one short line), Your corner, Leaderboards, Coming up (3 cards), Clan progress, Luck. Clan pulse was dropped (Clan progress shows the same XP).
 - Competition setup lives at the bottom of the Hall of fame (`#archive`); "Next month" links there.
 - Section headings are 26px (24px on phones) with 44px between sections. Prefer folding new things into an existing block over adding a new section.
 
