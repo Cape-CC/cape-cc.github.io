@@ -15,7 +15,7 @@ It is hosted on GitHub Pages and updated every hour by a GitHub Action. Not affi
   It then rebuilds `data/history.json`, which the page reads; `updated` is the time of the last change. `history.json` has `clogs` (per player slug: `total`, `of`, `checked`, `changed`,
   `items` as item id -> [count, date, category], `recent` drops with a `notable` flag, `since` = day of our first saved sync, `catchup` = days of catch-up syncs; the timeline shows no log items from on or before `since` or from a catch-up day) and `clogNames` (item id -> name). Items from a player's first sync all carry that sync date;
   only `recent` has real drop dates. Old snapshots without a player name in the file name belong to `iron poedie`.
-- `index.html` is the whole site: a hero with the monthly competition and its podium (top 3, with places 4+ underneath; players without progress are left out), then Your corner, the leaderboards, Coming up, Luck (Driest and Luckiest) and Clan progress. Plain HTML/JS, no build step. Chart.js 4.4.1 is a copy of the official npm file in `assets/chart.umd.js` (with its MIT licence), so no outside script runs on the page apart from Google Fonts CSS. The hero image is `assets/hydra-banner.jpg`, supplied by the owner.
+- `index.html` is the whole site: a hero with the monthly competition and its podium (top 3, with places 4+ underneath; players without progress are left out), then the leaderboards, What have members been training?, Coming up, Luck (Driest and Luckiest) and Clan progress. Plain HTML/JS, no build step. Chart.js 4.4.1 is a copy of the official npm file in `assets/chart.umd.js` (with its MIT licence), so no outside script runs on the page apart from Google Fonts CSS. The hero image is `assets/hydra-banner.jpg`, supplied by the owner.
 - `competition.json` holds the current competition, one per calendar month (`name`, `metric`, `month` as `YYYY-MM`; old `start`/`end` files still work). Metrics: `xp`, `skill:<Skill>`, `activity:<Name>`, `raids`, `bosses`, `clogs`, `level`.
 
 ## Drop of the month
@@ -46,7 +46,7 @@ Drop of the month winners). Names on the main page link to the player page. Trop
 Drop of the month win (rarest or most valuable) in a finished month; they are worked out in the browser from `history.json`.
 `fetch_stats.py` (`record_competition`) remembers every `competition.json` in `data/competitions.json`, and `history.json` has them as `competitions`,
 so last month's competition survives when competition.json is changed. `drops` in `history.json` now holds all drops since tracking started.
-Your corner (when you pick yourself under "I am") is one calm card: a summary line for the chosen period (or "Quiet day so far") and your next milestone with a bar. No place chips, friends line or settings gear there (owner's choice, December 2026). Details are on your player page ("View my page").
+Your corner (the "Hi <name>" card) was removed from the home page in December 2026 (owner's choice); "I am" still highlights you everywhere and your details are on your player page. In its place under the leaderboards: "What have members been training?" (`renderTraining`): one small card per member with the skill they gained the most XP in (or, with the XP/Levels switch, `prefs.trainMode`, the most levels), for the period of the leaderboards (All time uses 30 days); members without gains are left out.
 `#players` lists every member as a card. On phones and tablets (up to 900px) a fixed tab bar at the bottom links Home, Timeline, Players, Compare and Hall of fame; the header menu is hidden there, and the timeline is its own view (`#timeline`, body class `tlview`) while the home page shows only its latest line.
 New since the last visit: the timeline lines of the previous visit are kept as short keys in localStorage (`clanSeen`); lines not seen then get a
 "New" tag and a short glow, with a count next to Timeline (nav, tab bar, timeline header). The first visit shows nothing as new.
@@ -80,7 +80,7 @@ The timeline puts a change on the day of the snapshot that first shows it. A mon
 
 ## Home page layout (December 2026, owner's choice: calmer and shorter)
 - Header menu: Home, Timeline, Players, Compare, Hall of fame (pages only, no section links). Feedback is in the footer, not in the header.
-- Order: competition hero (an empty Drop of the month is one short line), Your corner, Leaderboards, Coming up, Luck, Clan progress. Clan pulse was dropped (Clan progress shows the same XP).
+- Order: competition hero (an empty Drop of the month is one short line), Leaderboards, What have members been training?, Coming up, Luck, Clan progress. Clan pulse was dropped (Clan progress shows the same XP).
 - Competition setup lives at the bottom of the Hall of fame (`#archive`). Under the podium there is no text or buttons any more (no "Keep it up", "Counted from", "Follow my progress" or "Next month"; owner's choice, December 2026), only places 4+.
 - Section headings are 26px (24px on phones) with 44px between sections. Prefer folding new things into an existing block over adding a new section.
 
