@@ -616,6 +616,10 @@
   .bl-a { color: var(--pa); } .bl-b { color: var(--pb); } .bl-s { color: var(--lime); }
   .kv > .clk { cursor: pointer; border-radius: 8px; padding-left: 8px; padding-right: 8px; transition: background .15s; }
   .kv > .clk:hover, .kv > .clk:focus-visible, .kv > .clk.open { background: rgba(255,255,255,.05); outline: none; }
+  .sk.pick { cursor: pointer; border-radius: 10px; transition: background .15s, box-shadow .15s; }
+  .sk.pick:hover, .sk.pick:focus-visible { background: rgba(255,255,255,.05); outline: none; }
+  .sk.pick.on { box-shadow: inset 0 0 0 1px var(--lime); background: rgba(184,242,92,.06); }
+  .kv > .clk.on > span:first-child { color: var(--lime); }
   .kv > .blog { border-radius: 0 0 8px 8px; border-top: 0; padding: 10px 12px 12px; font-size: 12px; }
   .kv > .blog:not([hidden]) { display: block; }
   .kv .blog b { white-space: normal; }
@@ -1935,8 +1939,8 @@ function renderPlayerPage(slug) {
   const r7 = playerRange(slug, 7);
   const skillsCard = "<article class='card'><div class='ch'><h3>Skills</h3><span class='muted' style='font-size:13px'>" + (r7 ? "Gains over the last " + r7.span + (r7.span === 1 ? " day" : " days") : "Gains show up after a second day") + "</span></div><div class='skills'>" +
     skills.map(k => { const l = lv(e, slug, k), x = xp(e, slug, k), g = r7 ? xp(r7.e, slug, k) - xp(r7.s, slug, k) : 0;
-      return "<div class='sk' title='" + esc(k + ": " + fmt(x) + " XP") + "'><span>" + topicIcon(k) + esc(k) + "</span><b class='num" + (l >= 99 ? " max" : "") + "'>" + l + "</b><small class='num'>" + short(x) + (g > 0 ? " <span class='gain'>+" + short(g) + "</span>" : "") + "</small></div>"; }).join("") +
-    "<div class='sk tot'><span>Total level</span><b class='num'>" + fmt(lv(e, slug, "Overall")) + "</b><small class='num'>" + short(xp(e, slug, "Overall")) + " XP</small></div></div></article>";
+      return "<div class='sk pick' data-m='" + esc("skill:" + k) + "' role='button' tabindex='0' title='" + esc(k + ": " + fmt(x) + " XP") + "'><span>" + topicIcon(k) + esc(k) + "</span><b class='num" + (l >= 99 ? " max" : "") + "'>" + l + "</b><small class='num'>" + short(x) + (g > 0 ? " <span class='gain'>+" + short(g) + "</span>" : "") + "</small></div>"; }).join("") +
+    "<div class='sk tot pick' data-m='xp' role='button' tabindex='0'><span>Total level</span><b class='num'>" + fmt(lv(e, slug, "Overall")) + "</b><small class='num'>" + short(xp(e, slug, "Overall")) + " XP</small></div></div></article>";
   const evs = timelineEvents().filter(x => x.p.slug === slug).slice(0, 60);
   const tlCard = "<article class='card'><h3>" + esc(p.name) + "'s timeline</h3>" + (evs.length
     ? "<ol class='ptl'>" + evs.map(x => { const t = TL_TYPES[x.type];
@@ -1953,7 +1957,7 @@ function renderPlayerPage(slug) {
   const bosses = Object.entries(pd(e, slug).act || {}).filter(([n, v]) => isBoss(n) && v > 0).sort((a, b) => b[1] - a[1]);
   const bossCard = "<article class='card'><div class='ch'><h3>Bosses and raids</h3><span class='muted' style='font-size:13px'>" + bosses.length + " on the hiscores</span></div>" + (bosses.length
     ? "<div class='kv' style='max-height:420px;overflow-y:auto'>" + bosses.map(([n, v]) => { const g = r7 ? act(r7.e, slug, n) - act(r7.s, slug, n) : 0;
-        return "<div class='clk' role='button' tabindex='0' aria-expanded='false' title='Show the collection log'><span>" + topicIcon(n, "sm") + esc(n) + (isRaid(n) ? "<span class='tag'>raid</span>" : "") + "</span><b class='num'>" + fmt(v) + (g > 0 ? " <span class='gain' style='font-weight:600'>+" + fmt(g) + "</span>" : "") + "</b></div>" + bossLogHtml(n, p); }).join("") + "</div>"
+        return "<div class='clk pick' data-m='" + esc("activity:" + n) + "' role='button' tabindex='0' aria-expanded='false' title='Show the collection log and chart'><span>" + topicIcon(n, "sm") + esc(n) + (isRaid(n) ? "<span class='tag'>raid</span>" : "") + "</span><b class='num'>" + fmt(v) + (g > 0 ? " <span class='gain' style='font-weight:600'>+" + fmt(g) + "</span>" : "") + "</b></div>" + bossLogHtml(n, p); }).join("") + "</div>"
     : "<p class='empty-note'>No boss kills on the hiscores yet.</p>") + "</article>";
   const progCard = "<article class='card'><div class='ch'><h3>Progress</h3>" + metricSelect("pvMetric") + "</div>" + rangeSeg("pvRange") + "<div class='chartbox'><canvas id='pvChart' role='img' aria-label='Progress over time'></canvas></div></article>";
   const left = petCard(slug) + "<article class='card'><h3>Next milestones</h3>" + pmsHtml(p, e) + "</article>" + clogCard(slug) + progCard + bossCard + tlCard;
@@ -1966,7 +1970,17 @@ function renderPlayerPage(slug) {
   const draw = () => { if (pv) { pv.destroy(); pageCharts = pageCharts.filter(c => c !== pv); }
     const pts = inRange(H.days.filter(d => hasData(d, slug)));
     pv = pageChart($("pvChart"), pts.map(d => niceDate(d.date)), [{ label: ms0.selectedOptions[0].text, data: pts.map(d => progressValue(d, slug, ms0.value)), color: "#b8f25c", fill: "rgba(184,242,92,.12)" }]); };
-  ms0.addEventListener("change", () => { prefs.metric = ms0.value; savePrefs(); draw(); }); wireRange("pvRange", draw); draw();
+  const mark = () => host.querySelectorAll(".pick").forEach(el => el.classList.toggle("on", el.dataset.m === ms0.value));
+  ms0.addEventListener("change", () => { prefs.metric = ms0.value; savePrefs(); draw(); mark(); }); wireRange("pvRange", draw); draw(); mark();
+  // clicking a skill or a boss switches the progress chart to it (and brings the chart into view when it is off screen)
+  const pick = el => { if (![...ms0.options].some(o => o.value === el.dataset.m)) return;
+    ms0.value = el.dataset.m; ms0.dispatchEvent(new Event("change"));
+    const c = $("pvChart").closest(".card"), r = c.getBoundingClientRect(); if (r.top < 70 || r.bottom > innerHeight) window.scrollBy({ top: r.top < 70 ? r.top - 84 : Math.min(r.bottom - innerHeight + 16, r.top - 84), behavior: "smooth" }); };
+  // one handler pair on the page host, replaced on every render so they never pile up
+  if (host._pk) { host.removeEventListener("click", host._pk[0]); host.removeEventListener("keydown", host._pk[1]); }
+  host._pk = [ev => { const el = ev.target.closest(".pick"); if (el && !ev.target.closest("a") && host.contains(ms0)) pick(el); },
+    ev => { const el = ev.target.closest && ev.target.closest(".sk.pick"); if (el && (ev.key === "Enter" || ev.key === " ") && host.contains(ms0)) { ev.preventDefault(); pick(el); } }];
+  host.addEventListener("click", host._pk[0]); host.addEventListener("keydown", host._pk[1]);
 }
 function wirePlayer(p) {
   $("pvCmp").addEventListener("change", ev => { if (ev.target.value) location.hash = "#compare/" + p.slug + "/" + ev.target.value; });
@@ -2541,7 +2555,10 @@ document.addEventListener("click", ev => {
   const t = ev.target.closest(".tug.clk, .kv > .clk");
   if (!t || ev.target.closest("a")) return;
   const box = t.nextElementSibling; if (!box || !box.classList.contains("blog")) return;
-  box.hidden = !box.hidden; t.classList.toggle("open", !box.hidden); t.setAttribute("aria-expanded", String(!box.hidden));
+  const open = box.hidden;
+  // one boss open at a time: close the others in the same list
+  t.parentElement.querySelectorAll(".blog:not([hidden])").forEach(o => { if (o !== box) { o.hidden = true; const r = o.previousElementSibling; r.classList.remove("open"); r.setAttribute("aria-expanded", "false"); } });
+  box.hidden = !open; t.classList.toggle("open", open); t.setAttribute("aria-expanded", String(open));
 });
 document.addEventListener("keydown", ev => { if ((ev.key === "Enter" || ev.key === " ") && ev.target.matches && ev.target.matches(".tug.clk, .kv > .clk")) { ev.preventDefault(); ev.target.click(); } });
 function itemImg(name, cls) {
