@@ -1571,6 +1571,9 @@ const TL_TYPES = {
   lucky:   { label: "Lucky!",         c: "var(--gold)",   f: "clog" },
   dotm:    { label: "Drop",           c: "var(--gold)",   f: "clog" },
   clue:    { label: "Clue scrolls",   c: "#e8b36a",       f: "bosses" },
+  combat:  { label: "Combat level",   c: "var(--teal)",   f: "levels" },
+  xpday:   { label: "Big XP day",     c: "var(--lime)",   f: "levels" },
+  mvp:     { label: "Week MVP",       c: "var(--gold)",   f: "clan" },
   pass:    { label: "Overtake",       c: "var(--silver)", f: "clan" },
   comp:    { label: "Competition",    c: "var(--gold)",   f: "clan" },
 };
@@ -1582,6 +1585,16 @@ let tlFilter = "all", tlMine = false, tlOpen = false;
 const bossSteps = v => [1, 10, 50].filter(x => x <= v).concat(Array.from({ length: Math.floor(v / 100) }, (_, i) => (i + 1) * 100));
 const highestCrossed = (steps, a, b) => steps(b).filter(x => x > a && x <= b).pop();
 const listText = a => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
+// Combat level from the hiscores levels (the in-game formula).
+function combatLevel(day, s) {
+  const l = k => lv(day, s, k) || 1;
+  const base = 0.25 * (l("Defence") + (lv(day, s, "Hitpoints") || 10) + Math.floor(l("Prayer") / 2));
+  return Math.floor(base + 0.325 * Math.max(l("Attack") + l("Strength"), Math.floor(l("Ranged") * 1.5), Math.floor(l("Magic") * 1.5)));
+}
+const COMBAT_STEPS = [100, 110, 120, 126];
+const BIG_XP_DAY = 1e6, HUGE_XP_DAY = 5e6;
+// Clue milestones per tier: the rarer the tier, the smaller the step.
+const CLUE_STEP = { beginner: 100, easy: 100, medium: 100, hard: 100, elite: 50, master: 25 };
 const TOTAL_STEPS = [500, 750, 1000, 1250, 1500, 1750, 2000, 2100, 2200, 2300];
 
 function timelineEvents() {
@@ -1615,7 +1628,14 @@ function timelineEvents() {
       const ta = lv(a, s, "Overall"), tb = lv(b, s, "Overall"), skills = Object.keys(pd(b, s).lv || {}).filter(k => k !== "Overall").length;
       if (skills && tb >= skills * 99 && ta < skills * 99) add(when, p, "total", "<b>maxed their account</b>, total level " + fmt(tb), true);
       else { const t = TOTAL_STEPS.filter(x => x > ta && x <= tb).pop(); if (t) add(when, p, "total", "passed <b>" + fmt(t) + " total level</b>", t >= 2000); }
+      const ca = combatLevel(a, s), cb = combatLevel(b, s), ct = COMBAT_STEPS.filter(x => x > ca && x <= cb).pop();
+      if (ct && lv(a, s, "Attack")) add(when, p, "combat", ct === 126 ? "<b>reached max combat</b>, level 126" : "reached <b>combat level " + ct + "</b>", ct === 126);
       const xa = xp(a, s, "Overall"), xb = xp(b, s, "Overall");
+      // A big day: only when the two snapshots are one day apart, so a gap of days never looks like one day.
+      if (xb - xa >= BIG_XP_DAY && daysBetween(a.date, b.date) === 1) {
+        const top = Object.keys(pd(b, s).xp || {}).filter(k => k !== "Overall").map(k => [k, xp(b, s, k) - xp(a, s, k)]).sort((x, y) => y[1] - x[1])[0];
+        add(when, p, "xpday", "gained <b>" + short(xb - xa) + " XP</b> in one day" + (top && top[1] > 0 ? ", mostly " + topicIcon(top[0]) + "<b>" + esc(top[0]) + "</b>" : ""), xb - xa >= HUGE_XP_DAY);
+      }
       if (Math.floor(xb / 1e7) > Math.floor(xa / 1e7)) add(when, p, "xp", "passed <b>" + Math.floor(xb / 1e7) * 10 + "M total XP</b>", xb >= 1e8 && Math.floor(xb / 1e8) > Math.floor(xa / 1e8));
       // bosses and raids
       actNames(s, a, b).forEach(n => {
@@ -1624,9 +1644,12 @@ function timelineEvents() {
         if (isRaid(n)) {
           const t = Math.floor(vb / 10) * 10;
           if (t > va && t >= 10) add(when, p, "raid", "completed " + topicIcon(n) + "<b>" + fmt(t) + " " + esc(n) + "</b>", t % 100 === 0);
-        } else if (/^clue scrolls \(all\)$/i.test(n)) {
-          const t = Math.floor(vb / 50) * 50;
-          if (t > va && t >= 50) add(when, p, "clue", "completed <b>" + fmt(t) + " clue scrolls</b>");
+        } else if (/^clue scrolls/i.test(n)) {
+          const tier = (n.match(/\((\w+)\)/) || [])[1], step = CLUE_STEP[(tier || "").toLowerCase()];
+          if (!step) return;  // the "(all)" total has no lines of its own any more
+          const what = tier.toLowerCase() + (vb === 1 ? " clue" : " clues");
+          if (!va) add(when, p, "clue", vb === 1 ? "completed their <b>first " + what + "</b>" : "showed up on the hiscores for <b>" + what + "</b> <span class='muted'>(" + fmt(vb) + ")</span>");
+          else { const t = Math.floor(vb / step) * step; if (t > va && t >= step) add(when, p, "clue", "completed <b>" + fmt(t) + " " + what + "</b>", tier.toLowerCase() === "master" && t % 100 === 0); }
         } else if (/^collections logged$/i.test(n)) {
           const t = Math.floor(vb / 10) * 10;
           if (t > va && t >= 10) add(when, p, "clog", "logged <b>" + fmt(t) + " collection log slots</b>", t % 100 === 0);
@@ -1647,12 +1670,42 @@ function timelineEvents() {
     });
     if (comp) compEvents(i, when, add);
   }
+  mvpEvents(add);
   dotmEvents(add);
   templeEvents(add);
   dryEvents(add);
   luckEvents(add);
   const order = Object.keys(TL_TYPES);
   return out.sort((x, y) => y.date.localeCompare(x.date) || y.big - x.big || order.indexOf(x.type) - order.indexOf(y.type));
+}
+// Week MVP: every Monday one line per winner of last week (Monday to Sunday): most XP, boss kills, raids and drop value.
+// The first week may be shorter when tracking started during it.
+function mvpEvents(add) {
+  if (!H.days.length) return;
+  const today = todayNL();
+  let mon = addDays(H.days[0].date, 1);
+  while (new Date(mon + "T00:00:00Z").getUTCDay() !== 1) mon = addDays(mon, 1);
+  for (; mon <= today; mon = addDays(mon, 7)) {
+    const sun = addDays(mon, -1), prevSun = addDays(mon, -8);
+    const upto = d => H.days.filter(x => x.date <= d).pop();
+    const end = upto(sun), start = upto(prevSun) || H.days[0];
+    if (!end || start.date >= end.date) continue;
+    const gain = (s, f) => hasData(start, s) && hasData(end, s) ? Math.max(0, f(end, s) - f(start, s)) : 0;
+    const metrics = [
+      ["most XP", (s) => gain(s, (d, q) => xp(d, q, "Overall")), short],
+      ["most boss kills", (s) => gain(s, (d, q) => sumAct(d, q, isBossKill)), fmt],
+      ["most raids", (s) => gain(s, (d, q) => sumAct(d, q, isRaid)), fmt],
+      ["the most valuable drops", (s) => (H.drops || []).filter(d => d.p === s && d.d > prevSun && d.d <= sun).reduce((t, d) => t + (d.gp || 0) * (d.q || 1), 0), v => gpShort(v)],
+    ];
+    const wins = new Map();
+    metrics.forEach(([label, get, f]) => {
+      const rows = H.players.map(p => [p, get(p.slug)]).filter(r => r[1] > 0).sort((x, y) => y[1] - x[1]);
+      if (!rows.length || (rows[1] && rows[1][1] === rows[0][1])) return;
+      if (!wins.has(rows[0][0])) wins.set(rows[0][0], []);
+      wins.get(rows[0][0]).push("<b>" + label + "</b> <span class='muted'>(" + f(rows[0][1]) + ")</span>");
+    });
+    wins.forEach((parts, p) => add(mon, p, "mvp", "was MVP of the week with " + listText(parts)));
+  }
 }
 function compLeaderAt(idx) {
   const w = compWindow(comp), fin = H.days[idx], base = compBase(w);
