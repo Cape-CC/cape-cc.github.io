@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cape CC leaderboards</title>
 <meta name="theme-color" content="#06181b">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="assets/chart.umd.js"></script><!-- Chart.js 4.4.1, unchanged copy from the official npm package -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
@@ -629,6 +629,7 @@
   .fb .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
   .fb .acts { display: flex; gap: 8px; justify-content: flex-end; }
   .fb .msg { margin: 0; font-size: 14px; color: var(--text-2); }
+  .fb .pub { margin: -4px 0 0; font-size: 12px; color: var(--muted); }
   footer .linkbtn { font-size: 13px; }
   /* big-moment celebration: confetti canvas and a small toast */
   .confetti { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 60; }
@@ -726,6 +727,7 @@
     <div class="chips" role="group" aria-label="Kind of feedback" id="fbKind"><button type="button" class="chip lime" data-k="Idea" aria-pressed="true">💡 Idea</button><button type="button" class="chip lime" data-k="Bug" aria-pressed="false">🐞 Bug</button><button type="button" class="chip lime" data-k="Other" aria-pressed="false">💬 Other</button></div>
     <label>Your feedback<textarea id="fbText" maxlength="1500" required placeholder="What would make the site better?"></textarea></label>
     <label>Your name (optional)<input id="fbName" maxlength="40" autocomplete="nickname"></label>
+    <p class="pub">Your message and name are posted publicly on GitHub, so leave out anything private.</p>
     <label class="hp" aria-hidden="true">Leave this empty<input id="fbHp" tabindex="-1" autocomplete="off"></label>
     <div class="acts"><button type="submit" class="btn slim primary" id="fbSend">Send</button></div>
   </form>
