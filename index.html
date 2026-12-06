@@ -2471,15 +2471,18 @@ function clogCard(slug) {
 // Every pet in the game, from the OSRS Wiki "Pet" page (December 2026), in three groups. A player's pets are found by
 // name in their TempleOSRS log (names compared without case or punctuation), plus any other item Temple files under its pet categories.
 const PETS = [
-  ["Boss pets", ["Abyssal orphan", "Aggy", "Baby mole", "Baron", "Beef", "Bran", "Butch", "Callisto cub", "Dom", "Gull", "Hellpuppy", "Huberte", "Ikkle hydra",
-    "Jal-nib-rek", "Kalphite princess", "Lil' zik", "Lil'viathan", "Little nightmare", "Maggot marquess", "Moxi", "Muphin", "Nexling", "Nid", "Noon", "Olmlet",
-    "Orion", "Pet chaos elemental", "Pet dagannoth prime", "Pet dagannoth rex", "Pet dagannoth supreme", "Pet dark core", "Pet general graardor",
-    "Pet k'ril tsutsaroth", "Pet kraken", "Pet kree'arra", "Pet smoke devil", "Pet snakeling", "Pet zilyana", "Phoenix", "Prince black dragon",
-    "Scorpia's offspring", "Scurry", "Skotos", "Smol heredit", "Smolcano", "Sraracha", "Tiny tempor", "Tumeken's guardian", "Tzrek-jad",
-    "Venenatis spiderling", "Vet'ion jr.", "Vorki", "Wisp", "Yami", "Youngllef"]],
-  ["Skilling pets", ["Baby chinchompa", "Beaver", "Giant squirrel", "Heron", "Rift guardian", "Rock golem", "Rocky", "Soup", "Tangleroot"]],
-  ["Other pets", ["Abyssal protector", "Bloodhound", "Chompy chick", "Herbi", "Lil' creator", "Mr. Mcgroot", "Pet penance queen", "Quetzin"]],
+  ["Boss pets", [
+    "Abyssal orphan", "Aggy", "Baby Mole", "Baron", "Beef", "Bran", "Butch", "Callisto cub", "Dom", "Gull", "Hellpuppy", "Huberte", "Ikkle Hydra",
+    "Jal-Nib-Rek", "Kalphite Princess", "Lil' Zik", "Lil'viathan", "Little Nightmare", "Maggot marquess", "Moxi", "Muphin", "Nexling", "Nid", "Noon",
+    "Olmlet", "Orion", "Pet chaos elemental", "Pet Dagannoth Prime", "Pet Dagannoth Rex", "Pet Dagannoth Supreme", "Pet dark core",
+    "Pet General Graardor", "Pet K'ril Tsutsaroth", "Pet Kraken", "Pet Kree'arra", "Pet Smoke Devil", "Pet Snakeling", "Pet Zilyana", "Phoenix",
+    "Prince Black Dragon", "Scorpia's offspring", "Scurry", "Skotos", "Smol Heredit", "Smolcano", "Sraracha", "Tiny tempor", "Tumeken's guardian",
+    "TzRek-Jad", "Venenatis spiderling", "Vet'ion Jr.", "Vorki", "Wisp", "Yami", "Youngllef"]],
+  ["Skilling pets", ["Baby chinchompa", "Beaver", "Giant Squirrel", "Heron", "Rift guardian", "Rock golem", "Rocky", "Soup", "Tangleroot"]],
+  ["Other pets", ["Abyssal protector", "Bloodhound", "Chompy chick", "Herbi", "Lil' Creator", "Mr McGroot", "Pet Penance Queen", "Quetzin"]],
 ];
+// Wiki picture of a pet when it is not "<name>.png" (pets with several looks use one of them). Names above follow the Wiki's spelling.
+const PET_FILE = { "Gull": "Gull (pet)", "Ikkle Hydra": "Ikkle Hydra (serpentine)", "Muphin": "Muphin (ranged)", "Baby chinchompa": "Baby chinchompa (grey)", "Rift guardian": "Rift guardian (fire)" };
 const PET_TOTAL = PETS.reduce((n, g) => n + g[1].length, 0);
 const petKey = n => String(n).toLowerCase().replace(/\s*\(pet\)$/, "").replace(/[^a-z0-9]/g, "");
 let petKeys = null;
@@ -2512,7 +2515,7 @@ function petCard(slug) {
       (x.date ? esc(niceDate(x.date)) : "before tracking") + "</small></span></div>").join("") + "</div>"
       : "<p class='empty-note'>No pets yet. The first one is always the best one.</p>") +
     "<details class='petmiss'><summary>Still missing (" + nMiss + ")</summary>" + missing.map(([g, names]) => "<span class='subhead'>" + esc(g) + "</span><div class='petgrid'>" +
-      names.map(n => "<span class='pm' title='" + esc(n) + "'><img class='wicon' src='" + wikiFile(n) + "' alt='' loading='lazy' referrerpolicy='no-referrer' onerror='this.remove()'><small>" + esc(n) + "</small></span>").join("") + "</div>").join("") +
+      names.map(n => "<span class='pm' title='" + esc(n) + "'><img class='wicon' src='" + wikiFile(PET_FILE[n] || n) + "' alt='' loading='lazy' referrerpolicy='no-referrer' onerror='this.remove()'><small>" + esc(n) + "</small></span>").join("") + "</div>").join("") +
     "</details></article>";
 }
 
