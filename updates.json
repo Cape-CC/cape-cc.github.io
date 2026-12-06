@@ -1,4 +1,5 @@
 [
+  { "date": "2026-12-06", "text": "The competition podium shows each player's boss picture again, so you can spot who is where.", "pr": 60 },
   { "date": "2026-12-06", "text": "The compare page now uses the player page colours (lime and gold), with each player's boss picture.", "pr": 59 },
   { "date": "2026-12-06", "text": "Tooltips now appear right away and look nicer, and members show their most-killed boss instead of initials everywhere; the player page tiles now fit on one row.", "pr": 58 },
   { "date": "2026-12-06", "text": "Click a boss on a player page or the compare page to see its collection log; on a player page, clicking a skill or boss also shows it in the chart.", "pr": 57 },

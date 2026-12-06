@@ -599,6 +599,12 @@
   .cmp-who > span:last-child { display: flex; flex-direction: column; gap: 4px; }
   .cmp-side.b .cmp-who { flex-direction: row-reverse; }
   @media (max-width: 640px) { .cmp-who { gap: 10px; } .pav.lg { width: 46px; height: 46px; } .pav.lg.boss .wicon { width: 32px; height: 32px; } }
+  .pav.pod, .pav.pod.boss { width: 60px; height: 60px; font-size: 20px; background: rgba(6,24,27,.85); box-shadow: 0 0 0 2px var(--ring, var(--line-2)), 0 6px 18px rgba(0,0,0,.35); }
+  .pav.pod.boss .wicon { width: 42px; height: 42px; }
+  .p1 .pav.pod { width: 76px; height: 76px; --ring: var(--gold); } .p1 .pav.pod.boss .wicon { width: 54px; height: 54px; }
+  .p2 .pav.pod { --ring: var(--silver); } .p3 .pav.pod { width: 54px; height: 54px; --ring: var(--bronze); } .p3 .pav.pod.boss .wicon { width: 38px; height: 38px; }
+  @media (max-width: 640px) { .pav.pod { width: 46px; height: 46px; } .p1 .pav.pod { width: 56px; height: 56px; } .p3 .pav.pod { width: 42px; height: 42px; }
+    .pav.pod.boss .wicon, .p3 .pav.pod.boss .wicon { width: 30px; height: 30px; } .p1 .pav.pod.boss .wicon { width: 38px; height: 38px; } }
   .pav.lg { width: 64px; height: 64px; font-size: 22px; } .pav.lg.boss { box-shadow: inset 0 0 0 1.5px var(--ca, var(--line-2)); } .pav.lg.boss .wicon { width: 44px; height: 44px; }
   .cmp-mid { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
   .cmp-mid .vs-badge { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-2); border: 1px solid var(--line-2); font: 700 16px var(--display); color: var(--text-2); }
@@ -1240,7 +1246,7 @@ async function renderCompetition() {
   const unit = metricUnit(c.metric);
   const top3 = [0, 1, 2].map(i => rows && rows[i] && rows[i].v > 0 ? rows[i] : null);
   const step = (x, cls, n) => "<div class='step " + cls + (x ? "" : " empty") + "'>" +
-    (x ? "<b>" + nameLink(x.p) + "</b><span class='v num'>+" + short(x.v) + " " + unit + "</span>" : "") +
+    (x ? pAvatar(x.p, undefined, "pod") + "<b>" + nameLink(x.p) + "</b><span class='v num'>+" + short(x.v) + " " + unit + "</span>" : "") +
     "<div class='block' aria-label='Place " + n + "'>" + n + "</div></div>";
   $("podium").innerHTML = step(top3[1], "p2", 2) + step(top3[0], "p1", 1) + step(top3[2], "p3", 3);
 
