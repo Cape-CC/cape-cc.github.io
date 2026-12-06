@@ -2431,8 +2431,7 @@ function renderPlayersPage() {
       "<span class='who'><span class='nm'>" + helm(p.type) + "<span>" + esc(p.name) + "</span>" + syncIcon(p.slug) + "</span>" + (p.slug === me || medals ? "<span class='ty'>" + (p.slug === me ? "you" : "") + medals + "</span>" : "") + "</span>" +
       (e ? "<span class='lvl'><b class='num'>" + fmt(lv(e, p.slug, "Overall")) + "</b><small>total level</small></span>" : "") + "<span class='chev' aria-hidden='true'>›</span></a>";
   }).join("");
-  $("pageIn").innerHTML = backLink + "<div class='head' style='margin:0'><div><h1 style='font-size:clamp(34px,5vw,52px);letter-spacing:-.03em'>Players</h1><p>" + H.players.length + " members</p></div>" +
-    "<div style='display:flex;gap:10px;flex-wrap:wrap'><a class='btn slim' href='#compare'>Compare two players</a><a class='btn slim' href='#archive'>Hall of fame</a></div></div><div class='roster'>" + cards + "</div>";
+  $("pageIn").innerHTML = backLink + "<div><h1 style='font-size:clamp(34px,5vw,52px);letter-spacing:-.03em'>Players</h1></div><div class='roster'>" + cards + "</div>";
 }
 
 /* ---------- new since the last visit ---------- */
