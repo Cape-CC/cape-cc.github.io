@@ -510,9 +510,9 @@
   .sk small { font-size: 12px; color: var(--text-2); }
   .sk small .gain { font-weight: 600; }
   .kv { display: flex; flex-direction: column; }
-  .kv div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 8px 2px; border-top: 1px solid var(--line); font-size: 14px; }
-  .kv div:first-child { border-top: 0; }
-  .kv div > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-2); }
+  .kv > div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 8px 2px; border-top: 1px solid var(--line); font-size: 14px; }
+  .kv > div:first-child { border-top: 0; }
+  .kv > div > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-2); }
   .kv b { white-space: nowrap; }
   .kv .tag { font-size: 11px; font-weight: 700; color: #b18cf0; letter-spacing: .05em; text-transform: uppercase; margin-left: 6px; }
   .ptl { list-style: none; margin: 0; padding: 0; max-height: 520px; overflow-y: auto; }
@@ -613,8 +613,13 @@
   .bl-it b { font-weight: 500; line-height: 1.25; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
   .bl-it.none .pic { opacity: .35; filter: grayscale(1); } .bl-it.none b { color: var(--muted); }
   .bl-a, .bl-b { font-weight: 700; font-size: 11px; min-width: 22px; text-align: center; }
-  .bl-a { color: var(--pa); } .bl-b { color: var(--pb); }
-  .bl-a.no, .bl-b.no { color: var(--muted); opacity: .5; font-weight: 500; }
+  .bl-a { color: var(--pa); } .bl-b { color: var(--pb); } .bl-s { color: var(--lime); }
+  .kv > .clk { cursor: pointer; border-radius: 8px; padding-left: 8px; padding-right: 8px; transition: background .15s; }
+  .kv > .clk:hover, .kv > .clk:focus-visible, .kv > .clk.open { background: rgba(255,255,255,.05); outline: none; }
+  .kv > .blog { border-radius: 0 0 8px 8px; border-top: 0; padding: 10px 12px 12px; font-size: 12px; }
+  .kv > .blog:not([hidden]) { display: block; }
+  .kv .blog b { white-space: normal; }
+  .bl-a.no, .bl-b.no, .bl-s.no { color: var(--muted); opacity: .5; font-weight: 500; }
   .tug { display: grid; grid-template-columns: minmax(0, 1fr) minmax(90px, 1.3fr) minmax(0, 1fr); gap: 4px 14px; align-items: center; padding: 9px 2px; border-top: 1px solid var(--line); }
   .tug:first-child { border-top: 0; }
   .tug .a, .tug .b { font-weight: 600; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -1948,7 +1953,7 @@ function renderPlayerPage(slug) {
   const bosses = Object.entries(pd(e, slug).act || {}).filter(([n, v]) => isBoss(n) && v > 0).sort((a, b) => b[1] - a[1]);
   const bossCard = "<article class='card'><div class='ch'><h3>Bosses and raids</h3><span class='muted' style='font-size:13px'>" + bosses.length + " on the hiscores</span></div>" + (bosses.length
     ? "<div class='kv' style='max-height:420px;overflow-y:auto'>" + bosses.map(([n, v]) => { const g = r7 ? act(r7.e, slug, n) - act(r7.s, slug, n) : 0;
-        return "<div><span>" + topicIcon(n, "sm") + esc(n) + (isRaid(n) ? "<span class='tag'>raid</span>" : "") + "</span><b class='num'>" + fmt(v) + (g > 0 ? " <span class='gain' style='font-weight:600'>+" + fmt(g) + "</span>" : "") + "</b></div>"; }).join("") + "</div>"
+        return "<div class='clk' role='button' tabindex='0' aria-expanded='false' title='Show the collection log'><span>" + topicIcon(n, "sm") + esc(n) + (isRaid(n) ? "<span class='tag'>raid</span>" : "") + "</span><b class='num'>" + fmt(v) + (g > 0 ? " <span class='gain' style='font-weight:600'>+" + fmt(g) + "</span>" : "") + "</b></div>" + bossLogHtml(n, p); }).join("") + "</div>"
     : "<p class='empty-note'>No boss kills on the hiscores yet.</p>") + "</article>";
   const progCard = "<article class='card'><div class='ch'><h3>Progress</h3>" + metricSelect("pvMetric") + "</div>" + rangeSeg("pvRange") + "<div class='chartbox'><canvas id='pvChart' role='img' aria-label='Progress over time'></canvas></div></article>";
   const left = petCard(slug) + "<article class='card'><h3>Next milestones</h3>" + pmsHtml(p, e) + "</article>" + clogCard(slug) + progCard + bossCard + tlCard;
@@ -2519,7 +2524,7 @@ function bossCat(name) {
   return tries.find(t => clogCats.has(t)) || [...clogCats].find(c => c.startsWith(sl + "_and_")) || tries[1];
 }
 function bossLogHtml(name, A, B) {
-  const cat = bossCat(name), ia = (H.clogs || {})[A.slug], ib = (H.clogs || {})[B.slug], items = {};
+  const cat = bossCat(name), ia = (H.clogs || {})[A.slug], ib = B ? (H.clogs || {})[B.slug] : null, items = {};
   if (!clogIds) itemImg("");
   DRY_TABLE.filter(r => r[1].includes(name)).forEach(r => r[2].forEach(([n]) => { const id = clogIds[n.toLowerCase()]; items[id || n] = { id, n }; }));
   [ia, ib].forEach(c => c && Object.entries(c.items || {}).forEach(([id, x]) => { if (x[2] === cat) items[id] = { id, n: itemName(id) }; }));
@@ -2527,17 +2532,18 @@ function bossLogHtml(name, A, B) {
   const cnt = (c, it) => !c ? null : it.id && c.items[it.id] ? c.items[it.id][0] : 0;
   const tag = (v, k) => "<span class='bl-" + k + (v ? "" : " no") + "'>" + (v == null ? "–" : v ? "×" + fmt(v) : "0") + "</span>";
   const body = list.length ? "<div class='bl-grid'>" + list.map(it => { const a = cnt(ia, it), b = cnt(ib, it);
-      return "<div class='bl-it" + (a || b ? "" : " none") + "' title='" + esc(it.n) + "'><span class='pic'>" + (it.id ? wikiIcon(it.id, "sm") : itemImg(it.n, "sm")) + "</span><b>" + esc(it.n) + "</b>" + tag(a, "a") + tag(b, "b") + "</div>"; }).join("") + "</div>"
+      return "<div class='bl-it" + (a || b ? "" : " none") + "' title='" + esc(it.n) + "'><span class='pic'>" + (it.id ? wikiIcon(it.id, "sm") : itemImg(it.n, "sm")) + "</span><b>" + esc(it.n) + "</b>" + (B ? tag(a, "a") + tag(b, "b") : tag(a, "s")) + "</div>"; }).join("") + "</div>"
     : "<p class='muted' style='margin:0;font-size:13px'>No log items known for this boss.</p>";
-  return "<div class='blog' hidden>" + (!ia || !ib ? "<p class='muted' style='margin:0 0 8px;font-size:12px'>" + esc([!ia && A.name, !ib && B.name].filter(Boolean).join(" and ")) + ": no TempleOSRS sync</p>" : "") + body + "</div>";
+  if (!B && !ia) return "<div class='blog' hidden><p class='muted' style='margin:0;font-size:13px'>No TempleOSRS sync, so the log is unknown.</p></div>";
+  return "<div class='blog' hidden>" + (B && (!ia || !ib) ? "<p class='muted' style='margin:0 0 8px;font-size:12px'>" + esc([!ia && A.name, !ib && B.name].filter(Boolean).join(" and ")) + ": no TempleOSRS sync</p>" : "") + body + "</div>";
 }
 document.addEventListener("click", ev => {
-  const t = ev.target.closest(".tug.clk");
+  const t = ev.target.closest(".tug.clk, .kv > .clk");
   if (!t || ev.target.closest("a")) return;
   const box = t.nextElementSibling; if (!box || !box.classList.contains("blog")) return;
   box.hidden = !box.hidden; t.classList.toggle("open", !box.hidden); t.setAttribute("aria-expanded", String(!box.hidden));
 });
-document.addEventListener("keydown", ev => { if ((ev.key === "Enter" || ev.key === " ") && ev.target.matches && ev.target.matches(".tug.clk")) { ev.preventDefault(); ev.target.click(); } });
+document.addEventListener("keydown", ev => { if ((ev.key === "Enter" || ev.key === " ") && ev.target.matches && ev.target.matches(".tug.clk, .kv > .clk")) { ev.preventDefault(); ev.target.click(); } });
 function itemImg(name, cls) {
   if (!clogIds) { clogIds = {}; Object.entries(H.clogNames || {}).forEach(([id, n]) => clogIds[n.toLowerCase()] = id); }
   const id = clogIds[String(name).toLowerCase()];
