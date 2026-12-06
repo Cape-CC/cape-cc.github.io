@@ -640,14 +640,11 @@
   .bl-a, .bl-b, .bl-s { font-weight: 700; font-size: 11px; min-width: 26px; padding: 2px 6px; border-radius: 999px; text-align: center; line-height: 1.3; }
   .bl-a { color: var(--pa); background: color-mix(in srgb, var(--pa) 14%, transparent); } .bl-b { color: var(--pb); background: color-mix(in srgb, var(--pb) 14%, transparent); }
   .bl-s { color: var(--lime); background: rgba(184,242,92,.12); }
-  .clogbox { margin-top: 12px; display: flex; flex-direction: column; gap: 16px; } .clogbox[hidden] { display: none; }
-  .catab h4 { margin: 0 0 8px; font: 600 12px var(--display); letter-spacing: .08em; text-transform: uppercase; color: var(--gold); }
-  .cath { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; border-top: 1px solid var(--line); font-size: 14px; color: var(--text-2); cursor: pointer; border-radius: 8px; transition: background .15s; }
-  .catab .cat:first-of-type .cath { border-top: 0; }
-  .cath:hover, .cath:focus-visible, .cath.open { background: rgba(255,255,255,.05); color: var(--text); outline: none; }
-  .cath small { color: var(--muted); font-weight: 600; font-size: 13px; } .cath i { font-style: normal; display: inline-block; margin-left: 6px; transition: transform .15s; }
-  .cath.open i { transform: rotate(90deg); } .cath.open { border-radius: 8px 8px 0 0; }
-  .catab .bl-grid { background: rgba(255,255,255,.03); padding: 8px; border-radius: 0 0 8px 8px; } .catab .bl-grid[hidden] { display: none; }
+  .clogbox { margin-top: 8px; } .clogbox[hidden] { display: none; }
+  .catlist { display: flex; flex-direction: column; }
+  .catlist > h4 { margin: 14px 0 4px; font: 600 12px var(--display); letter-spacing: .08em; text-transform: uppercase; color: var(--gold); }
+  .catlist > h4:first-child { margin-top: 0; } .catlist > h4 + div { border-top: 0; }
+  .cico { display: inline-grid; place-items: center; width: 20px; height: 20px; margin-right: 8px; vertical-align: -5px; } .cico .wicon { width: 20px; height: 20px; object-fit: contain; margin: 0; }
   .bl-leg { display: flex; justify-content: flex-end; gap: 14px; margin: 0 2px 8px; font-size: 12px; color: var(--text-2); }
   .bl-leg .k { display: inline-flex; align-items: center; gap: 6px; } .bl-leg i { width: 8px; height: 8px; border-radius: 50%; }
   .bl-leg .a i { background: var(--pa); } .bl-leg .b i { background: var(--pb); } .bl-leg small { color: var(--muted); }
@@ -2354,9 +2351,11 @@ function renderComparePage(a, b) {
   html += "<div class='stats cstats2'>" + over + "</div>";
   const skillsCard = "<article class='card'><div class='ch'><h3 class='tip' title='" + esc(A.name + " leads " + skWins.a + ", " + B.name + " leads " + skWins.b) + "'>Skills</h3></div><div class='skills'>" + skillRows + "</div></article>";
   const left = petCmp + dryCompare(A, B) + "<article class='card'><div class='ch'><h3>Bosses and raids</h3><span class='muted' style='font-size:13px'>" + bn.length + " bosses</span></div>" + (bn.length ? "<div>" + bossRows + "</div>" : "<p class='empty-note'>No boss kills yet.</p>") + "</article>";
+  const cla = (H.clogs || {})[A.slug], clb = (H.clogs || {})[B.slug], clAll = clogAllHtml(A, B);
+  const clogCmp = clAll ? "<article class='card'><div class='ch'><h3>Collection log</h3><span class='muted' style='font-size:13px'>" + (cla ? fmt(cla.total) : "–") + " vs " + (clb ? fmt(clb.total) : "–") + " slots</span></div>" + clAll.replace("margin-top:10px", "margin-top:0") + "</article>" : "";
   const chartCard = "<article class='card'><div class='ch'><h3>Over time</h3>" + metricSelect("cmpMetric") + "</div>" + rangeSeg("cmpRange") + "<div class='chartbox'><canvas id='cmpChart' role='img' aria-label='Both players over time'></canvas></div></article>";
   const right = skillsCard + chartCard;
-  html += "<div class='pgrid'><div class='col'>" + left + "</div><div class='col'>" + right + "</div></div>";
+  html += "<div class='pgrid'><div class='col'>" + left + clogCmp + "</div><div class='col'>" + right + "</div></div>";
   $("pageIn").innerHTML = html;
   // the score is only known after the skills were counted, so fill it in now
   $("pageIn").querySelectorAll(".cmp-side .score")[0].textContent = score.a;
@@ -2652,7 +2651,7 @@ function clogCard(slug) {
     (latest.length ? "<span class='subhead'>Latest additions</span><div class='clogs'>" + latest.map(x => { const pet = isPetId(slug, x.id);
       return "<div class='clog" + (pet ? " pet" : "") + "' title='" + esc(itemName(x.id) + (pet ? " (pet)" : "")) + "'>" + wikiIcon(x.id) +
       "<span><b>" + esc(itemName(x.id)) + "</b><small>" + (pet ? "<span class='pettag'>Pet</span> · " : "") + esc(niceDate(x.date)) + "</small></span></div>"; }).join("") + "</div>" : "") +
-    clogAllHtml(slug) + "</article>";
+    clogAllHtml(H.players.find(q => q.slug === slug) || { slug, name: slug }) + "</article>";
 }
 // "View all": every log item the player has, grouped like the in-game log (Clues, Minigames, Other) and per TempleOSRS
 // category. Boss and raid categories are left out (they open under Bosses and raids), and so are pets (Pet log).
@@ -2662,32 +2661,37 @@ const CLOG_MINIGAMES = new Set(["barbarian_assault", "brimhaven_agility_arena", 
 const CLOG_NAME = { rogues_den: "Rogues' Den", gloughs_experiments: "Glough's Experiments", tzhaar: "TzHaar", my_notes: "My Notes", gilded: "Gilded",
   shared_treasure_trail_rewards: "Shared Treasure Trail Rewards", the_fractured_archive: "The Fractured Archive" };
 const clogCatName = c => CLOG_NAME[c] || c.split("_").map((w, i) => i && /^(of|the|and)$/.test(w) ? w : w[0].toUpperCase() + w.slice(1)).join(" ");
-function clogAllHtml(slug) {
-  const c = (H.clogs || {})[slug]; if (!c || !c.items) return "";
+function clogAllHtml(A, B) {
+  const ca = (H.clogs || {})[A.slug], cb = B ? (H.clogs || {})[B.slug] : null;
+  if (!(ca && ca.items) && !(cb && cb.items)) return "";
   const bossC = new Set(); H.days.forEach(d => Object.values(d.p).forEach(x => Object.keys(x.act || {}).forEach(n => isBoss(n) && bossC.add(bossCat(n)))));
   const groups = {};
-  Object.entries(c.items).forEach(([id, v]) => { const cat = v[2] || "miscellaneous";
-    if (bossC.has(cat) || /pets$/.test(cat)) return; (groups[cat] = groups[cat] || []).push({ id, q: v[0] }); });
+  [[ca, "a"], [cb, "b"]].forEach(([c, k]) => c && Object.entries(c.items || {}).forEach(([id, v]) => { const cat = v[2] || "miscellaneous";
+    if (bossC.has(cat) || /pets$/.test(cat)) return; const g = groups[cat] = groups[cat] || {}; (g[id] = g[id] || { id, a: 0, b: 0 })[k] = v[0] || 1; }));
   const tabOf = cat => /treasure_trail|scroll_cases|^gilded$/.test(cat) ? "Clues" : CLOG_MINIGAMES.has(cat) ? "Minigames" : "Other";
   const tabs = { Clues: [], Minigames: [], Other: [] };
   Object.keys(groups).sort((x, y) => clogCatName(x).localeCompare(clogCatName(y))).forEach(cat => tabs[tabOf(cat)].push(cat));
-  const n = Object.values(groups).reduce((t, l) => t + l.length, 0); if (!n) return "";
-  const body = Object.entries(tabs).filter(([, l]) => l.length).map(([t, l]) => "<div class='catab'><h4>" + t + "</h4>" + l.map(cat =>
-    "<div class='cat'><div class='cath' role='button' tabindex='0' aria-expanded='false'><span>" + esc(clogCatName(cat)) + "</span><small>" + groups[cat].length + " <i>›</i></small></div><div class='bl-grid' hidden>" +
-    groups[cat].sort((x, y) => itemName(x.id).localeCompare(itemName(y.id))).map(it => "<div class='bl-it' title='" + esc(itemName(it.id)) + "'><span class='pic'>" + wikiIcon(it.id, "sm") +
-      "</span><b>" + esc(itemName(it.id)) + "</b><span class='bl-s'>" + fmt(it.q || 1) + "</span></div>").join("") + "</div></div>").join("") + "</div>").join("");
-  return "<p class='bfoot' style='margin-top:10px'><button type='button' class='linkbtn clogall' aria-expanded='false' data-label='View all " + fmt(n) + "'>View all " + fmt(n) + "</button></p><div class='clogbox' hidden>" + body + "</div>";
+  const has = (g, k) => Object.values(g).filter(it => it[k]).length;
+  const n = Object.keys(groups).length; if (!n) return "";
+  const who = { a: A.name, b: B && B.name, s: A.name };
+  const tag = (v, k, c) => "<span class='bl-" + k + (v ? "" : " no") + "' title='" + esc(who[k] + ": " + (c ? fmt(v || 0) : "no sync")) + "'>" + (!c ? "?" : v ? fmt(v) : "–") + "</span>";
+  const leg = B ? "<div class='bl-leg'><span class='k a'><i></i>" + esc(A.name) + (ca ? "" : " <small>no sync</small>") + "</span><span class='k b'><i></i>" + esc(B.name) + (cb ? "" : " <small>no sync</small>") + "</span></div>" : "";
+  const row = cat => { const g = groups[cat], list = Object.values(g).sort((x, y) => itemName(x.id).localeCompare(itemName(y.id)));
+    const icon = "<span class='cico'>" + wikiIcon(list[0].id, "sm") + "</span>", a = has(g, "a"), b = has(g, "b"), name = esc(clogCatName(cat));
+    const head = B ? (() => { const t = a + b, w = a > b ? "a" : b > a ? "b" : "";
+        return "<div class='tug clk' role='button' tabindex='0' aria-expanded='false'><span class='a num" + (w === "a" ? " win" : "") + "'>" + (ca ? fmt(a) : "–") + "</span>" +
+          "<span class='mid'><span>" + icon + name + "</span><span class='tb'><i style='width:" + (t ? (a / t * 100).toFixed(1) : 50) + "%'></i></span></span>" +
+          "<span class='b num" + (w === "b" ? " win" : "") + "'>" + (cb ? fmt(b) : "–") + "</span></div>"; })()
+      : "<div class='clk' role='button' tabindex='0' aria-expanded='false'><span>" + icon + name + "</span><b class='num'>" + fmt(a) + "</b></div>";
+    return head + "<div class='blog' hidden>" + leg + "<div class='bl-grid'>" + list.map(it => "<div class='bl-it' title='" + esc(itemName(it.id)) + "'><span class='pic'>" + wikiIcon(it.id, "sm") +
+      "</span><b>" + esc(itemName(it.id)) + "</b>" + (B ? tag(it.a, "a", ca) + tag(it.b, "b", cb) : tag(it.a, "s", ca)) + "</div>").join("") + "</div></div>"; };
+  const body = "<div class='catlist" + (B ? "" : " kv") + "'>" + Object.entries(tabs).filter(([, l]) => l.length).map(([t, l]) => "<h4>" + t + "</h4>" + l.map(row).join("")).join("") + "</div>";
+  const label = B ? "View all " + fmt(n) + " categories" : "View all " + fmt(Object.values(groups).reduce((t, g) => t + has(g, "a"), 0));
+  return "<p class='bfoot' style='margin-top:10px'><button type='button' class='linkbtn clogall' aria-expanded='false' data-label='" + label + "'>" + label + "</button></p><div class='clogbox' hidden>" + body + "</div>";
 }
 document.addEventListener("click", ev => { const b = ev.target.closest(".clogall"); if (!b) return;
   const box = b.parentElement.nextElementSibling, open = box.hidden; box.hidden = !open; b.setAttribute("aria-expanded", String(open));
   b.textContent = open ? "Show less" : b.dataset.label; });
-// one category open at a time inside "View all"
-document.addEventListener("click", ev => { const h = ev.target.closest(".clogbox .cath"); if (!h) return;
-  const grid = h.nextElementSibling, open = grid.hidden, top0 = h.getBoundingClientRect().top;
-  h.closest(".clogbox").querySelectorAll(".cath.open").forEach(o => { if (o !== h) { o.classList.remove("open"); o.setAttribute("aria-expanded", "false"); o.nextElementSibling.hidden = true; } });
-  grid.hidden = !open; h.classList.toggle("open", open); h.setAttribute("aria-expanded", String(open));
-  const dy = h.getBoundingClientRect().top - top0; if (Math.abs(dy) > 1) window.scrollBy({ top: dy, behavior: "instant" }); });
-document.addEventListener("keydown", ev => { if ((ev.key === "Enter" || ev.key === " ") && ev.target.matches && ev.target.matches(".clogbox .cath")) { ev.preventDefault(); ev.target.click(); } });
 
 /* ---------- pet log ---------- */
 // Every pet in the game, from the OSRS Wiki "Pet" page (December 2026), in three groups. A player's pets are found by
