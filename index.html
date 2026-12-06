@@ -1911,7 +1911,7 @@ const dryColor = x => "hsl(" + Math.round(Math.max(0, Math.min(110, 110 - (x - 0
 const dryX = x => (x >= 10 ? Math.round(x) : x < 0.1 ? "<0.1" : x.toFixed(1)) + "×";
 const dryPct = p => p >= 0.995 ? "99%+" : p < 0.01 ? "<1%" : Math.round(p * 100) + "%";
 function dryRow(d, p) {
-  const ic = "<img class='wicon sm' src='" + wikiFile(d.item) + "' alt='' loading='lazy' referrerpolicy='no-referrer' onerror='this.remove()'>";
+  const ic = itemImg(d.item, "sm");
   return "<div class='dry' style='--dc:" + dryColor(d.x) + "'><span class='dn'>" + ic + "<span><b title='" + esc(listText([d.item].concat(d.more || []))) + "'><span class='dtxt'>" + esc(d.item) + (d.more && d.more.length ? dryFull(d.more) + "</span> <button type='button' class='linkbtn drymore' aria-expanded='false'>+" + d.more.length + " more</button>" : "</span>") + "</b><small>" + (p ? nameLink(p) + " · " : "") + fmt(d.kc) + " " + esc(d.label) + " kc" + (d.est ? " · estimate" : "") + "</small></span></span>" +
     "<span class='dv num'><b>" + dryX(d.x) + " dry</b><small>drier than " + dryPct(d.pct) + "</small></span>" +
     "<span class='dbar' role='img' aria-label='" + esc("Drier than " + dryPct(d.pct) + " of players") + "'><i style='width:" + (d.pct * 100).toFixed(1) + "%'></i></span>" +
@@ -1933,7 +1933,7 @@ let fitDryT = 0;
 const fitDrySoon = () => { cancelAnimationFrame(fitDryT); fitDryT = requestAnimationFrame(fitDry); };
 new MutationObserver(fitDrySoon).observe(document.body, { childList: true, subtree: true });
 addEventListener("resize", fitDrySoon);
-const dryImg = n => "<img class='wicon xs' src='" + wikiFile(n) + "' alt='' loading='lazy' referrerpolicy='no-referrer' onerror='this.remove()'>";
+const dryImg = n => itemImg(n, "xs");
 const rateTxt = n => "1/" + fmt(n);
 // "Which items count?": every tracked boss with its uniques and rates; with a player, the ones they have are ticked.
 function dryInfo(slug, extra) {
@@ -2016,7 +2016,7 @@ function luckList(slug) {
 const luckColor = l => "hsl(" + Math.round(48 - Math.max(0, l - 0.5) * 30) + " 88% " + Math.round(56 + Math.max(0, l - 0.5) * 16) + "%)";
 const luckPct = p => p >= 0.995 ? "99%+" : Math.round(p * 100) + "%";
 function luckRow(d, p) {
-  const ic = "<img class='wicon sm' src='" + wikiFile(d.item) + "' alt='' loading='lazy' referrerpolicy='no-referrer' onerror='this.remove()'>";
+  const ic = itemImg(d.item, "sm");
   const exp = d.x < 0.1 ? "<0.1" : d.x.toFixed(1);
   // Every item of a row has the same count, so each name gets it ("2×", in front so a cut-off name keeps it).
   const nm = n => (d.n > 1 ? "<span class='dcnt'>" + d.n + "×</span>" : "") + esc(n);
@@ -2328,10 +2328,22 @@ function topicIcon(name, cls) {
     "onerror='if(this.dataset.alt){this.src=this.dataset.alt;this.dataset.alt=\"\"}else this.remove()'>";
 }
 
+// The same picture by item name (Dry streaks and Luck know items by name); items not in anyone's log use "<name>.png".
+let clogIds = null;
+function itemImg(name, cls) {
+  if (!clogIds) { clogIds = {}; Object.entries(H.clogNames || {}).forEach(([id, n]) => clogIds[n.toLowerCase()] = id); }
+  const id = clogIds[String(name).toLowerCase()];
+  if (id) return wikiIcon(id, cls);
+  return "<img class='wicon " + cls + "' src='" + wikiFile(name) + "' alt='' loading='lazy' referrerpolicy='no-referrer' onerror='this.remove()'>";
+}
+// clogImg (from fetch_stats.py) names the Wiki file for items whose picture is not "<name>.png"; "" = the Wiki has none.
 function wikiIcon(id, cls) {
   const n = (H.clogNames || {})[id];
   if (!n) return "";
-  return "<img class='wicon" + (cls ? " " + cls : "") + "' src='" + WIKI_IMG + esc(encodeURIComponent(n.replace(/ /g, "_"))) + ".png' alt='' loading='lazy' referrerpolicy='no-referrer' onerror='this.remove()'>";
+  const alt = (H.clogImg || {})[id];
+  if (alt === "") return "";
+  const file = alt || n + ".png";
+  return "<img class='wicon" + (cls ? " " + cls : "") + "' src='" + WIKI_IMG + esc(encodeURIComponent(file.replace(/ /g, "_"))) + "' alt='' loading='lazy' referrerpolicy='no-referrer' onerror='this.remove()'>";
 }
 // Per date the items that were logged, with the running total. Items in Temple's recent list use their exact
 // drop date; the first sync (and any later bulk re-sync of 60+ old items) is marked as a sync, not as drops.

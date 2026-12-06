@@ -409,6 +409,93 @@ def update_drop_info(drops):
     return info
 
 
+# Item pictures: the page shows "<Item name>.png" from the Wiki. For items whose Wiki file has another name
+# (variants like "(t)", charges, other capitals) the right file is looked up once and kept in data/images.json
+# (item id -> file name, "" when the Wiki has none). history.json gets them as clogImg (only the ones that differ).
+IMAGES_FILE = DATA / "images.json"
+WIKI_API = "https://oldschool.runescape.wiki/api.php?format=json&"
+IMAGE_LOOKUPS_PER_RUN = 80  # bucket lookups per run, so the first fill is spread over a few runs
+
+
+def wiki_files(files):
+    """Which of these file names exist on the Wiki: {asked: real file name} (redirects followed)."""
+    found = {}
+    for i in range(0, len(files), 50):
+        part = files[i:i + 50]
+        q = get_json(WIKI_API + "action=query&prop=imageinfo&redirects=1&titles=" +
+                     urllib.parse.quote("|".join("File:" + f for f in part)))["query"]
+        alias = {}
+        for kind in ("normalized", "redirects"):
+            for x in q.get(kind) or []:
+                alias[x["from"]] = x["to"]
+        ok = {pg["title"] for pg in (q.get("pages") or {}).values() if pg.get("imageinfo")}
+        for f in part:
+            t = "File:" + f
+            for _ in range(3):
+                t = alias.get(t, t)
+            if t in ok:
+                found[f] = t[len("File:"):]
+        time.sleep(0.5)
+    return found
+
+
+def wiki_item_image(iid, name):
+    """The inventory picture named in the Wiki's item infobox, looked up by item id, else by name."""
+    for field, val in (("item_id", str(iid)), ("item_name", name)):
+        q = "bucket('infobox_item').select('image').where('%s','%s').limit(5).run()" % (field, val.replace("'", "\\'"))
+        rows = get_json(WIKI_API + "action=bucket&query=" + urllib.parse.quote(q)).get("bucket") or []
+        time.sleep(0.5)
+        for r in rows:
+            img = r.get("image")
+            for v in (img if isinstance(img, list) else [img]):
+                m = re.search(r"File:([^\]|]+\.(?:png|gif))", str(v or ""))
+                if m:
+                    return m.group(1).strip().replace("_", " ")
+    return None
+
+
+def update_clog_images(names):
+    """item id -> Wiki file name for every collection log item; only unknown items are asked."""
+    try:
+        cache = json.loads(IMAGES_FILE.read_text(encoding="utf-8"))
+    except Exception:
+        cache = {}
+    todo = {i: n for i, n in names.items() if str(i) not in cache}
+    if not todo:
+        return cache
+    plain = wiki_files([n + ".png" for n in todo.values()])
+    lookups = 0
+    for i, n in todo.items():
+        if n + ".png" in plain:
+            cache[str(i)] = plain[n + ".png"]
+            continue
+        if lookups >= IMAGE_LOOKUPS_PER_RUN:
+            continue  # next run
+        lookups += 1
+        f = wiki_item_image(i, n)
+        tries = [f] if f else []
+        base = re.sub(r"\s*\([^)]*\)$", "", n)
+        if base != n:
+            tries.append(base + ".png")  # "Black mask (10)" -> "Black mask"
+        hit = wiki_files(tries) if tries else {}
+        cache[str(i)] = next((hit[t] for t in tries if t in hit), "")
+    IMAGES_FILE.write_text(json.dumps(cache, ensure_ascii=False, sort_keys=True, indent=0), encoding="utf-8")
+    return cache
+
+
+def clog_images(names):
+    """For history.json: only the items whose picture is not simply "<name>.png"."""
+    try:
+        cache = update_clog_images(names)
+    except Exception as e:
+        print(f"Wiki item pictures failed ({e})", file=sys.stderr)
+        try:
+            cache = json.loads(IMAGES_FILE.read_text(encoding="utf-8"))
+        except Exception:
+            cache = {}
+    return {i: cache[str(i)] for i, n in names.items() if str(i) in cache and cache[str(i)] != n + ".png"}
+
+
 def drops_for_history(drops, info):
     """All drops with their rate (1 in n) and GE price (0 = untradeable)."""
     rates, prices = info.get("rates", {}), info.get("prices", {})
@@ -479,6 +566,8 @@ def build_history(config, drops=None):
            "ago24": {p["slug"]: a for p in players if (a := ago24(p["slug"]))},
            # TempleOSRS collection logs per player slug, and item id -> name for all of them.
            "clogs": clogs, "clogNames": clog_names,
+           # item id -> Wiki picture for items whose file is not "<name>.png" ("" = the Wiki has none).
+           "clogImg": clog_images(clog_names),
            # All drops since tracking started (Drop of the month, archive, player pages; see find_drops).
            "drops": drops or [],
            # Every monthly competition seen in competition.json, oldest first (see record_competition).
