@@ -96,6 +96,7 @@
   .step.empty .avatar { background: var(--surface-2); color: var(--muted); box-shadow: 0 0 0 2px var(--line-2); }
   .step.empty b { color: var(--muted); font-weight: 500; }
   .rest { background: rgba(12,35,40,.86); border: 1px solid var(--line-2); border-radius: 0 0 18px 18px; margin-top: -14px; padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 10px; }
+  .rest[hidden] { display: none; }
   .rest .others { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 4px 12px; }
   .rest .r { display: flex; align-items: center; gap: 10px; padding: 5px 6px; min-width: 0; }
   .rest .r .n { width: 20px; flex: none; color: var(--muted); font-weight: 600; font-size: 14px; text-align: right; }
@@ -213,6 +214,28 @@
   .mscard .cbar { width: 100%; height: 8px; border-radius: 4px; }
   .msn { display: flex; justify-content: space-between; color: var(--text-2); font-size: 13px; }
   @media (max-width: 640px) { .mscards { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 82%; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 4px; } .mscard { scroll-snap-align: start; } }  /* swipe on phones */
+  /* coming up: one row per member */
+  .mslist { list-style: none; margin: 0 0 4px; padding: 6px 8px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+  .mslist li { display: grid; grid-template-columns: minmax(90px, 150px) minmax(0, 1fr) minmax(80px, 240px) minmax(0, 130px) 86px; align-items: center; gap: 14px; padding: 9px 8px; border-top: 1px solid var(--line); font-size: 14px; }
+  .mslist li:first-child { border-top: 0; }
+  .mslist .msi { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+  .mslist .msl { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mslist .msl b { font-weight: 600; }
+  .mslist .cbar { width: 100%; }
+  .mslist li.big .cbar i { background: var(--gold); }
+  .mslist .msv { color: var(--text-2); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mslist .mseta { text-align: right; font-size: 13px; }
+  .msmore { display: none; margin: 6px 8px 0; font-size: 14px; }
+  .msh { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; margin: 18px 0 10px; }
+  .wicon.md { width: 36px; height: 36px; }
+  @media (max-width: 640px) {
+    .mslist li { grid-template-columns: minmax(0, 110px) minmax(40px, 1fr) auto; grid-template-areas: "lab lab eta" "who bar go"; gap: 4px 10px; padding: 9px 6px; }
+    .mslist .msi { font-weight: 500; font-size: 13px; color: var(--text-2); }
+    .mslist .msi { grid-area: who; } .mslist .msl { grid-area: lab; } .mslist .cbar { grid-area: bar; align-self: center; } .mslist .msv { grid-area: go; text-align: right; } .mslist .mseta { grid-area: eta; }
+    .mslist li.extra { display: none; }
+    .msec.open .mslist li.extra { display: grid; }
+    .msmore { display: inline-flex; }
+  }
   .msrec { display: flex; flex-wrap: wrap; gap: 6px 20px; margin-top: 14px; color: var(--text-2); font-size: 14px; align-items: baseline; }
   .msrec .t { color: var(--muted); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; }
   .seg.small { align-self: flex-start; padding: 4px; flex-wrap: nowrap; }
@@ -236,28 +259,16 @@
   .cwho h2 { font-size: 24px; }
   .cwho p { margin: 2px 0 0; color: var(--text-2); }
   .cacts { display: flex; gap: 8px; align-items: center; }
-  .cchips { display: flex; flex-wrap: wrap; gap: 8px; }
-  .cchip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: var(--bg); border: 1px solid var(--line-2); color: var(--text-2); font-size: 13px; text-decoration: none; }
-  .cchip b { color: var(--text); }
-  .cchip b.crowned { color: var(--gold); }
-  .cchip.lead { border-color: rgba(184,242,92,.45); color: var(--text-2); }
-  .cchip.lead b { color: var(--lime); }
-  a.cchip:hover { color: var(--text); border-color: var(--lime); }
   .cbottom { display: flex; flex-wrap: wrap; gap: 10px 28px; align-items: center; border-top: 1px solid var(--line); padding-top: 12px; font-size: 14px; }
   .cms { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
   .cbottom .t { color: var(--muted); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; }
   .cbar { width: 120px; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; display: inline-block; }
   .cbar i { display: block; height: 100%; background: var(--lime); border-radius: 3px; }
-  .cfr { display: flex; align-items: center; gap: 6px 14px; flex-wrap: wrap; color: var(--text-2); }
-  .cfr .me { color: var(--lime); font-weight: 600; }
-  .cfr b { color: var(--text); }
   @media (max-width: 640px) {
     .ccard { padding: 16px; }
     .cwho { flex: 1 1 0; }
     .cacts { width: 100%; }
     .cacts .btn { flex: 1; }
-    .cchip .gap { display: none; }  /* on a phone the chips only say the place */
-    .cchip.lead .gap { display: inline; }
   }
   /* your corner */
   .corner .grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
@@ -735,13 +746,14 @@
 
   <section class="msec" id="milestones" aria-labelledby="msTitle" hidden></section>
 
-  <section class="prog" id="prog" aria-labelledby="progTitle" hidden></section>
-
   <section id="luck" aria-labelledby="luckTitle" hidden>
     <div class="head"><div><h2 id="luckTitle">Luck</h2><p>Who is still waiting for a drop, and who got it early.</p></div>
       <div class="seg luckseg" role="group" aria-label="Show" id="luckSeg"><button type="button" data-l="dry" aria-pressed="true">Driest</button><button type="button" data-l="luck" aria-pressed="false">Luckiest</button></div></div>
     <div class="drypair" data-show="dry"><article class="card dryboard" id="dryBoard" aria-label="Driest of the clan" hidden></article><article class="card dryboard" id="luckBoard" aria-label="Luckiest of the clan" hidden></article></div>
   </section>
+
+  <section class="prog" id="prog" aria-labelledby="progTitle" hidden></section>
+
 </main>
 </div>
 
@@ -782,6 +794,8 @@ const RAID_RE = /chambers of xeric|theatre of blood|tombs of amascut/i;
 const NOT_BOSS_RE = /clue|bounty hunter|\blms\b|last man|pvp arena|soul wars|rifts|glory|league|deadman|collections logged|tournament|grid/i;
 const isRaid = n => RAID_RE.test(n);
 const isBoss = n => !NOT_BOSS_RE.test(n);
+// Boss kills without raids: raids have their own board (Raider), so the Boss board and boss-kill totals leave them out.
+const isBossKill = n => isBoss(n) && !isRaid(n);
 const TYPE_LABEL = { ironman: "Ironman", hardcore: "Hardcore ironman", ultimate: "Ultimate ironman", main: "Main" };
 // Small helmet in front of iron accounts (our own drawing, coloured per account type like in game).
 const HELM_COLOR = { ironman: "#a9b2b7", hardcore: "#d0574b", ultimate: "#eef2f3" };
@@ -895,8 +909,11 @@ function activityBoard(filter) {
 const BOARDS = [
   { id: "raids", title: "Raider", what: "Raid completions", fixed: false,
     calc: activityBoard(isRaid) },
-  { id: "bosses", title: "Boss", what: "Boss kills, raids included", gained: "Boss kills gained, raids included", fixed: false,
-    calc: activityBoard(isBoss) },
+  { id: "clogs", title: "Clogger", what: "Collection log slots", fixed: false,
+    calc: (p, r) => { const t = act(r.e, p.slug, "Collections Logged"), s = act(r.s, p.slug, "Collections Logged");
+      return { total: t, delta: Math.max(0, t - s), parts: [] }; } },
+  { id: "bosses", title: "Boss", what: "Boss kills, without raids", gained: "Boss kills gained, without raids", fixed: false,
+    calc: activityBoard(isBossKill) },
   { id: "xp", title: "Experience", what: "Total XP", fixed: false,
     calc: (p, r) => {
       const names = Object.keys(pd(r.e, p.slug).xp || {}).filter(n => n !== "Overall");
@@ -907,9 +924,6 @@ const BOARDS = [
       const names = Object.keys(pd(r.e, p.slug).lv || {}).filter(n => n !== "Overall");
       const parts = names.map(n => ({ name: n, total: lv(r.e, p.slug, n), delta: Math.max(0, lv(r.e, p.slug, n) - lv(r.s, p.slug, n)) }));
       return { total: lv(r.e, p.slug, "Overall"), delta: Math.max(0, lv(r.e, p.slug, "Overall") - lv(r.s, p.slug, "Overall")), parts, showAll: true }; } },
-  { id: "clogs", title: "Clogger", what: "Collection log slots", fixed: false,
-    calc: (p, r) => { const t = act(r.e, p.slug, "Collections Logged"), s = act(r.s, p.slug, "Collections Logged");
-      return { total: t, delta: Math.max(0, t - s), parts: [] }; } },
 ];
 
 const BOARD_UNIT = { raids: "raids", clogs: "slots", xp: "XP", levels: "levels", bosses: "kills" };
@@ -970,9 +984,8 @@ function renderBoard(b, r) {
     "<button type='button' class='star' aria-pressed='" + fav + "' title='" + (fav ? "Unpin" : "Pin to the top") + "' aria-label='" + (fav ? "Unpin " : "Pin ") + esc(b.title) + "'>" + (fav ? "★" : "☆") + "</button></div></div>";
   card.querySelector(".star").addEventListener("click", () => { togglePref("fav", b.id); renderBoards(); renderPrefs(); });
   const ol = document.createElement("ol"); ol.className = "list";
-  // Top 3 (and you) are shown; the rest folds away. In a period, players without gains are only named once below.
-  const live = rows.filter(x => !(useDelta && (x.d.missing || x.v === 0)));
-  const idle = rows.filter(x => useDelta && (x.d.missing || x.v === 0));
+  // Top 3 (and you) are shown; the rest folds away. Players without data or without anything to show are simply left out.
+  const live = rows.filter(x => !x.d.missing && x.v > 0);
   const SHOW = 3;
   live.forEach((x, i) => {
     const li = document.createElement("li");
@@ -1016,7 +1029,7 @@ function renderBoard(b, r) {
   const foot = [];
   const open = !!boardsOpen[b.id];
   if (extra) foot.push("<button type='button' class='linkbtn more' aria-expanded='" + open + "'>" + (open ? "Show less" : "Show all " + live.length) + "</button>");
-  if (idle.length) foot.push("<span>" + (live.length ? "No gains yet: " : "Nobody gained anything yet. ") + (live.length ? esc(listText(idle.map(x => x.p.name))) : "") + "</span>");
+  if (!live.length) foot.push("<span>" + (useDelta ? "Nothing gained yet in this period." : "Nothing here yet.") + "</span>");
   if (foot.length) {
     card.insertAdjacentHTML("beforeend", "<p class='bfoot'>" + foot.join("") + "</p>");
     const mb = card.querySelector(".bfoot .more");
@@ -1037,7 +1050,7 @@ function metricValue(day, slug, metric) {
     case "level": return lv(day, slug, name || "Overall");
     case "activity": return act(day, slug, name);
     case "raids": return sumAct(day, slug, isRaid);
-    case "bosses": return sumAct(day, slug, isBoss);
+    case "bosses": return sumAct(day, slug, isBossKill);
     case "clogs": return act(day, slug, "Collections Logged");
     default: return 0;
   }
@@ -1115,15 +1128,11 @@ async function renderCompetition() {
   } else {
     const onPodium = new Set(top3.filter(Boolean).map(x => x.p.slug));
     const others = rows.filter(x => x.v > 0 && !onPodium.has(x.p.slug));
-    const meRow = rows.findIndex(x => x.p.slug === me);
     if (!onPodium.size) rest += "<p class='small'>Nobody has gained any " + esc(metricLabel(c.metric).replace(/ gained$/, "")) + " yet. The first to do so takes the top spot.</p>";
-    else if (meRow >= 0 && meRow < 3 && rows[meRow].v > 0) rest += "<p class='small'>You are number " + (meRow + 1) + ". Keep it up!</p>";
     if (others.length) rest += "<div class='others'>" + others.map((x, i) => "<div class='r" + rowMark(x.p.slug) + "'><span class='n'>" + (onPodium.size + i + 1) + "</span>" +
       "<span class='ini' aria-hidden='true'>" + esc(initials(x.p.name)) + "</span><span class='who'>" + nameLink(x.p) + "</span><b class='num'>+" + short(x.v) + "</b></div>").join("") + "</div>";
-    if (onPodium.size) rest += "<p class='small'>Counted from " + esc(niceDate(base.date < w.start ? w.start : addDays(base.date, 1))) + " to " + esc(niceDate(fin.date)) + ".</p>";
   }
-  rest += "<div class='actions'><a class='btn primary slim' href='" + (me ? "#player/" + esc(me) : "#players") + "'>Follow my progress</a><a class='btn slim' href='#archive'>Next month</a></div>";
-  $("rest").innerHTML = rest;
+  $("rest").innerHTML = rest; $("rest").hidden = !rest;
   renderSetup(c);
   renderCorner();
   renderTimeline();
@@ -1140,43 +1149,23 @@ function renderCorner() {
   const p = H && H.days.length && H.players.find(x => x.slug === me);
   if (!p) { host.hidden = true; host.innerHTML = ""; return; }
   host.hidden = false;
-  // One calm card: a summary line, chips for the places you actually hold, your next milestone and (only when
-  // someone moved) your friends. Everything else lives on your own player page.
+  // One calm card: a summary line and your next milestone. Everything else lives on your own player page.
   const r = pickRange(state.period), e = H.days[H.days.length - 1], total = state.view === "total";
   const label = total ? "All time" : state.period === 1 ? "Today" : state.period === 7 ? "This week" : "Last 30 days";
   const quiet = state.period === 1 ? "Quiet day so far." : state.period === 7 ? "Quiet week so far." : "Quiet month so far.";
-  const SHORT = { raids: "Raids", clogs: "Clogs", xp: "XP", levels: "Levels", bosses: "Bosses" };
 
   // summary sentence
   const g = (get) => Math.max(0, get(r.e, me) - get(r.s, me));
   let line;
   if (total) line = "All time: " + short(xp(e, me, "Overall")) + " XP, total level " + fmt(lv(e, me, "Overall")) + ".";
   else {
-    const parts = [], gx = g((d, s) => xp(d, s, "Overall")), gl = g((d, s) => lv(d, s, "Overall")), gk = g((d, s) => sumAct(d, s, isBoss)), gc = g((d, s) => act(d, s, "Collections Logged"));
+    const parts = [], gx = g((d, s) => xp(d, s, "Overall")), gl = g((d, s) => lv(d, s, "Overall")), gk = g((d, s) => sumAct(d, s, isBossKill)), gc = g((d, s) => act(d, s, "Collections Logged"));
     if (gx) parts.push("+" + short(gx) + " XP");
     if (gl) parts.push("+" + gl + (gl === 1 ? " level" : " levels"));
     if (gk) parts.push("+" + fmt(gk) + (gk === 1 ? " kill" : " kills"));
     if (gc) parts.push("+" + gc + (gc === 1 ? " log slot" : " log slots"));
     line = parts.length ? label + ": " + listText(parts) + "." : quiet;
   }
-
-  // chips: only where you really have a place
-  const chips = [];
-  if (comp) {
-    const { w, rows } = compStandings(comp), unit = metricUnit(comp.metric), pl = placed(rows), mine = pl.find(x => x.p.slug === me);
-    if (mine) {
-      const above = pl.filter(x => x.v > mine.v).pop();
-      chips.push("<a class='cchip lead' href='#comp'><b>#" + mine.place + "</b> " + esc(comp.name || w.monthName + " competition") +
-        "<span class='gap'>" + (above ? " · " + short(above.v - mine.v) + " " + unit + " behind " + esc(above.p.name) : mine.place === 1 ? " · in the lead" : "") + "</span></a>");
-    }
-  }
-  boardOrder().forEach(b => {
-    const st = boardStandings(b, r), rows = st.rows, i = rows.findIndex(x => x.p.slug === me), x = rows[i];
-    if (!x || x.d.missing || x.rank === "–") return;
-    const above = rows.slice(0, i).filter(y => !y.d.missing && y.v > x.v).pop();
-    chips.push("<span class='cchip'>" + (st.holders.includes(p.name) ? "<b class='crowned'>♛</b> " + SHORT[b.id] : "<b>#" + x.rank + "</b> " + SHORT[b.id] +
-      "<span class='gap'>" + (above ? " · " + short(above.v - x.v) + " behind " + esc(above.p.name) : "") + "</span>") + "</span>");
-  });
 
   // next milestone with a progress bar
   let msHtml = "";
@@ -1189,22 +1178,10 @@ function renderCorner() {
       "<span class='muted'>" + short(ms.need) + " to go" + (eta ? " · " + eta : "") + "</span></div>";
   }
 
-  // friends: only when somebody actually moved
-  let frHtml = "";
-  const fr = prefs.friends.map(s => H.players.find(q => q.slug === s)).filter(q => q && q.slug !== me);
-  if (fr.length && !total) {
-    const list = [p].concat(fr).map(q => ({ q, v: Math.max(0, xp(r.e, q.slug, "Overall") - xp(r.s, q.slug, "Overall")) })).sort((a, b) => b.v - a.v);
-    if (list.some(o => o.v > 0)) frHtml = "<div class='cfr'><span class='t'>Friends, XP " + esc(label.toLowerCase()) + "</span>" +
-      list.map(o => "<span" + (o.q === p ? " class='me'" : "") + ">" + (o.q === p ? "You" : nameLink(o.q)) + " <b class='num'>+" + short(o.v) + "</b></span>").join("") + "</div>";
-  }
-
   host.innerHTML = "<div class='ccard'><div class='ctop'><span class='avatar' aria-hidden='true'>" + esc(initials(p.name)) + "</span>" +
     "<div class='cwho'><h2 id='cornerTitle'>Hi " + esc(p.name) + "</h2><p>" + esc(line) + "</p></div>" +
-    "<div class='cacts'><a class='btn primary slim' href='#player/" + esc(p.slug) + "'>View my page</a>" +
-    "<button type='button' class='gear' id='cornerPrefs' title='My settings' aria-label='My settings'>" + $("prefsBtn").innerHTML + "</button></div></div>" +
-    (chips.length ? "<div class='cchips'>" + chips.join("") + "</div>" : "") +
-    (msHtml || frHtml ? "<div class='cbottom'>" + msHtml + frHtml + "</div>" : "") + "</div>";
-  $("cornerPrefs").addEventListener("click", () => openPrefs(true));
+    "<div class='cacts'><a class='btn primary slim' href='#player/" + esc(p.slug) + "'>View my page</a></div></div>" +
+    (msHtml ? "<div class='cbottom'>" + msHtml + "</div>" : "") + "</div>";
 }
 
 /* ---------- feedback ---------- */
@@ -1347,7 +1324,7 @@ const RIVAL_METRICS = [
   { board: "Experience", unit: "XP", get: (d, s) => xp(d, s, "Overall"), fmt: short },
   { board: "Clogger", unit: "log slots", get: (d, s) => act(d, s, "Collections Logged"), fmt: fmt },
   { board: "Raider", unit: "raids", get: (d, s) => sumAct(d, s, isRaid), fmt: fmt },
-  { board: "Boss", unit: "kills", get: (d, s) => sumAct(d, s, isBoss), fmt: fmt },
+  { board: "Boss", unit: "kills", get: (d, s) => sumAct(d, s, isBossKill), fmt: fmt },
 ];
 function playerMilestones(p, e) {
     const mine = [];
@@ -1364,13 +1341,52 @@ function playerMilestones(p, e) {
     mine.sort((a, b) => (a.days == null) - (b.days == null) || (a.days != null ? a.days - b.days : a.need - b.need));
     return mine;
 }
-function milestones(n) {
-  const e = H.days[H.days.length - 1], list = [];
-  H.players.forEach(p => { if (hasData(e, p.slug)) list.push(...playerMilestones(p, e).slice(0, 2)); });
-  const anyPace = list.some(x => x.days != null);
-  // without a pace: the ones furthest along first
-  list.sort((a, b) => anyPace ? ((a.days == null) - (b.days == null) || (a.days || 0) - (b.days || 0) || a.need - b.need) : msProgress(b).pct - msProgress(a).pct);
-  return { list: list.slice(0, n || 5), anyPace };
+// Other milestones of one player: the next total level hundred, the next hundred log slots and the next kill steps
+// (1, 10, 50, 100, 250, 500, 1000, then every 500) per boss and raid. Each with its pace, like the skill ones.
+function otherMilestones(p, e) {
+  const s = p.slug, out = [];
+  const push = (kind, label, cur, from, target, unit, get, icon, big) => {
+    const need = target - cur;
+    if (need <= 0) return;
+    const rate = ratePerDay(s, get);
+    out.push({ p, kind, label, need, unit, icon, big: !!big, days: rate > 0 ? need / rate : null,
+      pct: target > from ? Math.min(100, Math.max(1, (cur - from) / (target - from) * 100)) : 0 });
+  };
+  const tl = lv(e, s, "Overall"), max = Object.keys(pd(e, s).lv || {}).filter(k => k !== "Overall").length * 99;
+  if (tl) { const t = Math.min(max || Infinity, Math.floor(tl / 100) * 100 + 100); push("total", t === max ? "Max total level" : fmt(t) + " total level", tl, t - 100, t, "levels", (d, q) => lv(d, q, "Overall"), "", t >= 2000); }
+  const cl = act(e, s, "Collections Logged");
+  if (cl) { const t = Math.floor(cl / 100) * 100 + 100; push("clog", fmt(t) + " log slots", cl, t - 100, t, "slots", (d, q) => act(d, q, "Collections Logged"), "", true); }
+  Object.keys(pd(e, s).act || {}).filter(isBoss).forEach(n => {
+    const v = act(e, s, n);
+    if (!v) return;
+    const steps = bossSteps(v * 2 + 1000), t = steps.find(x => x > v), from = steps.filter(x => x <= v).pop() || 0;
+    if (t) push(isRaid(n) ? "raid" : "boss", fmt(t) + " " + n, v, from, t, isRaid(n) ? "completions" : "kills", (d, q) => act(d, q, n), n, t >= 1000);
+  });
+  return out;
+}
+// Nearest first: by expected days when there is a pace, otherwise the ones furthest along.
+const msSort = (a, b) => (a.days == null) - (b.days == null) || (a.days != null ? a.days - b.days : b.pct - a.pct);
+// Coming up: everyone's next skill milestone (or, when maxed, their nearest other one), sorted by how close it is,
+// plus three highlights from the rest (bosses, raids, log slots, total level, other skills), one per player when possible.
+function milestones() {
+  const e = H.days[H.days.length - 1], each = [], pool = [];
+  H.players.forEach(p => {
+    if (!hasData(e, p.slug)) return;
+    const sk = playerMilestones(p, e).map(x => Object.assign(x, { kind: "skill", unit: "XP", icon: x.label.replace(/^\d+ /, ""), pct: msProgress(x).pct }));
+    const other = otherMilestones(p, e).sort(msSort);
+    const first = sk[0] || other.shift();
+    if (!first) return;
+    each.push(first);
+    pool.push(...sk.slice(1, 3), ...other);
+  });
+  each.sort(msSort);
+  pool.sort(msSort);
+  const extra = [], used = new Set(), kinds = new Set();
+  [x => !used.has(x.p.slug) && !kinds.has(x.kind), x => !used.has(x.p.slug), () => true].forEach(ok => pool.forEach(x => {
+    if (extra.length < 3 && !extra.includes(x) && ok(x)) { extra.push(x); used.add(x.p.slug); kinds.add(x.kind); }
+  }));
+  extra.sort(msSort);
+  return { each, extra, anyPace: each.concat(extra).some(x => x.days != null) };
 }
 function recentAchievements() {
   const out = [], from = addDays(H.days[H.days.length - 1].date, -30);
@@ -1627,7 +1643,7 @@ const PSTAT = [
   { id: "xp", t: "Total XP", get: (d, s) => xp(d, s, "Overall"), f: short, unit: "XP" },
   { id: "clogs", t: "Collection log", get: (d, s) => act(d, s, "Collections Logged"), f: fmt, unit: "slots" },
   { id: "raids", t: "Raids", get: (d, s) => sumAct(d, s, isRaid), f: fmt, unit: "raids" },
-  { id: "bosses", t: "Boss kills", get: (d, s) => sumAct(d, s, isBoss), f: fmt, unit: "kills" },
+  { id: "bosses", t: "Boss kills", get: (d, s) => sumAct(d, s, isBossKill), f: fmt, unit: "kills" },
 ];
 const monthName = ym => MONTHS[Number(ym.slice(5, 7)) - 1] + " " + ym.slice(0, 4);
 const monthShort = ym => MONTHS[Number(ym.slice(5, 7)) - 1].slice(0, 3) + " " + ym.slice(0, 4);
@@ -2407,17 +2423,28 @@ function msProgress(x) {
   const base = XP_FOR[target === 99 ? Math.min(90, target - 1) : target - 10] || 0, to = XP_FOR[target], cur = to - x.need;
   return { skill, target, pct: to > base ? Math.min(100, Math.max(1, (cur - base) / (to - base) * 100)) : 0 };
 }
+const msNeed = x => (x.unit === "XP" ? short(x.need) : fmt(x.need)) + " " + x.unit + " to go";
 function renderMilestones() {
-  const host = $("milestones"), ms = milestones(3), rec = recentAchievements();
-  if (!ms.list.length) { host.hidden = true; return; }
+  const host = $("milestones"), ms = milestones(), rec = recentAchievements();
+  if (!ms.each.length) { host.hidden = true; return; }
   host.hidden = false;
-  host.innerHTML = "<div class='head'><div><h2 id='msTitle'>Coming up</h2><p>" + (ms.anyPace ? "The next milestones in the clan, at the current pace." : "The clan's closest milestones. Expected dates appear after a few days of history.") + "</p></div></div>" +
-    "<div class='mscards'>" + ms.list.map(x => { const pr = msProgress(x), eta = etaText(x.days);
-      return "<a class='mscard" + (x.big ? " big" : "") + "' href='#player/" + esc(x.p.slug) + "'><span class='mst'><span class='avatar' aria-hidden='true'>" + esc(initials(x.p.name)) + "</span>" +
+  const SHOW = 4, open = !!boardsOpen.ms;
+  host.innerHTML = "<div class='head'><div><h2 id='msTitle'>Coming up</h2><p>" + (ms.anyPace ? "Everyone's next milestone, nearest first, at the current pace." : "Everyone's next milestone. Expected dates appear after a few days of history.") + "</p></div></div>" +
+    "<ol class='mslist'>" + ms.each.map((x, i) => { const eta = etaText(x.days);
+      return "<li class='" + (x.big ? "big" : "") + (i >= SHOW ? " extra" : "") + "'><span class='msi'>" + nameLink(x.p) + "</span>" +
+        "<span class='msl'>" + topicIcon(x.icon) + "<b>" + esc(x.label) + "</b></span>" +
+        "<span class='cbar' role='img' aria-label='" + x.pct.toFixed(0) + "% of the way'><i style='width:" + x.pct.toFixed(1) + "%'></i></span>" +
+        "<span class='msv'>" + msNeed(x) + "</span><span class='mseta" + (eta ? "" : " dim") + "'>" + (eta || "–") + "</span></li>"; }).join("") + "</ol>" +
+    (ms.each.length > SHOW ? "<button type='button' class='linkbtn msmore' aria-expanded='" + open + "'>" + (open ? "Show less" : "Show all " + ms.each.length) + "</button>" : "") +
+    (ms.extra.length ? "<h3 class='msh'>Also coming up</h3><div class='mscards'>" + ms.extra.map(x => { const eta = etaText(x.days);
+      return "<a class='mscard" + (x.big ? " big" : "") + "' href='#player/" + esc(x.p.slug) + "'><span class='mst'>" + (topicIcon(x.icon, "md") || "<span class='avatar' aria-hidden='true'>" + esc(initials(x.p.name)) + "</span>") +
         "<span class='msw'><b>" + esc(x.label) + "</b><small>" + nameHtml(x.p) + "</small></span><span class='mseta" + (eta ? "" : " dim") + "'>" + (eta || "soon") + "</span></span>" +
-        "<span class='cbar' role='img' aria-label='" + pr.pct.toFixed(0) + "% of the way'><i style='width:" + pr.pct.toFixed(1) + "%'></i></span>" +
-        "<span class='msn'><span>" + short(x.need) + " XP to go</span><span>" + pr.pct.toFixed(0) + "%</span></span></a>"; }).join("") + "</div>" +
+        "<span class='cbar' role='img' aria-label='" + x.pct.toFixed(0) + "% of the way'><i style='width:" + x.pct.toFixed(1) + "%'></i></span>" +
+        "<span class='msn'><span>" + msNeed(x) + "</span><span>" + x.pct.toFixed(0) + "%</span></span></a>"; }).join("") + "</div>" : "") +
     (rec.length ? "<div class='msrec'><span class='t'>Recently reached</span>" + rec.map(r => "<span>" + nameLink(r.p, "<b>" + nameHtml(r.p) + "</b>") + " " + esc(r.text) + " <span class='muted'>· " + niceDate(r.date) + "</span></span>").join("") + "</div>" : "");
+  host.classList.toggle("open", open);
+  const mb = host.querySelector(".msmore");
+  if (mb) mb.addEventListener("click", () => { boardsOpen.ms = !boardsOpen.ms; renderMilestones(); });
 }
 
 /* ---------- time range for the progress charts ---------- */
@@ -2568,7 +2595,7 @@ fetch("data/history.json", { cache: "no-store" }).then(r => r.json()).then(h => 
     renderBoards(); renderCompetition(); renderPrefs(); renderTimeline(); });
   $("prefsBtn").addEventListener("click", () => openPrefs($("prefs").hidden));
   document.addEventListener("keydown", ev => { if (ev.key === "Escape" && !$("prefs").hidden) { openPrefs(false); $("prefsBtn").focus(); } });
-  document.addEventListener("click", ev => { if (ev.target.isConnected && !$("prefs").hidden && !$("prefs").contains(ev.target) && !ev.target.closest("#prefsBtn, #cornerPrefs")) openPrefs(false); });
+  document.addEventListener("click", ev => { if (ev.target.isConnected && !$("prefs").hidden && !$("prefs").contains(ev.target) && !ev.target.closest("#prefsBtn")) openPrefs(false); });
   periodButtons();
   renderBoards(); renderDryBoard(); renderLuckBoard(); renderTimeline(); renderMilestones(); renderClanProgress(); renderDropOfMonth();
   // the pages use the current competition, so they open once competition.json is in
