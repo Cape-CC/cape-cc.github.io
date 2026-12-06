@@ -110,22 +110,42 @@
   .rest .small { color: var(--muted); font-size: 13px; margin: 0 4px; }
 
   /* drop of the month: two small podiums */
-  .dotm { background: rgba(12,35,40,.86); border: 1px solid rgba(242,201,76,.32); border-radius: 20px; padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 16px; }
+  .dotm { display: flex; flex-direction: column; gap: 12px; }
+  .dpanel { background: rgba(12,35,40,.86); border: 1px solid rgba(242,201,76,.32); border-radius: 20px; padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  .dcat { display: flex; flex-direction: column; gap: 6px; }
+  .dcat h3 { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .drank { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+  .drank li { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-top: 1px solid rgba(255,255,255,.06); min-width: 0; }
+  .drank li:first-child { border-top: 0; }
+  .drank .md { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font: 700 12px var(--display); color: var(--bg); }
+  .drank .md.m1 { background: var(--gold); } .drank .md.m2 { background: var(--silver); } .drank .md.m3 { background: var(--bronze); }
+  .drank .w { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.3; }
+  .drank .w b { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .drank .w small { font-size: 12px; color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .drank .v { flex: none; font-size: 13px; font-weight: 700; color: var(--gold); }
+  .dstrip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: stretch; }
+  .dstrip[hidden] { display: none; }
+  .dstrip .dpanel { justify-content: space-between; }
+  .dstrip .pet { flex-direction: column; text-align: center; padding: 18px 12px; flex: 1; justify-content: center; }
+  .dstrip .pet .pic { width: 72px; height: 72px; border-radius: 18px; }
+  .dstrip .pet .pic .wicon { width: 60px; height: 60px; }
+  .dstrip .pet .t { flex: none; }
+  @media (max-width: 900px) { .dstrip { grid-template-columns: minmax(0, 1fr); } }
   .dotm[hidden], .standing[hidden] { display: none; }
   .dotm-h { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
   .dotm-h span { font: 600 13px var(--display); letter-spacing: .08em; text-transform: uppercase; color: var(--gold); }
   .dotm-h small { color: var(--muted); font-size: 13px; }
   .dotm .cat { display: flex; flex-direction: column; gap: 8px; }
   .dotm .cat h3 { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
-  .dotm .pet { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 14px; background: rgba(242,201,76,.07); border: 1px solid rgba(242,201,76,.25); }
-  .dotm .pet .pic { width: 42px; height: 42px; flex: none; display: grid; place-items: center; border-radius: 12px; background: rgba(6,24,27,.6); }
-  .dotm .pet .pic .wicon { width: 34px; height: 34px; margin: 0; }
-  .dotm .pet .t { min-width: 0; flex: 1; line-height: 1.3; }
-  .dotm .pet b { display: block; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .dotm .pet .m { font-size: 13px; color: var(--text-2); }
-  .dotm .pet .when { flex: none; font-size: 13px; font-weight: 600; color: var(--gold); text-align: right; }
+  .dpanel .pet, .dotm .pet { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 14px; background: rgba(242,201,76,.07); border: 1px solid rgba(242,201,76,.25); }
+  .dpanel .pet .pic { width: 42px; height: 42px; flex: none; display: grid; place-items: center; border-radius: 12px; background: rgba(6,24,27,.6); }
+  .dpanel .pet .pic .wicon { width: 34px; height: 34px; margin: 0; }
+  .dpanel .pet .t { min-width: 0; flex: 1; line-height: 1.3; }
+  .dpanel .pet b { display: block; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dpanel .pet .m { font-size: 13px; color: var(--text-2); }
+  .dpanel .pet .when { flex: none; font-size: 13px; font-weight: 600; color: var(--gold); text-align: right; }
   .dotm.quiet .cat.petcat { margin-top: 6px; }
-  .dotm .none { margin: 0; color: var(--muted); font-size: 14px; padding: 10px 12px; border: 1px dashed var(--line-2); border-radius: 12px; }
+  .dpanel .none { margin: 0; color: var(--muted); font-size: 14px; padding: 10px 12px; border: 1px dashed var(--line-2); border-radius: 12px; }
   .mini { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; align-items: end; }
   .mstep { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; text-align: center; }
   .mstep .avatar { width: 34px; height: 34px; font-size: 12px; border-width: 2px; margin-bottom: 3px; }
@@ -612,6 +632,10 @@
   .month .mh { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; justify-content: space-between; }
   .month .mh h3 { font-size: 24px; }
   .month .mh p { margin: 2px 0 0; color: var(--muted); font-size: 14px; }
+  .month .mt { display: flex; align-items: center; gap: 12px; }
+  .month .mt small { display: block; color: var(--muted); font-size: 13px; margin-top: 2px; }
+  .month .mi { width: 44px; height: 44px; border-radius: 12px; background: rgba(255,255,255,.05); border: 1px solid var(--line); display: grid; place-items: center; flex: none; }
+  .month .mi .wicon { width: 30px; height: 30px; object-fit: contain; }
   .month .pill { align-self: center; }
   .places { display: flex; flex-direction: column; gap: 4px; }
   .place-row { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 6px 8px; border-radius: 12px; }
@@ -770,6 +794,7 @@
       </div>
       <aside class="dotm" id="dotm" aria-labelledby="dotmTitle" hidden></aside>
     </div>
+    <div class="dstrip" id="dstrip" hidden></div>
   </div>
 </section>
 
@@ -1148,7 +1173,7 @@ async function renderCompetition() {
     renderTraining();
     pill.classList.add("off"); pillText.textContent = "No competition this month";
     $("compTitle").textContent = (H && H.clan) || "Cape CC";
-    $("compLead").innerHTML = "Set one up in the <a href='#archive'>Hall of fame</a>, under Competition setup.";
+    $("compLead").hidden = false; $("compLead").innerHTML = "Set one up in the <a href='#archive'>Hall of fame</a>, under Competition setup.";
     document.querySelector(".standing").hidden = true;  // no podium; Drop of the month can still show
     renderSetup(); return;
   }
@@ -1158,10 +1183,12 @@ async function renderCompetition() {
   const running = today >= w.start && today <= w.end;
   pill.classList.toggle("off", !running);
   pillText.textContent = (running ? "Live · " : today < w.start ? "Coming up · " : "Finished · ") +
-    (w.monthName ? w.monthName + " competition" : "Competition");
+    (w.monthName || "This month");
   $("compTitle").textContent = c.name || "Monthly competition";
-  $("compLead").textContent = "Most " + metricLabel(c.metric) + " from " + w.label + ". " +
-    (running ? (left <= 1 ? "Last day!" : left + " days left.") : today < w.start ? "Starts " + niceDate(w.start) + "." : "");
+  // no subtitle (owner's choice, December 2026): the title says enough; the days left sit in the pill
+  $("compLead").textContent = ""; $("compLead").hidden = true;
+  if (running) pillText.textContent += " · " + (left <= 1 ? "last day" : left + " days left");
+  else if (today < w.start) pillText.textContent += " · starts " + niceDate(w.start);
 
   $("stage").hidden = false; document.querySelector(".standing").hidden = false;
   const unit = metricUnit(c.metric);
@@ -1338,8 +1365,7 @@ function renderSetup() {
     "<label>What counts<select id='cMetric'>" + metricOptions() + "</select></label>" +
     "<label>Month<input id='cMonth' type='month' value='" + next + "'></label></div>" +
     "<pre id='cJson'></pre><p style='margin:0 0 12px'><button class='btn slim' id='cCopy' type='button'>Copy</button></p>" +
-    "<p class='note' style='margin-bottom:14px'>A competition runs for a whole calendar month. To publish it: open <b>competition.json</b> in the GitHub repository, " +
-    "click the pencil icon, replace everything with the text above and commit. The site picks it up right away.</p></details>";
+    "<p class='note' style='margin-bottom:14px'>Paste this into <b>competition.json</b> on GitHub.</p></details>";
   const upd = () => { $("cJson").textContent = JSON.stringify({ name: $("cName").value, metric: $("cMetric").value, month: $("cMonth").value }, null, 2); };
   ["cName", "cMetric", "cMonth"].forEach(id => $(id).addEventListener("input", upd)); upd();
   $("cCopy").addEventListener("click", () => { if (navigator.clipboard) navigator.clipboard.writeText($("cJson").textContent);
@@ -2275,6 +2301,12 @@ function renderComparePage(a, b) {
 }
 
 /* ---------- archive page ---------- */
+// skill or boss picture for a competition metric (skill:Slayer, activity:Zulrah); nothing for totals
+function compIcon(metric) {
+  const m = String(metric || ""), n = m.includes(":") ? m.split(":").slice(1).join(":") : "";
+  const i = n ? topicIcon(n, "md") : "";
+  return i ? "<span class='mi'>" + i + "</span>" : "";
+}
 function renderArchivePage() {
   document.title = "Archive · " + (H.clan || "Cape CC");
   const cur = todayNL().slice(0, 7), comps = allComps(), byMonth = {};
@@ -2283,12 +2315,12 @@ function renderArchivePage() {
   const tro = trophies();
   const cab = H.players.map(p => ({ p, c: trophyCounts(tro[p.slug]), n: (tro[p.slug] || []).length })).filter(x => x.n)
     .sort((a, b) => b.c.g1 - a.c.g1 || b.c.g2 - a.c.g2 || b.c.g3 - a.c.g3 || b.c.gd - a.c.gd || a.p.name.localeCompare(b.p.name));
-  let html = backLink + "<div><h1 style='font-size:clamp(34px,5vw,52px);letter-spacing:-.03em'>Hall of fame</h1><p class='lead muted' style='margin:8px 0 0'>Every monthly competition and Drop of the month, with a trophy cabinet per player.</p></div>";
-  html += "<section><div class='head' style='margin-bottom:14px'><div><h2 style='font-size:28px'>Trophy cabinet</h2><p>Medals for the top 3 of each finished competition, ◆ for a Drop of the month win.</p></div></div>" + (cab.length
+  let html = backLink + "<div><h1 style='font-size:clamp(34px,5vw,52px);letter-spacing:-.03em'>Hall of fame</h1></div>";
+  html += "<section><div class='head' style='margin-bottom:14px'><div><h2 style='font-size:28px'>Trophy cabinet</h2></div></div>" + (cab.length
     ? "<div class='cabinet'>" + cab.map(x => "<a class='cab' href='#player/" + esc(x.p.slug) + "'><span class='nm'>" + nameHtml(x.p) + "</span><span class='cnt'>" +
         [["g1", "1"], ["g2", "2"], ["g3", "3"], ["gd", "◆"]].filter(([k]) => x.c[k]).map(([k, t]) => "<span class='medal'><i class='" + k + "'>" + t + "</i>×" + x.c[k] + "</span>").join("") + "</span></a>").join("") + "</div>"
-    : "<p class='empty-note'>The cabinet is still empty. " + esc(firstTrophyNote()) + "</p>") + "</section>";
-  html += "<section><div class='head' style='margin-bottom:14px'><div><h2 style='font-size:28px'>Month by month</h2><p>Newest first.</p></div></div><div class='months'>";
+    : "<p class='empty-note'>Still empty.</p>") + "</section>";
+  html += "<section><div class='head' style='margin-bottom:14px'><div><h2 style='font-size:28px'>Month by month</h2></div></div><div class='months'>";
   if (!months.length) html += "<p class='empty-note'>Nothing here yet.</p>";
   months.forEach(m => {
     const c = byMonth[m], st = c ? compStatus(c) : (m < cur ? "done" : "live");
@@ -2297,13 +2329,13 @@ function renderArchivePage() {
       const { rows } = compStandings(c), pl = placed(rows), unit = metricUnit(c.metric);
       body = pl.length ? "<div class='places'>" + pl.map(x => "<div class='place-row" + (x.place === 1 ? " p1" : "") + "'><span class='rank num " + (x.place <= 3 ? "r" + x.place : "") + "'>" + x.place + "</span>" +
           "<span class='who'>" + nameLink(x.p) + "</span><b class='num'>+" + short(x.v) + " " + unit + "</b></div>").join("") + "</div>"
-        : "<p class='empty-note'>" + (st === "done" ? "Nobody made progress this month." : "No progress yet.") + "</p>";
-    } else body = "<p class='empty-note'>No competition this month.</p>";
+        : "<p class='empty-note'>" + "No progress yet." + "</p>";
+    } else body = "";
     const dl = dropsIn(m), r = dropBest(dl, "n")[0], v = dropBest(dl, "gp")[0];
-    const dw = (t, d, val) => "<div class='dw'><small>" + t + "</small>" + (d ? "<span>" + nameLink(playerBy(d.p)) + " · " + wikiIcon(d.id, "xs") + "<b style='color:var(--text)'>" + esc(itemName(d.id)) + "</b> <span style='color:var(--gold);font-weight:600'>" + val(d) + "</span></span>" : "<span class='muted'>No drops tracked</span>") + "</div>";
+    const dw = (t, d, val) => "<div class='dw'><small>" + t + "</small>" + (d ? "<span>" + nameLink(playerBy(d.p)) + " · " + wikiIcon(d.id, "xs") + "<b style='color:var(--text)'>" + esc(itemName(d.id)) + "</b> <span style='color:var(--gold);font-weight:600;white-space:nowrap'>" + val(d) + "</span></span>" : "<span class='muted'>–</span>") + "</div>";
     const side = "<div class='side'><h4>Drop of the month</h4>" + dw("Rarest", r, d => "1/" + fmt(d.n)) + dw("Most valuable", v, d => gpShort(d.gp) + " gp") + "</div>";
-    html += "<article class='card month'><div class='mh'><div><h3>" + esc(monthName(m)) + (c ? " · " + esc(c.name || "Competition") : "") + "</h3>" +
-      (c ? "<p>Most " + esc(metricLabel(c.metric)) + "</p>" : "") + "</div><span class='pill" + (st === "live" ? "" : " off") + "'><i></i>" + (st === "live" ? "Live" : "Finished") + "</span></div>" + body + side + "</article>";
+    html += "<article class='card month'><div class='mh'><div class='mt'>" + (c ? compIcon(c.metric) : "") + "<div><h3>" + esc(c ? (c.name || monthName(m)) : monthName(m)) + "</h3>" +
+      (c && c.name && !c.name.includes(monthName(m).split(" ")[0]) ? "<small>" + esc(monthName(m)) + "</small>" : "") + "</div></div><span class='pill" + (st === "live" ? "" : " off") + "'><i></i>" + (st === "live" ? "Live" : "Finished") + "</span></div>" + body + side + "</article>";
   });
   html += "</div></section><section id='setup' aria-label='Competition setup'></section>";
   $("pageIn").innerHTML = html;
@@ -2738,14 +2770,29 @@ function renderDropOfMonth() {
     return "<div class='cat petcat'><h3>Latest pet</h3><div class='pet'><span class='pic' aria-hidden='true'>" + (wikiIcon(lp.id, "") || "&#9733;") + "</span>" +
       "<div class='t'><b>" + esc(item(lp)) + "</b><span class='m'>" + nameLink(p) + "</span></div><span class='when'>" + esc(when) + "</span></div></div>";
   })() : "";
-  box.classList.toggle("quiet", !list.length);
-  if (!list.length) {
-    box.innerHTML = "<div class='dotm-h'><span id='dotmTitle'>Drop of the month</span><small>" + MONTHS[Number(ym.slice(5)) - 1] + "</small></div>" +
-      "<p class='none'>No rare or valuable drops yet this month. The first one lands here.</p>" + petHtml;
-  } else
-  box.innerHTML = "<div class='dotm-h'><span id='dotmTitle'>Drop of the month</span><small>" + MONTHS[Number(month.slice(5)) - 1] + (month === ym ? "" : " (last month)") + "</small></div>" +
-    cat("Rarest drop", "n", d => "1/" + fmt(d.n), d => "drop rate from the OSRS Wiki" + (d.src ? " (" + d.src + ")" : "")) +
-    cat("Most valuable drop", "gp", d => gpShort(d.gp) + " gp", () => "Grand Exchange price (OSRS Wiki) when the drop was seen") + petHtml;
+  const mName = MONTHS[Number(month.slice(5)) - 1] + (month === ym ? "" : " (last month)");
+  const head = (t, small, id) => "<div class='dotm-h'><span" + (id ? " id='" + id + "'" : "") + ">" + t + "</span><small>" + (small || "") + "</small></div>";
+  const none = "<p class='none'>No rare or valuable drops yet this month. The first one lands here.</p>";
+  // PREVIEW (window.__dotm): "panel" = Drop of the month as two ranked lists next to the podium, Latest pet in its own panel
+  // under it; "strip" = three equal cards (rarest, most valuable, latest pet) in a row under the competition podium.
+  const mode = window.__dotm || "panel";
+  if (mode === "strip") {
+    box.hidden = true; $("stage").classList.add("solo");
+    const card = (t, body) => "<div class='dpanel'>" + head(t, mName) + body + "</div>";
+    const pod = (key, value, tip) => list.length ? cat("", key, value, tip).replace("<h3></h3>", "") : none;
+    $("dstrip").innerHTML = card("Rarest drop", pod("n", d => "1/" + fmt(d.n), d => "drop rate from the OSRS Wiki" + (d.src ? " (" + d.src + ")" : ""))) +
+      card("Most valuable drop", pod("gp", d => gpShort(d.gp) + " gp", () => "Grand Exchange price (OSRS Wiki) when the drop was seen")) +
+      (petHtml ? "<div class='dpanel'>" + head("Latest pet", "") + petHtml.replace("<h3>Latest pet</h3>", "") + "</div>" : "");
+    $("dstrip").hidden = false; $("stage").hidden = false;
+    return;
+  }
+  const rank = (key, value) => { const t = top3(key);
+    return t.length ? "<ol class='drank'>" + t.map((d, i) => "<li><span class='md m" + (i + 1) + "'>" + (i + 1) + "</span><span class='w'><b>" + nameLink(player(d.p)) + "</b><small>" + wikiIcon(d.id, "xs") + esc(item(d)) + "</small></span><span class='v num'>" + value(d) + "</span></li>").join("") + "</ol>"
+      : "<p class='none'>No drops yet.</p>"; };
+  box.innerHTML = "<div class='dpanel'>" + head("Drop of the month", mName, "dotmTitle") + (list.length
+      ? "<div class='dcat'><h3>Rarest drop</h3>" + rank("n", d => "1/" + fmt(d.n)) + "</div><div class='dcat'><h3>Most valuable drop</h3>" + rank("gp", d => gpShort(d.gp) + " gp") + "</div>"
+      : none) + "</div>" +
+    (petHtml ? "<div class='dpanel'>" + head("Latest pet", "") + petHtml.replace("<h3>Latest pet</h3>", "") + "</div>" : "");
   box.hidden = false;
   $("stage").classList.remove("solo");
   $("stage").hidden = false;
