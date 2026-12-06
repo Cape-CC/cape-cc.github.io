@@ -14,7 +14,7 @@
     color-scheme: dark;
     --bg: #06181b; --surface: #0c2328; --surface-2: #112d33; --line: #17363c; --line-2: #23474e;
     --text: #e8f4f2; --text-2: #c9dedb; --muted: #9db8b5; --faint: #7f9c99;
-    --lime: #b8f25c; --lime-hi: #d6ff8f; --teal: #36d3c2; --pa: #f0a07a; --pb: #a99bf0;
+    --lime: #b8f25c; --lime-hi: #d6ff8f; --teal: #36d3c2; --pa: #b8f25c; --pb: #f2c94c;
     --gold: #f2c94c; --silver: #c9d3da; --bronze: #d08a52;
     --display: "Space Grotesk", "Inter", system-ui, sans-serif;
     --radius: 22px;
@@ -2351,8 +2351,8 @@ function renderComparePage(a, b) {
   const draw = () => { pageCharts.forEach(c => c.destroy()); pageCharts = [];
     const days = inRange(H.days.filter(d => hasData(d, A.slug) || hasData(d, B.slug))), m = msel.value;
     pageChart($("cmpChart"), days.map(d => niceDate(d.date)), [
-      { label: A.name, data: days.map(d => hasData(d, A.slug) ? progressValue(d, A.slug, m) : null), color: "#f0a07a" },
-      { label: B.name, data: days.map(d => hasData(d, B.slug) ? progressValue(d, B.slug, m) : null), color: "#a99bf0" }]); };
+      { label: A.name, data: days.map(d => hasData(d, A.slug) ? progressValue(d, A.slug, m) : null), color: cssVar("--pa") },
+      { label: B.name, data: days.map(d => hasData(d, B.slug) ? progressValue(d, B.slug, m) : null), color: cssVar("--pb") }]); };
   msel.addEventListener("change", draw); wireRange("cmpRange", draw); draw();
 }
 
@@ -2363,6 +2363,7 @@ function compIcon(metric) {
   const i = n ? topicIcon(n, "md") : "";
   return i ? "<span class='mi'>" + i + "</span>" : "";
 }
+const cssVar = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 function renderArchivePage() {
   document.title = "Archive · " + (H.clan || "Cape CC");
   const cur = todayNL().slice(0, 7), comps = allComps(), byMonth = {};
