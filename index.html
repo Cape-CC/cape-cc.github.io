@@ -78,7 +78,7 @@
   .hero h1 { font-size: clamp(40px, 7vw, 68px); line-height: 1; letter-spacing: -.035em; font-weight: 700; text-shadow: 0 2px 24px rgba(0,0,0,.4); }
   .hero .lead { margin: 12px 0 0; font-size: 18px; color: var(--text-2); max-width: 640px; }
   .stage { display: grid; grid-template-columns: minmax(0, 640px) minmax(0, 400px); justify-content: space-between; gap: 28px 40px; align-items: end; }
-  .stage.solo { grid-template-columns: minmax(0, 640px); }
+  .stage.solo { grid-template-columns: minmax(0, 1fr); }
   .standing { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
   .standing .podium { flex: none; max-width: none; }
   @media (max-width: 1000px) { .stage, .stage.solo { grid-template-columns: minmax(0, 1fr); } }
@@ -111,7 +111,7 @@
 
   /* drop of the month: two small podiums */
   .dotm { display: flex; flex-direction: column; gap: 12px; }
-  .dpanel { background: rgba(12,35,40,.86); border: 1px solid rgba(242,201,76,.32); border-radius: 20px; padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  .dpanel { background: rgba(10,30,34,.95); border: 1px solid rgba(242,201,76,.32); border-radius: 20px; padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
   .dcat { display: flex; flex-direction: column; gap: 6px; }
   .dcat h3 { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
   .drank { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
@@ -120,17 +120,16 @@
   .drank .md { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font: 700 12px var(--display); color: var(--bg); }
   .drank .md.m1 { background: var(--gold); } .drank .md.m2 { background: var(--silver); } .drank .md.m3 { background: var(--bronze); }
   .drank .w { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.3; }
-  .drank .w b { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .drank .w small { font-size: 12px; color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .drank .v { flex: none; font-size: 13px; font-weight: 700; color: var(--gold); }
-  .dstrip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: stretch; }
+  .drank .w b { font-size: 15px; color: var(--text); overflow-wrap: anywhere; }
+  .drank .w small { font-size: 13px; color: var(--text); overflow-wrap: anywhere; }
+  .drank .v { flex: none; white-space: nowrap; font-size: 14px; font-weight: 700; color: var(--gold); }
+  .dstrip { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
   .dstrip[hidden] { display: none; }
-  .dstrip .dpanel { justify-content: space-between; }
-  .dstrip .pet { flex-direction: column; text-align: center; padding: 18px 12px; flex: 1; justify-content: center; }
-  .dstrip .pet .pic { width: 72px; height: 72px; border-radius: 18px; }
-  .dstrip .pet .pic .wicon { width: 60px; height: 60px; }
-  .dstrip .pet .t { flex: none; }
-  @media (max-width: 900px) { .dstrip { grid-template-columns: minmax(0, 1fr); } }
+  .dstrip .wide { grid-column: 1 / -1; }
+  .dstrip .petbar { padding: 0; border: 0; background: none; }
+  .dstrip .petbar .pet { background: rgba(10,30,34,.95); border-color: rgba(242,201,76,.32); border-radius: 18px; padding: 12px 16px; }
+  .dstrip .petbar .lbl { display: block; font: 600 12px var(--display); letter-spacing: .08em; text-transform: uppercase; color: var(--gold); margin-bottom: 2px; }
+  @media (max-width: 700px) { .dstrip { grid-template-columns: minmax(0, 1fr); } }
   .dotm[hidden], .standing[hidden] { display: none; }
   .dotm-h { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
   .dotm-h span { font: 600 13px var(--display); letter-spacing: .08em; text-transform: uppercase; color: var(--gold); }
@@ -2753,15 +2752,6 @@ function renderDropOfMonth() {
   const player = slug => H.players.find(q => q.slug === slug) || { slug, name: slug };
   const item = d => (H.clogNames || {})[d.id] || ("Item " + d.id);
   const top3 = key => dropBest(list, key).slice(0, 3);
-  const cat = (title, key, value, tip) => {
-    const t = top3(key);
-    if (!t.length) return "<div class='cat'><h3>" + title + "</h3><p class='none'>No drops yet this month.</p></div>";
-    const step = (d, n) => "<div class='mstep m" + n + (d ? "" : " empty") + "'" + (d ? " title='" + esc(item(d) + " · " + niceDate(d.d) + " · " + tip(d)) + "'" : "") + ">" +
-      (d ? "<span class='avatar' aria-hidden='true'>" + esc(initials(player(d.p).name)) + "</span><b>" + nameLink(player(d.p)) + "</b>" +
-           "<span class='it'>" + wikiIcon(d.id, "xs") + esc(item(d)) + "</span><span class='v num'>" + value(d) + "</span>" : "") +
-      "<div class='mb' aria-label='Place " + n + "'>" + n + "</div></div>";
-    return "<div class='cat'><h3>" + title + "</h3><div class='mini'>" + step(t[1], 2) + step(t[0], 1) + step(t[2], 3) + "</div></div>";
-  };
   // Latest pet: the clan's newest pet whatever the month, with the date it dropped.
   const lp = H.latestPet;
   const petHtml = lp ? (() => {
@@ -2773,28 +2763,18 @@ function renderDropOfMonth() {
   const mName = MONTHS[Number(month.slice(5)) - 1] + (month === ym ? "" : " (last month)");
   const head = (t, small, id) => "<div class='dotm-h'><span" + (id ? " id='" + id + "'" : "") + ">" + t + "</span><small>" + (small || "") + "</small></div>";
   const none = "<p class='none'>No rare or valuable drops yet this month. The first one lands here.</p>";
-  // PREVIEW (window.__dotm): "panel" = Drop of the month as two ranked lists next to the podium, Latest pet in its own panel
-  // under it; "strip" = three equal cards (rarest, most valuable, latest pet) in a row under the competition podium.
-  const mode = window.__dotm || "panel";
-  if (mode === "strip") {
-    box.hidden = true; $("stage").classList.add("solo");
-    const card = (t, body) => "<div class='dpanel'>" + head(t, mName) + body + "</div>";
-    const pod = (key, value, tip) => list.length ? cat("", key, value, tip).replace("<h3></h3>", "") : none;
-    $("dstrip").innerHTML = card("Rarest drop", pod("n", d => "1/" + fmt(d.n), d => "drop rate from the OSRS Wiki" + (d.src ? " (" + d.src + ")" : ""))) +
-      card("Most valuable drop", pod("gp", d => gpShort(d.gp) + " gp", () => "Grand Exchange price (OSRS Wiki) when the drop was seen")) +
-      (petHtml ? "<div class='dpanel'>" + head("Latest pet", "") + petHtml.replace("<h3>Latest pet</h3>", "") + "</div>" : "");
-    $("dstrip").hidden = false; $("stage").hidden = false;
-    return;
-  }
+  // Under the podium: the two Drop of the month lists side by side, then the Latest pet as a bar.
   const rank = (key, value) => { const t = top3(key);
     return t.length ? "<ol class='drank'>" + t.map((d, i) => "<li><span class='md m" + (i + 1) + "'>" + (i + 1) + "</span><span class='w'><b>" + nameLink(player(d.p)) + "</b><small>" + wikiIcon(d.id, "xs") + esc(item(d)) + "</small></span><span class='v num'>" + value(d) + "</span></li>").join("") + "</ol>"
       : "<p class='none'>No drops yet.</p>"; };
-  box.innerHTML = "<div class='dpanel'>" + head("Drop of the month", mName, "dotmTitle") + (list.length
-      ? "<div class='dcat'><h3>Rarest drop</h3>" + rank("n", d => "1/" + fmt(d.n)) + "</div><div class='dcat'><h3>Most valuable drop</h3>" + rank("gp", d => gpShort(d.gp) + " gp") + "</div>"
-      : none) + "</div>" +
-    (petHtml ? "<div class='dpanel'>" + head("Latest pet", "") + petHtml.replace("<h3>Latest pet</h3>", "") + "</div>" : "");
-  box.hidden = false;
-  $("stage").classList.remove("solo");
+  box.hidden = true; box.innerHTML = "";
+  $("stage").classList.add("solo");
+  $("dstrip").innerHTML = (list.length
+      ? "<div class='dpanel'>" + head("Rarest drop", mName) + rank("n", d => "1/" + fmt(d.n)) + "</div>" +
+        "<div class='dpanel'>" + head("Most valuable drop", mName) + rank("gp", d => gpShort(d.gp) + " gp") + "</div>"
+      : "<div class='dpanel wide'>" + head("Drop of the month", mName) + none + "</div>") +
+    (petHtml ? "<div class='dpanel wide petbar'>" + petHtml.replace("<h3>Latest pet</h3>", "").replace("<div class='t'>", "<div class='t'><small class='lbl'>Latest pet</small>") + "</div>" : "");
+  $("dstrip").hidden = false;
   $("stage").hidden = false;
 }
 fetch("data/history.json", { cache: "no-store" }).then(r => r.json()).then(h => {
