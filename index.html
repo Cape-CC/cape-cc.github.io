@@ -2010,10 +2010,10 @@ function renderPlayerPage(slug) {
     pv = pageChart($("pvChart"), pts.map(d => niceDate(d.date)), [{ label: ms0.selectedOptions[0].text, data: pts.map(d => progressValue(d, slug, ms0.value)), color: "#b8f25c", fill: "rgba(184,242,92,.12)" }]); };
   const mark = () => host.querySelectorAll(".pick").forEach(el => el.classList.toggle("on", el.dataset.m === ms0.value));
   ms0.addEventListener("change", () => { prefs.metric = ms0.value; savePrefs(); draw(); mark(); }); wireRange("pvRange", draw); draw(); mark();
-  // clicking a skill or a boss switches the progress chart to it (and brings the chart into view when it is off screen)
+  // clicking a skill or a boss switches the progress chart to it
   const pick = el => { if (![...ms0.options].some(o => o.value === el.dataset.m)) return;
     ms0.value = el.dataset.m; ms0.dispatchEvent(new Event("change"));
-    const c = $("pvChart").closest(".card"), r = c.getBoundingClientRect(); if (r.top < 70 || r.bottom > innerHeight) window.scrollBy({ top: r.top < 70 ? r.top - 84 : Math.min(r.bottom - innerHeight + 16, r.top - 84), behavior: "smooth" }); };
+    };
   // one handler pair on the page host, replaced on every render so they never pile up
   if (host._pk) { host.removeEventListener("click", host._pk[0]); host.removeEventListener("keydown", host._pk[1]); }
   host._pk = [ev => { const el = ev.target.closest(".pick"); if (el && !ev.target.closest("a") && host.contains(ms0)) pick(el); },
@@ -2600,10 +2600,12 @@ document.addEventListener("click", ev => {
   const t = ev.target.closest(".tug.clk, .kv > .clk");
   if (!t || ev.target.closest("a")) return;
   const box = t.nextElementSibling; if (!box || !box.classList.contains("blog")) return;
-  const open = box.hidden;
+  const open = box.hidden, top0 = t.getBoundingClientRect().top;
   // one boss open at a time: close the others in the same list
   t.parentElement.querySelectorAll(".blog:not([hidden])").forEach(o => { if (o !== box) { o.hidden = true; const r = o.previousElementSibling; r.classList.remove("open"); r.setAttribute("aria-expanded", "false"); } });
   box.hidden = !open; t.classList.toggle("open", open); t.setAttribute("aria-expanded", String(open));
+  // closing a log above the clicked row would make the page jump: keep the clicked row where it was
+  const dy = t.getBoundingClientRect().top - top0; if (Math.abs(dy) > 1) window.scrollBy({ top: dy, behavior: "instant" });
 });
 document.addEventListener("keydown", ev => { if ((ev.key === "Enter" || ev.key === " ") && ev.target.matches && ev.target.matches(".tug.clk, .kv > .clk")) { ev.preventDefault(); ev.target.click(); } });
 function itemImg(name, cls) {
