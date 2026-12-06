@@ -250,6 +250,26 @@ def temple_items(raw):
     return out, (d.get("last_changed") or "")[:10]
 
 
+def temple_syncs():
+    """Per player slug: the day of each saved TempleOSRS sync (Temple's last_checked), oldest first,
+    with a flag for catch-ups (CATCHUP_DAYS or more after the previous sync)."""
+    out = {}
+    for f in sorted(SNAP.glob("*-temple.json")):
+        parsed = parse_name(f.name)
+        if not parsed:
+            continue
+        try:
+            raw = json.loads(f.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        d = (raw.get("log") or {}).get("data") or {}
+        synced = (d.get("last_checked") or "")[:10] or (d.get("last_changed") or "")[:10] or f.name[:10]
+        lst = out.setdefault(parsed[1], [])
+        catchup = bool(lst) and (datetime.fromisoformat(synced) - datetime.fromisoformat(lst[-1][0])).days >= CATCHUP_DAYS
+        lst.append((synced, catchup))
+    return out
+
+
 def find_drops():
     """All drops since tracking started, by comparing each player's TempleOSRS snapshots in order.
     A drop is a new item or a higher count. The first snapshot of a player has no drops (we cannot know
@@ -444,6 +464,12 @@ def build_history(config, drops=None):
         if kind == "hiscores":
             entry.update(compact_hiscores(raw))
         # older "runeprofile" snapshots are no longer read (RuneProfile was dropped in December 2026)
+    # The timeline only shows log items from syncs we saw ourselves: not from before tracking started
+    # ("since", the first saved sync) and not from catch-up syncs (their items fell somewhere in between).
+    for pslug, syncs in temple_syncs().items():
+        if pslug in clogs:
+            clogs[pslug]["since"] = syncs[0][0]
+            clogs[pslug]["catchup"] = [d for d, c in syncs if c]
     players = [{"name": p["name"], "type": p.get("type", "main"), "slug": slug(p["name"])}
                for p in config["players"]]
     out = {"clan": config.get("clan", ""), "players": players,

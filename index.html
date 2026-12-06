@@ -1534,13 +1534,15 @@ function templeEvents(add) {
     const byDate = {};
     Object.entries(c.items || {}).forEach(([id, v]) => { if (!seen.has(id) && v && v[1]) (byDate[v[1]] = byDate[v[1]] || []).push(id); });
     const first = Object.keys(c.items || {}).length ? Object.values(c.items).map(v => v[1]).filter(Boolean).sort()[0] : null;
+    // Only syncs we saw ourselves: nothing from before tracking started or from a catch-up sync after weeks without one.
+    const skip = date => (c.since && date <= c.since) || (c.catchup || []).includes(date);
     Object.entries(byDate).forEach(([date, ids]) => {
-      if (date === first || ids.length >= 60 || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return;
+      if (date === first || ids.length >= 60 || skip(date) || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return;
       perDay[date] = ids.map(id => "<b>" + esc(names[id] || ("item " + id)) + "</b>");
     });
     c.recent.forEach(r => {
       const date = String(r.date || "").slice(0, 10), item = esc(names[r.id] || ("item " + r.id));
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return;
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || skip(date)) return;
       if (r.notable) { add(date, p, "drop", "got <b>" + item + "</b>", true); }
       else (perDay[date] = perDay[date] || []).push("<b>" + item + "</b>");
     });
