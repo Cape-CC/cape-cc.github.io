@@ -2023,6 +2023,14 @@ function dryCard(slug) {
       : "<p class='empty-note'>No missing uniques at the bosses we track. Spooned.</p>") +
     (s.k === "old" ? "<p class='note'>" + esc(s.text) + ": kill counts are from that day.</p>" : "") + "<p class='note' style='margin-top:10px'>" + esc(DRY_NOTE) + "</p>" + dryInfo(slug) + "</article>";
 }
+// Main page boards: the top 3 rows, and up to 25 behind "Show top N" (the same toggle as "Show all rows" on player pages).
+const CLAN_TOP = 25;
+function clanTop(rows) {
+  rows = rows.slice(0, CLAN_TOP);
+  const label = "Show top " + rows.length;
+  return "<div class='drys'>" + rows.map((r, i) => i < 3 ? r : r.replace(/^<div class='dry/, "<div hidden class='dry dextra")).join("") + "</div>" +
+    (rows.length > 3 ? "<p class='bfoot' style='margin-top:6px'><button type='button' class='linkbtn dryall' aria-expanded='false' data-label='" + label + "'>" + label + "</button></p>" : "");
+}
 // Main page: the three driest player-item pairs of the clan.
 function renderDryBoard() {
   const host = $("dryBoard"); if (!host) return;
@@ -2031,7 +2039,7 @@ function renderDryBoard() {
   all.sort((a, b) => b.d.x - a.d.x);
   host.hidden = !all.length && !Object.keys(H.clogs || {}).length;
   host.innerHTML = "<div class='card-top'><div><h3>Driest of " + esc(H.clan || "Cape CC") + "</h3><div class='what'>Uniques still missing, against the kill count</div></div></div>" +
-    (all.length ? "<div class='drys'>" + all.slice(0, 3).map(x => dryRow(x.d, x.p)).join("") + "</div>" : "<p class='empty-note'>No dry streaks yet.</p>") +
+    (all.length ? clanTop(all.map(x => dryRow(x.d, x.p))) : "<p class='empty-note'>No dry streaks yet.</p>") +
     dryInfo(null, off.length ? "Not counted (no recent TempleOSRS sync): " + esc(listText(off)) + "." : "");
 }
 // Timeline: a tracked unique that finally dropped, with the kill count of that day.
@@ -2099,7 +2107,7 @@ function renderLuckBoard() {
     document.querySelector("#luck .drypair").dataset.show = b.dataset.l;
   });
   host.innerHTML = "<div class='card-top'><div><h3>Luckiest of " + esc(H.clan || "Cape CC") + "</h3><div class='what'>Uniques above the rate, against the kill count</div></div></div>" +
-    (all.length ? "<div class='drys'>" + all.slice(0, 3).map(x => luckRow(x.d, x.p)).join("") + "</div>" : "<p class='empty-note'>No lucky drops yet.</p>");
+    (all.length ? clanTop(all.map(x => luckRow(x.d, x.p))) : "<p class='empty-note'>No lucky drops yet.</p>");
 }
 // Timeline: a tracked unique that dropped very early, at most a tenth of the rate (only 1 in 10 players gets it that fast).
 function luckEvents(add) {
