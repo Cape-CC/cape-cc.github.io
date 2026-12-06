@@ -1868,12 +1868,12 @@ function renderPlayerPage(slug) {
   const tot = pickRange(7);
   // stat tiles: an icon, the value and the change this week (no ranks: the leaderboards have those)
   const tile = (icon, t, v, sub, cls, href) => "<" + (href ? "a href='" + href + "'" : "div") + " class='stat" + (cls ? " " + cls : "") + "'><span class='ic' aria-hidden='true'>" + icon + "</span>" +
-    "<span class='tx'><span class='t'>" + t + "</span><span class='v num'>" + v + "</span><span class='s'>" + sub + "</span></span></" + (href ? "a" : "div") + ">";
+    "<span class='tx'><span class='t'>" + t + "</span><span class='v num'>" + v + "</span>" + (sub ? "<span class='s'>" + sub + "</span>" : "") + "</span></" + (href ? "a" : "div") + ">";
   html += "<div class='stats'>";
   PSTAT.forEach(m => { const g = gain7(slug, m.get);
-    html += tile(KPI_ICON[m.id], m.t, m.f(m.get(e, slug)), g > 0 ? gainTxt(g) : g === 0 ? "no change" : "&nbsp;", m.id); });
+    html += tile(KPI_ICON[m.id], m.t, m.f(m.get(e, slug)), g > 0 ? gainTxt(g) : "", m.id); });
   const pets = petLog(slug);
-  html += tile(PAW, "Pet log", pets ? String(pets.length) : "–", pets ? "of " + PET_TOTAL + " pets" : "not synced", "petk");
+  html += tile(PAW, "Pet log", pets ? String(pets.length) : "–", pets ? "" : "not synced", "petk");
   if (comp) {
     const { rows } = compStandings(comp), pl = placed(rows).find(x => x.p.slug === slug);
     html += tile(KPI_ICON.comp, esc(comp.name || "Competition"), pl ? "+" + short(pl.v) : "–", pl ? esc(metricUnit(comp.metric)) + " this month" : "no progress yet", "comp", "#comp");
