@@ -469,7 +469,10 @@
   .dry:first-child { border-top: 0; }
   .dry .dn { display: flex; align-items: center; min-width: 0; }
   .dry .dn > span { display: flex; flex-direction: column; min-width: 0; }
-  .dry .dn b, .dry .dn small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .dry .dn b, .dry .dn small, .dry .dtxt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .dry .dn b { display: flex; align-items: baseline; }  /* the names get cut, the "+N more" button stays visible */
+  .dry .dtxt { min-width: 0; }
+  .dry .drymore { flex: none; }
   .dry small { color: var(--muted); font-size: 12px; }
   .dry .dv { display: flex; flex-direction: column; align-items: flex-end; text-align: right; }
   .dry .dv b { color: var(--dc); }
@@ -479,6 +482,8 @@
   .dry .dmore { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; color: var(--text-2); padding: 2px 0 2px 30px; }
   .dry .dmore small { flex-basis: 100%; }
   .dry .dmore span { display: inline-flex; align-items: center; }
+  .dry .dcnt { margin-right: 4px; font-size: .8em; font-weight: 600; color: var(--dc); font-variant-numeric: tabular-nums; }
+  .dry .dmore span.dcnt { display: inline; }
   .dryinfo { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 10px; }
   .dryinfo summary { cursor: pointer; color: var(--lime); font-size: 14px; font-weight: 600; }
   .dryinfo .note { margin: 8px 0; }
@@ -1960,19 +1965,20 @@ const dryX = x => (x >= 10 ? Math.round(x) : x < 0.1 ? "<0.1" : x.toFixed(1)) + 
 const dryPct = p => p >= 0.995 ? "99%+" : p < 0.01 ? "<1%" : Math.round(p * 100) + "%";
 function dryRow(d, p) {
   const ic = "<img class='wicon sm' src='" + wikiFile(d.item) + "' alt='' loading='lazy' referrerpolicy='no-referrer' onerror='this.remove()'>";
-  return "<div class='dry' style='--dc:" + dryColor(d.x) + "'><span class='dn'>" + ic + "<span><b title='" + esc(listText([d.item].concat(d.more || []))) + "'>" + esc(d.item) + (d.more && d.more.length ? dryFull(d.more) + " <button type='button' class='linkbtn drymore' aria-expanded='false'>+" + d.more.length + " more</button>" : "") + "</b><small>" + (p ? nameLink(p) + " · " : "") + fmt(d.kc) + " " + esc(d.label) + " kc" + (d.est ? " · estimate" : "") + "</small></span></span>" +
+  return "<div class='dry' style='--dc:" + dryColor(d.x) + "'><span class='dn'>" + ic + "<span><b title='" + esc(listText([d.item].concat(d.more || []))) + "'><span class='dtxt'>" + esc(d.item) + (d.more && d.more.length ? dryFull(d.more) + "</span> <button type='button' class='linkbtn drymore' aria-expanded='false'>+" + d.more.length + " more</button>" : "</span>") + "</b><small>" + (p ? nameLink(p) + " · " : "") + fmt(d.kc) + " " + esc(d.label) + " kc" + (d.est ? " · estimate" : "") + "</small></span></span>" +
     "<span class='dv num'><b>" + dryX(d.x) + " dry</b><small>drier than " + dryPct(d.pct) + "</small></span>" +
     "<span class='dbar' role='img' aria-label='" + esc("Drier than " + dryPct(d.pct) + " of players") + "'><i style='width:" + (d.pct * 100).toFixed(1) + "%'></i></span>" +
     (d.more && d.more.length ? "<div class='dmore' hidden><small>Same boss and rate, so the same numbers:</small>" + d.more.map(n => "<span>" + dryImg(n) + esc(n) + "</span>").join("") + "</div>" : "") + "</div>";
 }
 // Rows that share numbers name every item when the names fit on the line; otherwise they keep "+N more" (fitDry decides after layout).
-const dryFull = more => "<span class='dfull' hidden>, " + esc(more.join(", ")) + "</span>";
+// name: how one item is written (the luck rows add the count).
+const dryFull = (more, name) => "<span class='dfull' hidden>, " + more.map(name || esc).join(", ") + "</span>";
 function fitDry() {
   document.querySelectorAll(".dry .dn b").forEach(b => {
     const full = b.querySelector(".dfull"), btn = b.querySelector(".drymore");
     if (!full || !btn || !b.clientWidth || btn.getAttribute("aria-expanded") === "true") return;
     full.hidden = false; btn.hidden = true;
-    const fits = b.scrollWidth <= b.clientWidth;
+    const t = b.querySelector(".dtxt") || b, fits = t.scrollWidth <= t.clientWidth;
     full.hidden = !fits; btn.hidden = fits;
   });
 }
@@ -2057,11 +2063,13 @@ const luckPct = p => p >= 0.995 ? "99%+" : Math.round(p * 100) + "%";
 function luckRow(d, p) {
   const ic = "<img class='wicon sm' src='" + wikiFile(d.item) + "' alt='' loading='lazy' referrerpolicy='no-referrer' onerror='this.remove()'>";
   const exp = d.x < 0.1 ? "<0.1" : d.x.toFixed(1);
-  return "<div class='dry luck' style='--dc:" + luckColor(d.luck) + "'><span class='dn'>" + ic + "<span><b title='" + esc(listText([d.item].concat(d.more))) + "'>" + (d.n > 1 ? d.n + " × " : "") + esc(d.item) +
-    (d.more.length ? dryFull(d.more) + " <button type='button' class='linkbtn drymore' aria-expanded='false'>+" + d.more.length + " more</button>" : "") + "</b><small>" + (p ? nameLink(p) + " · " : "") + fmt(d.kc) + " " + esc(d.label) + " kc · " + exp + " expected" + (d.est ? " · estimate" : "") + "</small></span></span>" +
+  // Every item of a row has the same count, so each name gets it ("2×", in front so a cut-off name keeps it).
+  const nm = n => (d.n > 1 ? "<span class='dcnt'>" + d.n + "×</span>" : "") + esc(n);
+  return "<div class='dry luck' style='--dc:" + luckColor(d.luck) + "'><span class='dn'>" + ic + "<span><b title='" + esc(listText([d.item].concat(d.more).map(n => d.n > 1 ? d.n + "× " + n : n))) + "'><span class='dtxt'>" + nm(d.item) +
+    (d.more.length ? dryFull(d.more, nm) + "</span> <button type='button' class='linkbtn drymore' aria-expanded='false'>+" + d.more.length + " more</button>" : "</span>") + "</b><small>" + (p ? nameLink(p) + " · " : "") + fmt(d.kc) + " " + esc(d.label) + " kc · " + exp + " expected" + (d.est ? " · estimate" : "") + "</small></span></span>" +
     "<span class='dv num'><b>" + (d.ratio >= 10 ? Math.round(d.ratio) : d.ratio.toFixed(1)) + "× expected</b><small>luckier than " + luckPct(d.luck) + "</small></span>" +
     "<span class='dbar' role='img' aria-label='" + esc("Luckier than " + luckPct(d.luck) + " of players") + "'><i style='width:" + (d.luck * 100).toFixed(1) + "%'></i></span>" +
-    (d.more.length ? "<div class='dmore' hidden><small>Same boss, rate and count, so the same numbers:</small>" + d.more.map(n => "<span>" + dryImg(n) + esc(n) + "</span>").join("") + "</div>" : "") + "</div>";
+    (d.more.length ? "<div class='dmore' hidden><small>Same boss, rate and count, so the same numbers:</small>" + d.more.map(n => "<span>" + dryImg(n) + nm(n) + "</span>").join("") + "</div>" : "") + "</div>";
 }
 const LUCK_NOTE = "“3× expected” means three times as many as your kill count would give on average. “Luckier than 88%” means 88% of players with the same kill count would have fewer. Same items and rates as the dry streaks.";
 function luckCard(slug) {
