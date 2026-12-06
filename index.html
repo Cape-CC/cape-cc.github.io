@@ -645,13 +645,9 @@
   .cele b { color: var(--gold); }
   .cele .x { background: none; border: 0; color: var(--muted); font-size: 16px; cursor: pointer; padding: 2px 4px; }
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .chev { transition: none; } .ev.new { animation: none; } .cele { transition: none; } }
-  /* calmer home page (December 2026): rivalry line, Luck section, compact Drop of the month, latest line */
-  .rivline { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; margin-top: 12px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); font-size: 14px; color: var(--text-2); }
-  .rivline[hidden], .latest[hidden], #luck[hidden] { display: none; }
-  .rivline b { color: var(--text); }
-  .rivline .k, .latest .k { font: 600 12px var(--display); letter-spacing: .08em; text-transform: uppercase; color: var(--lime); flex: none; }
-  .rivline .rt { flex: 1 1 260px; min-width: 0; }
-  .rivline .btn { min-height: 32px; font-size: 13px; padding: 0 12px; flex: none; }
+  /* calmer home page (December 2026): Luck section, compact Drop of the month, latest line */
+  .latest[hidden], #luck[hidden] { display: none; }
+  .latest .k { font: 600 12px var(--display); letter-spacing: .08em; text-transform: uppercase; color: var(--lime); flex: none; }
   .luckseg { display: none; }
   .luckseg button { min-height: 36px; padding: 0 16px; font-size: 14px; }
   .dotm.quiet { gap: 8px; }
@@ -732,7 +728,6 @@
       <div class="seg" role="group" aria-label="Period" id="periodSeg"></div>
     </div>
     <div class="boards" id="boardGrid"></div>
-    <div class="rivline" id="rivalry" hidden></div>
   </section>
 
   <section class="msec" id="milestones" aria-labelledby="msTitle" hidden></section>
@@ -1360,27 +1355,6 @@ const RIVAL_METRICS = [
   { board: "Queen of Raids", unit: "raids", get: (d, s) => sumAct(d, s, isRaid), fmt: fmt },
   { board: "Boss of Bosses", unit: "kills", get: (d, s) => sumAct(d, s, isBoss), fmt: fmt },
 ];
-function rivalries() {
-  const e = H.days[H.days.length - 1], out = [];
-  RIVAL_METRICS.forEach(m => {
-    const vals = H.players.filter(p => hasData(e, p.slug)).map(p => ({ p, v: m.get(e, p.slug) })).filter(x => x.v > 0).sort((a, b) => b.v - a.v);
-    let best = null;
-    for (let i = 0; i + 1 < vals.length; i++) {
-      const a = vals[i], b = vals[i + 1], rel = (a.v - b.v) / a.v;
-      if (!best || rel < best.rel) best = { m, a, b, gap: a.v - b.v, rel, place: i + 1 };
-    }
-    if (best) out.push(best);
-  });
-  out.sort((x, y) => x.rel - y.rel);
-  out.forEach(r => {
-    const ra = ratePerDay(r.a.p.slug, r.m.get), rb = ratePerDay(r.b.p.slug, r.m.get);
-    r.story = ra == null || rb == null ? "A prediction appears after a few days of snapshots."
-      : rb > ra ? "At this pace " + r.b.p.name + " takes over in " + etaText(r.gap / (rb - ra)) + "."
-      : ra > rb ? r.a.p.name + " is pulling away at the moment."
-      : "Neither of them moved lately. Who makes the first move?";
-  });
-  return out;
-}
 function playerMilestones(p, e) {
     const mine = [];
     Object.keys(pd(e, p.slug).lv || {}).filter(n => n !== "Overall").forEach(skill => {
@@ -1423,16 +1397,6 @@ function recentAchievements() {
   }
   return out.reverse().slice(0, 4);
 }
-// Rivalry watch: the closest fight in the clan, as one line under the leaderboards.
-function renderRivalry() {
-  const host = $("rivalry"), main = rivalries()[0];
-  host.hidden = !main; if (!main) return;
-  host.innerHTML = "<span class='k'>Rivalry</span><span class='rt'><b>" + nameLink(main.a.p) + " vs " + nameLink(main.b.p) + "</b> · " +
-    (main.gap === 0 ? "dead even" : "only " + main.m.fmt(main.gap) + " " + main.m.unit + " apart") + " on " + esc(main.m.board) +
-    (main.place === 1 ? ", the fight for the crown." : ", for place " + main.place + ".") + "</span>" +
-    "<a class='btn slim' href='#compare/" + esc(main.a.p.slug) + "/" + esc(main.b.p.slug) + "'>Compare</a>";
-}
-
 
 /* ---------- clan timeline ---------- */
 const TL_TYPES = {
@@ -2594,7 +2558,7 @@ fetch("data/history.json", { cache: "no-store" }).then(r => r.json()).then(h => 
   document.addEventListener("keydown", ev => { if (ev.key === "Escape" && !$("prefs").hidden) { openPrefs(false); $("prefsBtn").focus(); } });
   document.addEventListener("click", ev => { if (ev.target.isConnected && !$("prefs").hidden && !$("prefs").contains(ev.target) && !ev.target.closest("#prefsBtn, #cornerPrefs")) openPrefs(false); });
   periodButtons();
-  renderBoards(); renderDryBoard(); renderLuckBoard(); renderRivalry(); renderTimeline(); renderMilestones(); renderClanProgress(); renderDropOfMonth();
+  renderBoards(); renderDryBoard(); renderLuckBoard(); renderTimeline(); renderMilestones(); renderClanProgress(); renderDropOfMonth();
   // the pages use the current competition, so they open once competition.json is in
   renderCompetition().then(() => { checkSeen(); addEventListener("hashchange", route); route(); });
 }).catch(e => { $("sub").textContent = "Could not load data/history.json."; console.error(e); });
