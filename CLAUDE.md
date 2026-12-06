@@ -60,6 +60,11 @@ or did not sync for 30+ days (`SYNC_STALE_DAYS`), using `checked` from TempleOSR
 - Player pages have a Collection log card: slots over time from TempleOSRS item dates (exact dates from the recent list; the first sync and bulk re-syncs are marked as syncs), with the items per day in the tooltip and the latest additions.
 - Images come from the OSRS Wiki, on the owner's request (December 2026), credited in the footer: items "<Item name>.png", skills "<Skill> icon.png", bosses "<Boss>.png" (56px thumbnail). They are hotlinked from oldschool.runescape.wiki; an image that does not exist is simply left out.
 
+## Manual refresh
+My settings has a "Data" block: when the stats last changed and a "Refresh data now" button. It only links to the workflow page on GitHub
+(`REFRESH_URL`), where someone with write access presses "Run workflow" (`workflow_dispatch`, which also fetches TempleOSRS). Never put a
+GitHub token in the page: anyone could read it.
+
 ## What's new
 An (i) button next to the My settings gear opens "What's new": short lines from `updates.json` (newest first, grouped by day). With every PR that
 changes something visitors notice, add one line at the top: `{ "date": "YYYY-MM-DD", "text": "...", "pr": N }` (English, one sentence, no jargon).
