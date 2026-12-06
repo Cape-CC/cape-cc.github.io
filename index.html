@@ -584,6 +584,19 @@
   .ev.new .k::after { content: "New"; margin-left: 8px; padding: 0 6px; border-radius: 6px; background: var(--lime); color: var(--bg); font-size: 10px; }
   @keyframes newglow { 0% { background-color: rgba(184,242,92,.28); } 100% { background-color: transparent; } }
 
+  /* what's new (info button next to My settings); the lines live in updates.json */
+  .gear.info { position: relative; }
+  .gear .ndot { position: absolute; top: 6px; right: 6px; width: 9px; height: 9px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 0 2px var(--surface); }
+  .gear .ndot[hidden] { display: none; }
+  .news { gap: 10px; }
+  .news:focus { outline: none; }
+  .news .nday { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin-top: 4px; }
+  .news ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+  .news li { position: relative; padding-left: 16px; font-size: 14px; color: var(--text-2); line-height: 1.45; }
+  .news li::before { content: ""; position: absolute; left: 2px; top: .6em; width: 6px; height: 6px; border-radius: 50%; background: var(--line-2); }
+  .news li.new { color: var(--text); }
+  .news li.new::before { background: var(--lime); }
+
   /* mobile tab bar */
   .tabbar { display: none; }
   @media (max-width: 900px) {
@@ -622,8 +635,12 @@
       <button class="gear" id="prefsBtn" type="button" aria-expanded="false" aria-controls="prefs" title="My settings" aria-label="My settings">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
       </button>
+      <button class="gear info" id="newsBtn" type="button" aria-expanded="false" aria-controls="news" title="What's new" aria-label="What's new">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 16v-5M12 8h.01"/></svg><i class="ndot" hidden></i>
+      </button>
     </div>
     <div class="prefs" id="prefs" hidden tabindex="-1" role="dialog" aria-label="My settings"></div>
+    <div class="prefs news" id="news" hidden tabindex="-1" role="dialog" aria-label="What's new"></div>
   </div>
 </header>
 
@@ -2472,6 +2489,44 @@ fetch("data/history.json", { cache: "no-store" }).then(r => r.json()).then(h => 
   // the pages use the current competition, so they open once competition.json is in
   renderCompetition().then(() => { checkSeen(); addEventListener("hashchange", route); route(); });
 }).catch(e => { $("sub").textContent = "Could not load data/history.json."; console.error(e); });
+</script>
+<script>
+/* ---------- what's new: lines from updates.json (newest first), behind the (i) button ---------- */
+(function () {
+  const btn = document.getElementById("newsBtn"), box = document.getElementById("news"), dot = btn.querySelector(".ndot");
+  const KEY = "clanNewsSeen", e = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const key = u => u.date + "|" + u.text;
+  let list = [], seen = null, fresh = new Set();
+  try { seen = JSON.parse(localStorage.getItem(KEY)); } catch (err) {}
+  const remember = () => { try { localStorage.setItem(KEY, JSON.stringify(list.map(key))); } catch (err) {} };
+  const day = d => new Date(d + "T12:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+  function render() {
+    let html = "<div style='display:flex;justify-content:space-between;align-items:center;gap:12px'><h3>What's new</h3><button type='button' class='star' id='newsClose' aria-label='Close' style='font-size:18px'>✕</button></div>";
+    if (!list.length) html += "<p class='note' style='margin:0'>Nothing here yet.</p>";
+    let last = "";
+    list.forEach(u => {
+      if (u.date !== last) { html += (last ? "</ul>" : "") + "<div class='nday'>" + e(day(u.date)) + "</div><ul>"; last = u.date; }
+      html += "<li" + (fresh.has(key(u)) ? " class='new'" : "") + ">" + e(u.text) + "</li>";
+    });
+    box.innerHTML = html + (last ? "</ul>" : "");
+    box.querySelector("#newsClose").addEventListener("click", () => { open(false); btn.focus(); });
+  }
+  function open(on) {
+    box.hidden = !on; btn.setAttribute("aria-expanded", String(on));
+    if (on) {
+      render(); box.focus(); dot.hidden = true; remember();
+    } else fresh.clear();
+  }
+  btn.addEventListener("click", () => open(box.hidden));
+  document.addEventListener("keydown", ev => { if (ev.key === "Escape" && !box.hidden) { open(false); btn.focus(); } });
+  document.addEventListener("click", ev => { if (ev.target.isConnected && !box.hidden && !box.contains(ev.target) && !ev.target.closest("#newsBtn")) open(false); });
+  fetch("updates.json", { cache: "no-store" }).then(r => r.json()).then(u => {
+    list = (Array.isArray(u) ? u : []).filter(x => x && x.date && x.text).sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : 0);
+    if (!Array.isArray(seen)) { remember(); return; }          // first visit: nothing is new
+    const old = new Set(seen); list.forEach(x => { if (!old.has(key(x))) fresh.add(key(x)); });
+    dot.hidden = !fresh.size;
+  }).catch(() => {});
+})();
 </script>
 </body>
 </html>
