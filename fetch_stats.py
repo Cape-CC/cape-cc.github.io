@@ -194,7 +194,10 @@ def fetch_temple(name, player_slug):
     if not isinstance(data, dict) or "items" not in data:
         return "not synced"  # e.g. {"error": {"Code": 402, "Message": "Player has not synced ..."}}
     prev = last_temple(player_slug)
-    if prev and ((prev.get("log") or {}).get("data") or {}).get("last_changed") == data.get("last_changed"):
+    # Compare the items themselves: Temple's last_changed only moves for a new slot, not for a second copy
+    # (two more Occult necklaces left it alone), so it can't tell us whether the log changed.
+    counts = lambda raw: {k: v["count"] for k, v in temple_items(raw)[0].items()}
+    if prev and counts(prev) == counts({"log": log}):
         return "unchanged"
     time.sleep(1.5)
     try:
@@ -251,7 +254,7 @@ def find_drops():
     """All drops since tracking started, by comparing each player's TempleOSRS snapshots in order.
     A drop is a new item or a higher count. The first snapshot of a player has no drops (we cannot know
     when those items were really obtained). New items carry Temple's own date; a higher count of an
-    item the player already had gets the date of the snapshot that shows it. A sync after CATCHUP_DAYS or
+    item the player already had gets the day of the sync that shows it (Temple's last_checked). A sync after CATCHUP_DAYS or
     more without one is a catch-up and has no drops either: Temple dates all its items on the sync day."""
     per_player = {}
     for f in sorted(SNAP.glob("*-temple.json")):
@@ -260,22 +263,25 @@ def find_drops():
             per_player.setdefault(parsed[1], []).append(f)
     drops = []
     for pslug, files in per_player.items():
-        prev, prev_changed = None, ""
+        prev, prev_synced = None, ""
         for f in files:
             try:
-                items, changed = temple_items(json.loads(f.read_text(encoding="utf-8")))
+                raw = json.loads(f.read_text(encoding="utf-8"))
+                items, changed = temple_items(raw)
             except Exception:
                 continue
-            catchup = bool(prev_changed and changed and
-                           (datetime.fromisoformat(changed) - datetime.fromisoformat(prev_changed)).days >= CATCHUP_DAYS)
+            # The day of the sync: Temple's last_checked (last_changed only moves for new slots).
+            synced = (((raw.get("log") or {}).get("data") or {}).get("last_checked") or "")[:10] or changed or f.name[:10]
+            catchup = bool(prev_synced and
+                           (datetime.fromisoformat(synced) - datetime.fromisoformat(prev_synced)).days >= CATCHUP_DAYS)
             if prev is not None and not catchup:
                 for iid, e in items.items():
                     before = prev.get(iid, {}).get("count", 0)
                     if e["count"] > before:
-                        date = e["date"] if before == 0 and e["date"] else (changed or f.name[:10])
+                        date = e["date"] if before == 0 and e["date"] else synced
                         drops.append({"p": pslug, "id": int(iid), "d": date, "q": e["count"] - before,
                                       "name": e["name"], "cats": e["cats"]})
-            prev, prev_changed = items, changed
+            prev, prev_synced = items, synced
     return drops
 
 
