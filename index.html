@@ -421,7 +421,17 @@
   .syncbadge.old { color: #e8b36a; border-color: rgba(232,179,106,.45); background: rgba(232,179,106,.1); }
   .syncbadge.ok { color: var(--teal); border-color: rgba(54,211,194,.4); background: rgba(54,211,194,.08); }
   .card .legend { color: var(--muted); font-size: 13px; margin: 0; }
-  .tip[title] { cursor: help; }
+  .tip[title], .tip[data-tip] { cursor: help; }
+  /* our own tooltip for every title attribute: shows at once, in the site's style */
+  .tt { position: fixed; z-index: 200; max-width: 280px; padding: 8px 11px; border-radius: 10px; background: #0f2c31; border: 1px solid rgba(184,242,92,.28);
+        color: var(--text); font: 500 13px/1.4 Inter, system-ui, sans-serif; box-shadow: 0 10px 30px rgba(0,0,0,.45); pointer-events: none;
+        opacity: 0; transform: translateY(4px); transition: opacity .12s ease, transform .12s ease; }
+  .tt.on { opacity: 1; transform: none; }
+  .tt.below { transform: translateY(-4px); } .tt.below.on { transform: none; }
+  .tt::after { content: ""; position: absolute; left: var(--ax, 50%); width: 8px; height: 8px; background: #0f2c31; transform: translateX(-50%) rotate(45deg); }
+  .tt:not(.below)::after { bottom: -5px; border-right: 1px solid rgba(184,242,92,.28); border-bottom: 1px solid rgba(184,242,92,.28); }
+  .tt.below::after { top: -5px; border-left: 1px solid rgba(184,242,92,.28); border-top: 1px solid rgba(184,242,92,.28); }
+  @media (prefers-reduced-motion: reduce) { .tt { transition: none; } }
   .card .legend .sync { margin-left: 0; margin-right: 4px; }
   .card .legend .sync + .sync, .card .legend span + .sync { margin-left: 8px; }
   .row .who { display: flex; align-items: center; min-width: 0; }
@@ -464,6 +474,11 @@
   .stat .v { font: 700 24px var(--display); letter-spacing: -.02em; line-height: 1.15; }
   .stat .s { font-size: 13px; color: var(--text-2); }
   .stat .s .gain { font-weight: 600; }
+  /* player page: all tiles on one row on wide screens */
+  @media (min-width: 1100px) { .stats.prow { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; }
+    .stats.prow .stat { padding: 12px 12px; gap: 9px; } .stats.prow .stat .ic { width: 32px; height: 32px; border-radius: 10px; }
+    .stats.prow .stat .ic svg { width: 18px; height: 18px; } .stats.prow .stat .v { font-size: 21px; }
+    .stats.prow .stat .t, .stats.prow .stat .s { font-size: 12px; } .stats.prow .stat .tx > .s { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } }
   @media (max-width: 640px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .stat { padding: 10px 12px; gap: 10px; } .stat .ic { width: 34px; height: 34px; border-radius: 10px; } .stat .ic svg { width: 18px; height: 18px; } .stat .v { font-size: 20px; } .stat .t, .stat .s { font-size: 12px; } .stat.comp { grid-column: 1 / -1; } }
   .pms { display: flex; flex-direction: column; gap: 8px; }
   .pm1[hidden] { display: none; }
@@ -683,7 +698,9 @@
   .pcard:hover { border-color: rgba(184,242,92,.45); background: var(--surface-2); color: inherit; }
   .pav { flex: none; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font: 700 15px var(--display); color: var(--pc); background: color-mix(in srgb, var(--pc) 14%, var(--bg)); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--pc) 55%, transparent); }
   .pav.boss { background: var(--bg); box-shadow: inset 0 0 0 1px var(--line-2); }
-  .pav.boss .wicon { width: 34px; height: 34px; margin: 0; }
+  .pav.boss .wicon { width: 34px; height: 34px; margin: 0; object-fit: contain; }
+  .pav.sm { width: 28px; height: 28px; font-size: 11px; } .pav.sm.boss .wicon { width: 20px; height: 20px; }
+  .pav.xl { width: 84px; height: 84px; font-size: 28px; } .pav.xl.boss { box-shadow: inset 0 0 0 1.5px rgba(184,242,92,.5); } .pav.xl.boss .wicon { width: 58px; height: 58px; }
   .pcard .avatar { width: 46px; height: 46px; font-size: 16px; background: var(--lime); border-width: 2px; flex: none; }
   .pcard.you .avatar { box-shadow: 0 0 0 2px var(--lime); }
   .pcard .who { flex: 1; min-width: 0; }
@@ -1232,7 +1249,7 @@ async function renderCompetition() {
     const others = rows.filter(x => x.v > 0 && !onPodium.has(x.p.slug));
     if (!onPodium.size) rest += "<p class='small'>Nobody has gained any " + esc(metricLabel(c.metric).replace(/ gained$/, "")) + " yet. The first to do so takes the top spot.</p>";
     if (others.length) rest += "<div class='others'>" + others.map((x, i) => "<div class='r" + rowMark(x.p.slug) + "'><span class='n'>" + (onPodium.size + i + 1) + "</span>" +
-      "<span class='ini' aria-hidden='true'>" + esc(initials(x.p.name)) + "</span><span class='who'>" + nameLink(x.p) + "</span><b class='num'>+" + short(x.v) + "</b></div>").join("") + "</div>";
+      pAvatar(x.p, undefined, "sm") + "<span class='who'>" + nameLink(x.p) + "</span><b class='num'>+" + short(x.v) + "</b></div>").join("") + "</div>";
   }
   $("rest").innerHTML = rest; $("rest").hidden = !rest;
   renderSetup(c);
@@ -1909,7 +1926,7 @@ function renderPlayerPage(slug) {
   document.title = p.name + " · " + (H.clan || "Cape CC");
   const e = lastDay(slug), first = firstDay(slug), tro = trophies()[slug] || [];
   const others = H.players.filter(q => q !== p);
-  let html = backLink + "<div class='phead'><span class='avatar' aria-hidden='true'>" + esc(initials(p.name)) + "</span><div class='grow'><h1>" + nameHtml(p) + "</h1>" +
+  let html = backLink + "<div class='phead'>" + pAvatar(p, undefined, "xl") + "<div class='grow'><h1>" + nameHtml(p) + "</h1>" +
     "<div class='meta'><span>" + esc(TYPE_LABEL[p.type] || "Main") + "</span>" + (first ? "<span>· tracked since " + esc(niceDate(first.date)) + "</span>" : "") + syncBadge(slug) + "</div></div>" +
     "<div class='acts'><select id='pvCmp' aria-label='Compare with'><option value=''>Compare with…</option>" + others.map(q => "<option value='" + esc(q.slug) + "'>" + esc(q.name) + "</option>").join("") + "</select>" +
     "<select id='pvSwitch' aria-label='Other player'>" + H.players.map(q => "<option value='" + esc(q.slug) + "'" + (q === p ? " selected" : "") + ">" + esc(q.name) + "</option>").join("") + "</select></div></div>";
@@ -1918,8 +1935,8 @@ function renderPlayerPage(slug) {
   const tot = pickRange(7);
   // stat tiles: an icon, the value and the change this week (no ranks: the leaderboards have those)
   const tile = (icon, t, v, sub, cls, href) => "<" + (href ? "a href='" + href + "'" : "div") + " class='stat" + (cls ? " " + cls : "") + "'><span class='ic' aria-hidden='true'>" + icon + "</span>" +
-    "<span class='tx'><span class='t'>" + t + "</span><span class='v num'>" + v + "</span>" + (sub ? "<span class='s'>" + sub + "</span>" : "") + "</span></" + (href ? "a" : "div") + ">";
-  html += "<div class='stats'>";
+    "<span class='tx'><span class='t'>" + t + "</span><span class='v num'>" + v + "</span><span class='s'>" + (sub || "&nbsp;") + "</span></span></" + (href ? "a" : "div") + ">";
+  html += "<div class='stats prow'>";
   PSTAT.forEach(m => { const g = gain7(slug, m.get);
     html += tile(KPI_ICON[m.id], m.t, m.f(m.get(e, slug)), g > 0 ? gainTxt(g) : "", m.id); });
   const pets = petLog(slug);
@@ -2380,14 +2397,18 @@ function renderArchivePage() {
 /* ---------- players overview ---------- */
 // Avatar on the Players page (owner's choice, December 2026): the picture of the player's most-killed boss or raid (OSRS Wiki),
 // or their initials in their own colour (CLAN_COLORS) when they have no kills yet.
-function pAvatar(p, e) {
-  const col = CLAN_COLORS[H.players.indexOf(p) % CLAN_COLORS.length];
+// A member's picture: their most-killed boss, else their biggest skill; initials only when there is no data at all.
+function pAvatar(p, e, size) {
+  const col = CLAN_COLORS[H.players.indexOf(p) % CLAN_COLORS.length], cls = "pav" + (size ? " " + size : "");
+  e = e === undefined ? lastDay(p.slug) : e;
   if (e) {
     const top = Object.entries(pd(e, p.slug).act || {}).filter(([n, v]) => isBoss(n) && v > 0).sort((a, b) => b[1] - a[1])[0];
     const img = top ? topicIcon(top[0], "md") : "";
-    if (img) return "<span class='pav boss' title='" + esc("Most kills: " + top[0]) + "' aria-hidden='true'>" + img + "</span>";
+    if (img) return "<span class='" + cls + " boss' title='" + esc("Most kills: " + top[0]) + "' aria-hidden='true'>" + img + "</span>";
+    const sk = Object.entries(pd(e, p.slug).xp || {}).filter(([n]) => n !== "Overall").sort((a, b) => b[1] - a[1])[0];
+    if (sk) return "<span class='" + cls + " boss' title='" + esc("Top skill: " + sk[0]) + "' aria-hidden='true'>" + topicIcon(sk[0], "md") + "</span>";
   }
-  return "<span class='pav' style='--pc:" + col + "' aria-hidden='true'>" + esc(initials(p.name)) + "</span>";
+  return "<span class='" + cls + "' style='--pc:" + col + "' aria-hidden='true'>" + esc(initials(p.name)) + "</span>";
 }
 function renderPlayersPage() {
   document.title = "Players · " + (H.clan || "Cape CC");
@@ -2667,7 +2688,7 @@ function msProgress(x) {
 const msNeed = x => (x.unit === "XP" ? short(x.need) : fmt(x.need)) + " " + x.unit + " to go";
 function msCard(x) {
   const eta = etaText(x.days);
-  return "<a class='mscard" + (x.big ? " big" : "") + "' href='#player/" + esc(x.p.slug) + "'><span class='mst'>" + (topicIcon(x.icon, "md") || "<span class='avatar' aria-hidden='true'>" + esc(initials(x.p.name)) + "</span>") +
+  return "<a class='mscard" + (x.big ? " big" : "") + "' href='#player/" + esc(x.p.slug) + "'><span class='mst'>" + (topicIcon(x.icon, "md") || pAvatar(x.p, undefined, "sm") + "</span>") +
     "<span class='msw'><b>" + esc(x.label) + "</b><small>" + nameHtml(x.p) + "</small></span><span class='mseta" + (eta ? "" : " dim") + "'>" + (eta || "soon") + "</span></span>" +
     "<span class='cbar' role='img' aria-label='" + x.pct.toFixed(0) + "% of the way'><i style='width:" + x.pct.toFixed(1) + "%'></i></span>" +
     "<span class='msn'><span>" + msNeed(x) + "</span><span>" + x.pct.toFixed(0) + "%</span></span></a>";
@@ -2863,6 +2884,40 @@ function renderDropOfMonth() {
   $("dstrip").hidden = false;
   $("stage").hidden = false;
 }
+/* ---------- tooltips ---------- */
+// Replaces the browser's slow title tooltip: on hover the title moves to data-tip and a styled bubble shows right away.
+(() => {
+  const tt = document.createElement("div"); tt.className = "tt"; tt.setAttribute("role", "tooltip"); document.body.appendChild(tt);
+  let cur = null, timer = 0;
+  const hide = () => { clearTimeout(timer); tt.classList.remove("on"); cur = null; };
+  const show = el => {
+    const text = el.dataset.tip; if (!text) return;
+    tt.textContent = text; tt.classList.remove("below"); tt.style.left = "0px"; tt.style.top = "0px";
+    const r = el.getBoundingClientRect(), w = tt.offsetWidth, h = tt.offsetHeight;
+    const x = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2));
+    let y = r.top - h - 10;
+    if (y < 76) { y = r.bottom + 10; tt.classList.add("below"); }
+    tt.style.left = x + "px"; tt.style.top = y + "px";
+    tt.style.setProperty("--ax", Math.max(12, Math.min(w - 12, r.left + r.width / 2 - x)) + "px");
+    requestAnimationFrame(() => tt.classList.add("on"));
+  };
+  document.addEventListener("pointerover", ev => {
+    if (ev.pointerType === "touch") return;
+    const el = ev.target.closest && ev.target.closest("[title], [data-tip]");
+    if (!el || el === cur) return;
+    if (el.matches("select, input, textarea, iframe")) return;
+    if (el.hasAttribute("title")) { el.dataset.tip = el.getAttribute("title"); el.removeAttribute("title"); }
+    hide(); cur = el; timer = setTimeout(() => cur === el && show(el), 60);
+  });
+  document.addEventListener("pointerout", ev => { if (cur && !cur.contains(ev.relatedTarget)) hide(); });
+  ["scroll", "pointerdown", "keydown"].forEach(t => addEventListener(t, hide, { passive: true, capture: true }));
+  // keyboard users get the same bubble on focus
+  document.addEventListener("focusin", ev => { const el = ev.target.closest && ev.target.closest("[title], [data-tip]");
+    if (!el || el.matches("select, input, textarea")) return;
+    if (el.hasAttribute("title")) { el.dataset.tip = el.getAttribute("title"); el.removeAttribute("title"); }
+    hide(); cur = el; show(el); });
+  document.addEventListener("focusout", hide);
+})();
 fetch("data/history.json", { cache: "no-store" }).then(r => r.json()).then(h => {
   H = h;
   if (h.clan) { $("clanName").textContent = h.clan; document.title = h.clan + " leaderboards"; }
