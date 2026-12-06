@@ -445,7 +445,6 @@
   .stat .s { font-size: 13px; color: var(--text-2); }
   .stat .s .gain { font-weight: 600; }
   @media (max-width: 640px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .stat { padding: 10px 12px; gap: 10px; } .stat .ic { width: 34px; height: 34px; border-radius: 10px; } .stat .ic svg { width: 18px; height: 18px; } .stat .v { font-size: 20px; } .stat .t, .stat .s { font-size: 12px; } .stat.comp { grid-column: 1 / -1; } }
-  .pvprog { margin-top: 16px; }
   .pms { display: flex; flex-direction: column; gap: 8px; }
   .pm1 { display: flex; gap: 12px; align-items: center; background: var(--bg); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; min-width: 0; }
   .pm1.big .cbar i { background: var(--gold); }
@@ -481,7 +480,10 @@
   @media (max-width: 900px) { .pgrid { grid-template-columns: minmax(0, 1fr); } }
   .card .ch { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
   .card .ch select { min-height: 40px; padding: 6px 14px; font-size: 14px; max-width: 100%; }
-  .skills { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 6px; }
+  .skills { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .sk.tot { grid-column: 1 / -1; flex-direction: row; align-items: baseline; gap: 10px; background: var(--surface-2); }
+  .sk.tot span { color: var(--text-2); font-weight: 600; flex: 1; }
+  @media (max-width: 640px) { .sk { padding: 7px 8px; } .sk small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } }
   .sk { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; display: flex; flex-direction: column; min-width: 0; }
   .sk span { font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .sk b { font: 700 20px var(--display); line-height: 1.2; }
@@ -542,7 +544,7 @@
   .drypair { display: grid; grid-template-columns: 1fr; gap: 16px; align-items: start; }
   @media (min-width: 1000px) { .drypair { grid-template-columns: 1fr 1fr; } }
   .drypair > [hidden] { display: none; }
-  .dry.luck .dbar i { background: linear-gradient(90deg, hsl(48 60% 40%), var(--dc)); }
+  .dry.luck .dbar i { background: linear-gradient(90deg, hsl(84 55% 38%), var(--dc)); box-shadow: 0 0 8px -2px var(--dc); }
   .dryboard .drys { padding: 4px 6px 8px; }
   .medals { display: flex; flex-wrap: wrap; gap: 8px; }
   .medal { display: inline-flex; align-items: center; gap: 7px; padding: 5px 12px 5px 5px; border-radius: 999px; background: var(--bg); border: 1px solid var(--line); font-size: 13px; color: var(--text-2); }
@@ -613,22 +615,22 @@
   .cab .cnt .medal { padding: 0; border: 0; background: none; }
 
   /* players overview */
-  .roster { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
-  .pcard { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; text-decoration: none; color: inherit; min-width: 0; }
-  .pcard:hover { border-color: rgba(184,242,92,.45); color: inherit; }
-  .pcard .top-l { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .roster { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); }
+  .pcard { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 14px 16px; display: flex; align-items: center; gap: 14px; text-decoration: none; color: inherit; min-width: 0; }
+  .pcard:hover { border-color: rgba(184,242,92,.45); background: var(--surface-2); color: inherit; }
   .pcard .avatar { width: 46px; height: 46px; font-size: 16px; background: var(--lime); border-width: 2px; flex: none; }
   .pcard.you .avatar { box-shadow: 0 0 0 2px var(--lime); }
+  .pcard .who { flex: 1; min-width: 0; }
   .pcard .nm { font: 700 18px var(--display); display: flex; align-items: center; min-width: 0; }
   .pcard .nm span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .pcard .ty { color: var(--muted); font-size: 13px; }
-  .pcard .nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-  .pcard .nums div { display: flex; flex-direction: column; }
-  .pcard .nums small { color: var(--muted); font-size: 12px; }
-  .pcard .nums b { font: 700 17px var(--display); }
-  .pcard .foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; color: var(--text-2); min-height: 24px; }
-  .pcard .foot .medal { padding: 0; border: 0; background: none; gap: 4px; }
-  .pcard .foot .medal i { width: 20px; height: 20px; font-size: 11px; }
+  .pcard .ty { color: var(--muted); font-size: 13px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .pcard .ty .medal { padding: 0; border: 0; background: none; gap: 3px; font-size: 12px; }
+  .pcard .ty .medal i { width: 18px; height: 18px; font-size: 10px; }
+  .pcard .lvl { flex: none; display: flex; flex-direction: column; align-items: flex-end; }
+  .pcard .lvl b { font: 700 22px var(--display); letter-spacing: -.02em; line-height: 1.1; }
+  .pcard .lvl small { color: var(--muted); font-size: 12px; }
+  .pcard .chev { flex: none; color: var(--muted); font-size: 20px; margin-left: -4px; }
+  .pcard:hover .chev { color: var(--lime); }
 
   /* new since the last visit */
   .newpill { display: inline-flex; align-items: center; padding: 2px 9px; margin-left: 8px; border-radius: 999px; background: var(--lime); color: var(--bg); font: 700 12px "Inter", sans-serif; letter-spacing: 0; vertical-align: 4px; }
@@ -1806,6 +1808,8 @@ function route() {
 }
 
 /* ---------- player page ---------- */
+const SKILL_TAB = ["Attack", "Hitpoints", "Mining", "Strength", "Agility", "Smithing", "Defence", "Herblore", "Fishing", "Ranged", "Thieving", "Cooking",
+  "Prayer", "Crafting", "Firemaking", "Magic", "Fletching", "Woodcutting", "Runecraft", "Slayer", "Farming", "Construction", "Hunter", "Sailing"];
 // Small line icons for the stat tiles on the player page (own drawings, no game art).
 const KPI_SVG = d => "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'>" + d + "</svg>";
 const KPI_ICON = {
@@ -1859,37 +1863,38 @@ function renderPlayerPage(slug) {
   }
   html += "</div>";
 
-  // left: chart, skills, own timeline. right: trophies, milestones, drops, bosses.
-  const skills = Object.keys(pd(e, slug).lv || {}).filter(n => n !== "Overall");
+  // Two columns: progress on the left (milestones, skills, chart, trophies, timeline), loot on the right
+  // (collection log, pets, best drops, luck, dry streaks, bosses). On phones the left one comes first.
+  // the in-game skills tab: three columns, read row by row, unknown skills at the end
+  const have = Object.keys(pd(e, slug).lv || {}).filter(n => n !== "Overall");
+  const skills = SKILL_TAB.filter(k => have.includes(k)).concat(have.filter(k => !SKILL_TAB.includes(k)));
   const r7 = playerRange(slug, 7);
-  let left = clogCard(slug) + petCard(slug);
-  left += "<article class='card'><div class='ch'><h3>Skills</h3><span class='muted' style='font-size:13px'>" + (r7 ? "Gains over the last " + r7.span + (r7.span === 1 ? " day" : " days") : "Gains show up after a second day") + "</span></div><div class='skills'>" +
+  const skillsCard = "<article class='card'><div class='ch'><h3>Skills</h3><span class='muted' style='font-size:13px'>" + (r7 ? "Gains over the last " + r7.span + (r7.span === 1 ? " day" : " days") : "Gains show up after a second day") + "</span></div><div class='skills'>" +
     skills.map(k => { const l = lv(e, slug, k), x = xp(e, slug, k), g = r7 ? xp(r7.e, slug, k) - xp(r7.s, slug, k) : 0;
       return "<div class='sk' title='" + esc(k + ": " + fmt(x) + " XP") + "'><span>" + topicIcon(k) + esc(k) + "</span><b class='num" + (l >= 99 ? " max" : "") + "'>" + l + "</b><small class='num'>" + short(x) + (g > 0 ? " <span class='gain'>+" + short(g) + "</span>" : "") + "</small></div>"; }).join("") +
-    "</div></article>";
+    "<div class='sk tot'><span>Total level</span><b class='num'>" + fmt(lv(e, slug, "Overall")) + "</b><small class='num'>" + short(xp(e, slug, "Overall")) + " XP</small></div></div></article>";
   const evs = timelineEvents().filter(x => x.p.slug === slug).slice(0, 60);
-  left += "<article class='card'><h3>" + esc(p.name) + "'s timeline</h3>" + (evs.length
+  const tlCard = "<article class='card'><h3>" + esc(p.name) + "'s timeline</h3>" + (evs.length
     ? "<ol class='ptl'>" + evs.map(x => { const t = TL_TYPES[x.type];
         return "<li class='" + (x.big ? "big" : "") + "' style='--c:" + t.c + "'><span class='d'>" + esc(niceDate(x.date)) + "</span><span><span class='k'>" + t.label + "</span>" + x.html.replace(/^./, c => c.toUpperCase()) + "</span></li>"; }).join("") + "</ol>"
     : "<p class='empty-note'>Level-ups, kills and drops show up here from the second day of snapshots.</p>") + "</article>";
 
-  let right = "<article class='card'><h3>Trophy cabinet</h3>";
+  let trophyCard = "<article class='card'><h3>Trophy cabinet</h3>";
   const crowns = BOARDS.filter(b => boardStandings(b, tot, "total").holders.includes(p.name));
-  right += crowns.length || tro.length
+  trophyCard += crowns.length || tro.length
     ? "<div class='medals'>" + crowns.map(b => "<span class='medal' title='Holds the crown right now (all-time)'><i class='g1'>♛</i><span><b>" + esc(b.title) + "</b> · now</span></span>").join("") +
       tro.slice().sort((a, b) => b.month.localeCompare(a.month)).map(o => medal(o)).join("") + "</div>"
     : "<p class='empty-note'>No trophies yet. " + esc(firstTrophyNote()) + "</p>";
-  right += "</article>";
-  right += "<article class='card'><h3>Next milestones</h3>" + pmsHtml(p, e) + "</article>";
-  right += "<article class='card'><h3>Best drops</h3>" + dropsHtml(slug) + "</article>";
-  right += dryCard(slug) + luckCard(slug);
+  trophyCard += "</article>";
   const bosses = Object.entries(pd(e, slug).act || {}).filter(([n, v]) => isBoss(n) && v > 0).sort((a, b) => b[1] - a[1]);
-  right += "<article class='card'><div class='ch'><h3>Bosses and raids</h3><span class='muted' style='font-size:13px'>" + bosses.length + " on the hiscores</span></div>" + (bosses.length
+  const bossCard = "<article class='card'><div class='ch'><h3>Bosses and raids</h3><span class='muted' style='font-size:13px'>" + bosses.length + " on the hiscores</span></div>" + (bosses.length
     ? "<div class='kv' style='max-height:420px;overflow-y:auto'>" + bosses.map(([n, v]) => { const g = r7 ? act(r7.e, slug, n) - act(r7.s, slug, n) : 0;
         return "<div><span>" + topicIcon(n, "sm") + esc(n) + (isRaid(n) ? "<span class='tag'>raid</span>" : "") + "</span><b class='num'>" + fmt(v) + (g > 0 ? " <span class='gain' style='font-weight:600'>+" + fmt(g) + "</span>" : "") + "</b></div>"; }).join("") + "</div>"
     : "<p class='empty-note'>No boss kills on the hiscores yet.</p>") + "</article>";
+  const progCard = "<article class='card'><div class='ch'><h3>Progress</h3>" + metricSelect("pvMetric") + "</div>" + rangeSeg("pvRange") + "<div class='chartbox'><canvas id='pvChart' role='img' aria-label='Progress over time'></canvas></div></article>";
+  const left = "<article class='card'><h3>Next milestones</h3>" + pmsHtml(p, e) + "</article>" + skillsCard + progCard + trophyCard + tlCard;
+  const right = clogCard(slug) + petCard(slug) + "<article class='card'><h3>Best drops</h3>" + dropsHtml(slug) + "</article>" + luckCard(slug) + dryCard(slug) + bossCard;
   html += "<div class='pgrid'><div class='col'>" + left + "</div><div class='col'>" + right + "</div></div>";
-  html += "<article class='card pvprog'><div class='ch'><h3>Progress</h3>" + metricSelect("pvMetric") + "</div>" + rangeSeg("pvRange") + "<div class='chartbox'><canvas id='pvChart' role='img' aria-label='Progress over time'></canvas></div></article>";
   host.innerHTML = html;
   wirePlayer(p);
   const ms0 = $("pvMetric"); setSelect(ms0, prefs.metric || (comp && comp.metric) || "xp");
@@ -2104,7 +2109,8 @@ function luckList(slug) {
   });
   return out.sort((a, b) => b.luck - a.luck || b.ratio - a.ratio);
 }
-const luckColor = l => "hsl(" + Math.round(48 - Math.max(0, l - 0.5) * 30) + " 88% " + Math.round(56 + Math.max(0, l - 0.5) * 16) + "%)";
+// Lucky is good news: from lime (a bit above the rate) to a fresh green (very lucky).
+const luckColor = l => "hsl(" + Math.round(84 + Math.max(0, l - 0.5) * 100) + " 72% " + Math.round(62 - Math.max(0, l - 0.5) * 10) + "%)";
 const luckPct = p => p >= 0.995 ? "99%+" : Math.round(p * 100) + "%";
 function luckRow(d, p) {
   const ic = itemImg(d.item, "sm");
@@ -2117,7 +2123,7 @@ function luckRow(d, p) {
     "<span class='dbar' role='img' aria-label='" + esc("Luckier than " + luckPct(d.luck) + " of players") + "'><i style='width:" + (d.luck * 100).toFixed(1) + "%'></i></span>" +
     (d.more.length ? "<div class='dmore' hidden><small>Same boss, rate and count, so the same numbers:</small>" + d.more.map(n => "<span>" + dryImg(n) + nm(n) + "</span>").join("") + "</div>" : "") + "</div>";
 }
-const LUCK_NOTE = "“3× expected” means three times as many as your kill count would give on average. “Luckier than 88%” means 88% of players with the same kill count would have fewer. Same items and rates as the dry streaks.";
+const LUCK_NOTE = "“3× expected”: three times what your kill count gives on average. “Luckier than 88%”: 88% of players with that kill count have fewer.";
 function luckCard(slug) {
   const list = luckList(slug);
   if (!list) return "";  // the dry streaks card already explains the sync
@@ -2293,11 +2299,9 @@ function renderPlayersPage() {
   const cards = H.players.map(p => {
     const e = lastDay(p.slug), c = trophyCounts(tro[p.slug]);
     const medals = [["g1", "1"], ["g2", "2"], ["g3", "3"], ["gd", "◆"]].filter(([k]) => c[k]).map(([k, t]) => "<span class='medal'><i class='" + k + "'>" + t + "</i>×" + c[k] + "</span>").join("");
-    return "<a class='pcard" + (p.slug === me ? " you" : "") + "' href='#player/" + esc(p.slug) + "'><div class='top-l'><span class='avatar' aria-hidden='true'>" + esc(initials(p.name)) + "</span>" +
-      "<div style='min-width:0'><div class='nm'>" + helm(p.type) + "<span>" + esc(p.name) + "</span>" + syncIcon(p.slug) + "</div><div class='ty'>" + esc(TYPE_LABEL[p.type] || "Main") + (p.slug === me ? " · you" : "") + "</div></div></div>" +
-      (e ? "<div class='nums'><div><small>Total level</small><b class='num'>" + fmt(lv(e, p.slug, "Overall")) + "</b></div><div><small>XP</small><b class='num'>" + short(xp(e, p.slug, "Overall")) + "</b></div>" +
-           "<div><small>Log slots</small><b class='num'>" + fmt(act(e, p.slug, "Collections Logged")) + "</b></div></div>" : "<p class='note'>No hiscores data yet.</p>") +
-      "<div class='foot'><span style='display:flex;gap:8px'>" + (medals || "<span class='muted'>No trophies yet</span>") + "</span><span class='gain' style='font-weight:600'>View ›</span></div></a>";
+    return "<a class='pcard" + (p.slug === me ? " you" : "") + "' href='#player/" + esc(p.slug) + "'><span class='avatar' aria-hidden='true'>" + esc(initials(p.name)) + "</span>" +
+      "<span class='who'><span class='nm'>" + helm(p.type) + "<span>" + esc(p.name) + "</span>" + syncIcon(p.slug) + "</span><span class='ty'>" + esc(TYPE_LABEL[p.type] || "Main") + (p.slug === me ? " · you" : "") + medals + "</span></span>" +
+      (e ? "<span class='lvl'><b class='num'>" + fmt(lv(e, p.slug, "Overall")) + "</b><small>total level</small></span>" : "") + "<span class='chev' aria-hidden='true'>›</span></a>";
   }).join("");
   $("pageIn").innerHTML = backLink + "<div class='head' style='margin:0'><div><h1 style='font-size:clamp(34px,5vw,52px);letter-spacing:-.03em'>Players</h1><p>" + H.players.length + " clan members. Pick one for their page, or put two side by side.</p></div>" +
     "<div style='display:flex;gap:10px;flex-wrap:wrap'><a class='btn slim' href='#compare'>Compare two players</a><a class='btn slim' href='#archive'>Hall of fame</a></div></div><div class='roster'>" + cards + "</div>";
