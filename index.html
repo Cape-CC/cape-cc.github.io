@@ -583,6 +583,23 @@
   .dinfo .got { color: var(--lime); }
   .dryboard .dryinfo { margin: 4px 8px 0; }
   .dry[hidden], .dry .dmore[hidden] { display: none; }
+  .lvseg { padding: 3px; flex-wrap: nowrap; }
+  .lvseg button { min-height: 30px; padding: 0 12px; font-size: 13px; }
+  .lvh { display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  #luck .head { flex-wrap: wrap; gap: 10px; }
+  #luckViewSeg { margin-left: auto; }
+  .dry .dmore .dmiss { opacity: .4; }
+  .blegend { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; margin: 8px 0 2px; }
+  .blegend .a { color: var(--pa); } .blegend .b { color: var(--pb); }
+  .blrow { display: grid; grid-template-columns: 70px minmax(0, 1fr) 70px; gap: 10px; align-items: center; padding: 8px 2px; border-top: 1px solid var(--line); }
+  .blrow:first-child { border-top: 0; }
+  .blrow[hidden] { display: none; }
+  .blrow .mid { display: flex; flex-direction: column; align-items: center; text-align: center; font-size: 14px; font-weight: 600; min-width: 0; }
+  .blrow .mid small { color: var(--muted); font-size: 12px; font-weight: 400; }
+  .blrow .bl { display: flex; flex-direction: column; }
+  .blrow .bl.b { align-items: flex-end; text-align: right; }
+  .blrow .bl b { color: var(--dc); font-variant-numeric: tabular-nums; }
+  .blrow .bl small { color: var(--muted); font-size: 12px; }
   .drypair { display: grid; grid-template-columns: 1fr; gap: 16px; align-items: start; }
   @media (min-width: 1000px) { .drypair { grid-template-columns: 1fr 1fr; } }
   .drypair > [hidden] { display: none; }
@@ -913,7 +930,7 @@
 
   <section id="luck" aria-labelledby="luckTitle" hidden>
     <div class="head"><div><h2 id="luckTitle" class="tip" title="Who is still waiting for a drop, and who got it early">Luck</h2></div>
-      <div class="seg luckseg" role="group" aria-label="Show" id="luckSeg"><button type="button" data-l="dry" aria-pressed="true">Driest</button><button type="button" data-l="luck" aria-pressed="false">Luckiest</button></div></div>
+      <div class="seg luckseg" role="group" aria-label="Show" id="luckSeg"><button type="button" data-l="dry" aria-pressed="true">Driest</button><button type="button" data-l="luck" aria-pressed="false">Luckiest</button></div><span id="luckViewSeg"></span></div>
     <div class="drypair" data-show="dry"><article class="card dryboard" id="dryBoard" aria-label="Driest of the clan" hidden></article><article class="card dryboard" id="luckBoard" aria-label="Luckiest of the clan" hidden></article></div>
   </section>
 
@@ -2093,7 +2110,7 @@ function renderPlayerPage(slug) {
     : "<p class='empty-note'>No boss kills on the hiscores yet.</p>") + "</article>";
   const progCard = "<article class='card'><div class='ch'><h3>Progress</h3>" + metricSelect("pvMetric") + "</div>" + rangeSeg("pvRange") + "<div class='chartbox'><canvas id='pvChart' role='img' aria-label='Progress over time'></canvas></div></article>";
   const left = petCard(slug) + "<article class='card'><h3>Next milestones</h3>" + pmsHtml(p, e) + "</article>" + clogCard(slug) + progCard + bossCard + tlCard;
-  const right = trophyCard + "<article class='card'><h3>Best drops</h3>" + dropsHtml(slug) + "</article>" + luckCard(slug) + dryCard(slug) + skillsCard;
+  const right = trophyCard + "<article class='card'><h3>Best drops</h3>" + dropsHtml(slug) + "</article>" + luckPart("luck", slug) + luckPart("dry", slug) + skillsCard;
   html += "<div class='pgrid'><div class='col'>" + left + "</div><div class='col'>" + right + "</div></div>";
   host.innerHTML = html;
   wirePlayer(p);
@@ -2318,11 +2335,12 @@ function clanTop(rows) {
 function renderDryBoard() {
   const host = $("dryBoard"); if (!host) return;
   const all = [], off = [];
-  H.players.forEach(p => { const l = dryList(p.slug); if (l) l.forEach(d => all.push({ d, p })); else off.push(p.name); });
-  all.sort((a, b) => b.d.x - a.d.x);
+  const boss = luckView() === "boss";
+  H.players.forEach(p => { const l = boss ? bossDryList(p.slug) : dryList(p.slug); if (l) l.forEach(d => all.push({ d, p })); else off.push(p.name); });
+  all.sort(boss ? (a, b) => b.d.pct - a.d.pct || b.d.lam - a.d.lam : (a, b) => b.d.x - a.d.x);
   host.hidden = !all.length && !Object.keys(H.clogs || {}).length;
-  host.innerHTML = "<div class='card-top'><div><h3 class='tip' title='Uniques still missing, against the kill count'>Driest of " + esc(H.clan || "Cape CC") + "</h3></div></div>" +
-    (all.length ? clanTop(all.map(x => dryRow(x.d, x.p))) : "<p class='empty-note'>No dry streaks yet.</p>") +
+  host.innerHTML = "<div class='card-top'><div><h3 class='tip' title='Uniques still missing (or per boss: fewer uniques than expected), against the kill count'>Driest of " + esc(H.clan || "Cape CC") + "</h3></div></div>" +
+    (all.length ? clanTop(all.map(x => (boss ? bossRow : dryRow)(x.d, x.p))) : "<p class='empty-note'>No dry streaks yet.</p>") +
     dryInfo(null, off.length ? "Not counted (no recent TempleOSRS sync): " + esc(listText(off)) + "." : "");
 }
 // Timeline: a tracked unique that finally dropped, with the kill count of that day.
@@ -2382,7 +2400,8 @@ function luckCard(slug) {
 function renderLuckBoard() {
   const host = $("luckBoard"); if (!host) return;
   const all = [];
-  H.players.forEach(p => { const l = luckList(p.slug); if (l) l.forEach(d => all.push({ d, p })); });
+  const boss = luckView() === "boss";
+  H.players.forEach(p => { const l = boss ? bossLuckList(p.slug) : luckList(p.slug); if (l) l.forEach(d => all.push({ d, p })); });
   all.sort((a, b) => b.d.luck - a.d.luck || b.d.ratio - a.d.ratio);
   host.hidden = $("dryBoard").hidden;
   $("luck").hidden = host.hidden;
@@ -2390,8 +2409,9 @@ function renderLuckBoard() {
     $("luckSeg").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
     document.querySelector("#luck .drypair").dataset.show = b.dataset.l;
   });
-  host.innerHTML = "<div class='card-top'><div><h3 class='tip' title='Uniques above the rate, against the kill count'>Luckiest of " + esc(H.clan || "Cape CC") + "</h3></div></div>" +
-    (all.length ? clanTop(all.map(x => luckRow(x.d, x.p))) : "<p class='empty-note'>No lucky drops yet.</p>");
+  host.innerHTML = "<div class='card-top'><div><h3 class='tip' title='Uniques above the rate (or per boss: more uniques than expected), against the kill count'>Luckiest of " + esc(H.clan || "Cape CC") + "</h3></div></div>" +
+    (all.length ? clanTop(all.map(x => (boss ? bossRow : luckRow)(x.d, x.p))) : "<p class='empty-note'>No lucky drops yet.</p>");
+  $("luckViewSeg").innerHTML = lvSeg();
 }
 // Timeline: a tracked unique that dropped very early, at most a tenth of the rate (only 1 in 10 players gets it that fast).
 function luckEvents(add) {
@@ -2418,6 +2438,89 @@ function dryCompare(A, B) {
     "<p style='margin:0 0 6px;color:var(--text-2)'><b style='color:var(--text)'>" + esc(win.name) + "</b> is the driest of the two.</p>" +
     "<div class='drys'>" + [[ta, A], [tb, B]].filter(x => x[0]).map(([d, P]) => dryRow(d, P)).join("") + "</div></article>";
 }
+
+/* ---------- luck per boss (owner's request, December 2026): all tracked uniques of one boss together ---------- */
+// Items | Bosses switch on every luck part (clan boards, player cards, compare), kept in prefs.luckView.
+const luckView = () => prefs.luckView === "boss" ? "boss" : "item";
+const lvSeg = () => "<div class='seg lvseg' role='group' aria-label='Count per'><button type='button' data-lv='item' aria-pressed='" + (luckView() === "item") + "'>Items</button><button type='button' data-lv='boss' aria-pressed='" + (luckView() === "boss") + "'>Bosses</button></div>";
+// For each tracked boss the player killed: expected uniques (lam = kc / rate over all its uniques) against what they got (n).
+// An item two bosses drop (Virtus) counts, count and expectation, at the boss where the player expects most of it.
+// drier = P(more than n drops), luckier = P(fewer than n), the same measures as the item rows.
+function bossLuck(slug) {
+  const day = dryDay(slug); if (!day) return null;
+  const counts = {};
+  Object.entries(H.clogs[slug].items).forEach(([id, v]) => { const k = dryKey(itemName(id)); counts[k] = Math.max(counts[k] || 0, v && v[0] || 0); });
+  Object.entries(DRY_ANY).forEach(([k, parts]) => { counts[k] = parts.reduce((n, x) => n + (counts[x] || 0), 0); });
+  const by = {};
+  DRY_TABLE.forEach(t => { const kc = t[1].reduce((s, n) => s + (act(day, slug, n) || 0), 0);
+    if (kc > 0) by[t[0]] = { boss: t[0], icon: t[1].find(n => act(day, slug, n) > 0), kc, lam: 0, n: 0, items: [], est: isRaidTable(t) }; });
+  Object.keys(DRY_ITEMS).forEach(k => { const d = dryness(day, slug, k); if (!d || !by[d.boss]) return;
+    const b = by[d.boss], c = counts[k] || 0; b.lam += d.x; b.n += c; b.items.push([d.item, c]); });
+  return Object.values(by).filter(b => b.lam > 0).map(b => {
+    const pLess = 1 - atLeast(b.n, b.lam), pMore = atLeast(b.n + 1, b.lam);
+    return Object.assign(b, { ratio: b.n / b.lam, luck: pLess, pct: pMore, dry: b.n < b.lam });
+  });
+}
+const bossDryList = slug => { const l = bossLuck(slug); return l && l.filter(b => b.dry).sort((a, b) => b.pct - a.pct || b.lam - a.lam); };
+const bossLuckList = slug => { const l = bossLuck(slug); return l && l.filter(b => !b.dry).sort((a, b) => b.luck - a.luck || b.ratio - a.ratio); };
+const ratioTxt = r => (r >= 10 ? Math.round(r) : r < 0.05 ? "0" : r.toFixed(1)) + "×";
+function bossRow(b, p) {
+  const col = b.dry ? dryColor(0.5 + b.pct * 2.5) : luckColor(b.luck), pc = b.dry ? b.pct : b.luck;
+  const what = b.dry ? "drier than " + dryPct(b.pct) : "luckier than " + luckPct(b.luck);
+  const got = b.items.filter(x => x[1] > 0).length;
+  return "<div class='dry" + (b.dry ? "" : " luck") + "' style='--dc:" + col + "'><span class='dn'>" + topicIcon(b.icon, "sm") + "<span><b><span class='dtxt'>" + esc(b.boss) + "</span> <button type='button' class='linkbtn drymore' aria-expanded='false'>items</button></b>" +
+    "<small>" + (p ? nameLink(p) + " · " : "") + fmt(b.kc) + " kc" + (b.est ? " · estimate" : "") + "</small></span></span>" +
+    "<span class='dv num'><b title='" + esc(ratioTxt(b.ratio) + " the expected uniques") + "'>" + fmt(b.n) + " of " + (b.lam < 0.1 ? "<0.1" : b.lam.toFixed(1)) + " expected</b><small>" + what + "</small></span>" +
+    "<span class='dbar' role='img' aria-label='" + esc(what[0].toUpperCase() + what.slice(1) + " of players") + "'><i style='width:" + (pc * 100).toFixed(1) + "%'></i></span>" +
+    "<div class='dmore' hidden><small>" + got + " of " + b.items.length + " uniques in the log:</small>" +
+    b.items.slice().sort((x, y) => y[1] - x[1]).map(([n, c]) => "<span" + (c ? "" : " class='dmiss'") + ">" + dryImg(n) + (c > 1 ? "<span class='dcnt'>" + c + "×</span>" : "") + esc(n) + "</span>").join("") + "</div></div>";
+}
+const BOSS_NOTE = "Per boss, every tracked unique counts together: “3 of 6.0 expected” means 3 uniques where your kill count gives 6 on average. “Drier than 80%”: 80% of players with that kill count have more; “luckier than 80%”: 80% have fewer. Items two bosses drop (Virtus) count at the boss you killed most.";
+function bossCard(slug, dry) {
+  const list = dry ? bossDryList(slug) : bossLuckList(slug);
+  if (!list) return dry ? dryCard(slug) : "";
+  const rows = list.map((b, i) => i < 3 ? bossRow(b) : bossRow(b).replace(/^<div class='dry/, "<div hidden class='dry dextra"));
+  return "<article class='card' data-lk='" + (dry ? "dry" : "luck") + "' data-s='" + esc(slug) + "'><div class='ch'><h3>" + (dry ? "Dry streaks" : "Lucky drops") + "</h3>" + lvSeg() + "</div>" +
+    (list.length ? "<div class='drys'>" + rows.join("") + "</div>" : "<p class='empty-note'>" + (dry ? "No boss below the rate. Nice." : "No boss above the rate yet. The luck will come.") + "</p>") +
+    "<div class='dextra' hidden><p class='note' style='margin-top:10px'>" + esc(BOSS_NOTE) + "</p>" + (dry ? dryInfo(slug) : "") + "</div>" + showAll(list.length) + "</article>";
+}
+// Compare per boss: every tracked boss both killed, with both players' luck side by side.
+function bossCompare(A, B) {
+  const la = bossLuck(A.slug), lb = bossLuck(B.slug);
+  const head = "<div class='ch'><h3>Luck per boss</h3>" + lvSeg() + "</div>";
+  const wrap = h => "<article class='card' data-lk='cmp' data-s='" + esc(A.slug + "/" + B.slug) + "'>" + head + h + "</article>";
+  if (!la || !lb) return wrap("<p class='empty-note'>Needs a recent TempleOSRS sync from both. " + esc(listText([A, B].filter(P => !bossLuck(P.slug)).map(P => P.name))) + " can't be counted yet.</p>");
+  const mb = Object.fromEntries(lb.map(b => [b.boss, b]));
+  const rows = la.filter(b => mb[b.boss]).map(a => [a, mb[a.boss]]).sort((x, y) => (y[0].lam + y[1].lam) - (x[0].lam + x[1].lam));
+  if (!rows.length) return wrap("<p class='empty-note'>No tracked bosses they both killed.</p>");
+  const sum = (i, f) => rows.reduce((s, r) => s + r[i][f], 0), ra = sum(0, "n") / sum(0, "lam"), rb = sum(1, "n") / sum(1, "lam");
+  const cell = (b, side) => { const col = b.dry ? dryColor(0.5 + b.pct * 2.5) : luckColor(b.luck);
+    return "<span class='bl " + side + "' style='--dc:" + col + "'><b>" + ratioTxt(b.ratio) + "</b><small>" + fmt(b.n) + " of " + (b.lam < 0.1 ? "<0.1" : b.lam.toFixed(1)) + "</small></span>"; };
+  const html = rows.map(([a, b], i) => "<div class='blrow" + (i >= 5 ? " dextra' hidden" : "'") + ">" + cell(a, "a") + "<span class='mid'>" + topicIcon(a.icon, "xs") + esc(a.boss) + "<small>" + fmt(a.kc) + " vs " + fmt(b.kc) + " kc</small></span>" + cell(b, "b") + "</div>").join("");
+  const win = ra === rb ? null : ra > rb ? A : B;
+  const more = rows.length > 5 ? "<p class='bfoot' style='margin-top:6px'><button type='button' class='linkbtn dryall' aria-expanded='false' data-label='Show all " + rows.length + " bosses'>Show all " + rows.length + " bosses</button></p>" : "";
+  return wrap("<p style='margin:0 0 6px;color:var(--text-2)'>" + (win ? "<b style='color:var(--text)'>" + esc(win.name) + "</b> is the luckier of the two: " : "Equally lucky: ") +
+    ratioTxt(ra) + " vs " + ratioTxt(rb) + " the expected uniques on " + rows.length + " shared bosses.</p>" +
+    "<div class='blegend'><span class='a'>" + esc(A.name) + "</span><span class='b'>" + esc(B.name) + "</span></div><div class='bls'>" + html + "</div>" + more +
+    "<p class='note dextra' hidden style='margin-top:10px'>" + esc(BOSS_NOTE) + "</p>");
+}
+// Item view of the cards with the switch in their header (same cards as before, plus the switch).
+const withSeg = (html, kind, s) => html.replace(/^<article class='card'>/, "<article class='card' data-lk='" + kind + "' data-s='" + esc(s) + "'>")
+  .replace(/^(<article[^>]*>)<h3>([^<]*)<\/h3>/, "$1<div class='ch'><h3>$2</h3>" + lvSeg() + "</div>")
+  .replace(/(<div class='ch'><h3>[^<]*<\/h3>)(<span class='muted'[^>]*>[^<]*<\/span>)<\/div>/, "$1<span class='lvh'>$2" + lvSeg() + "</span></div>");
+const luckPart = (kind, s) => {
+  if (kind === "cmp") { const [a, b] = s.split("/"), A = H.players.find(p => p.slug === a), B = H.players.find(p => p.slug === b);
+    return luckView() === "boss" ? bossCompare(A, B) : withSeg(dryCompare(A, B), "cmp", s); }
+  if (luckView() === "boss") return bossCard(s, kind === "dry");
+  const h = kind === "dry" ? dryCard(s) : luckCard(s);
+  return h ? withSeg(h, kind, s) : "";
+};
+document.addEventListener("click", ev => {
+  const b = ev.target.closest(".lvseg button"); if (!b || b.getAttribute("aria-pressed") === "true") return;
+  prefs.luckView = b.dataset.lv; savePrefs();
+  document.querySelectorAll("[data-lk]").forEach(c => { const t = document.createElement("div"); t.innerHTML = luckPart(c.dataset.lk, c.dataset.s); c.replaceWith(...t.childNodes); });
+  if ($("dryBoard")) { renderDryBoard(); renderLuckBoard(); }
+});
 
 /* ---------- compare page ---------- */
 function renderComparePage(a, b) {
@@ -2480,7 +2583,7 @@ function renderComparePage(a, b) {
     "<div class='cmp-pick'>" + side(A, "a", score.a, cabinet(A)) + "<div class='cmp-mid'><span class='vs-badge'>VS</span><button type='button' id='cmpSwap' title='Swap' aria-label='Swap players'>⇄</button></div>" + side(B, "b", score.b, cabinet(B)) + "</div>";
   html += "<div class='stats cstats2'>" + over + "</div>";
   const skillsCard = "<article class='card'><div class='ch'><h3 class='tip' title='" + esc(A.name + " leads " + skWins.a + ", " + B.name + " leads " + skWins.b) + "'>Skills</h3></div><div class='skills'>" + skillRows + "</div></article>";
-  const left = petCmp + dryCompare(A, B) + "<article class='card'><div class='ch'><h3>Bosses and raids</h3><span class='muted' style='font-size:13px'>" + bn.length + " bosses</span></div>" + (bn.length ? "<div>" + bossRows + "</div>" : "<p class='empty-note'>No boss kills yet.</p>") + "</article>";
+  const left = petCmp + luckPart("cmp", A.slug + "/" + B.slug) + "<article class='card'><div class='ch'><h3>Bosses and raids</h3><span class='muted' style='font-size:13px'>" + bn.length + " bosses</span></div>" + (bn.length ? "<div>" + bossRows + "</div>" : "<p class='empty-note'>No boss kills yet.</p>") + "</article>";
   const cla = (H.clogs || {})[A.slug], clb = (H.clogs || {})[B.slug], clAll = clogAllHtml(A, B);
   const clogCmp = clAll ? "<article class='card'><div class='ch'><h3>Collection log</h3><span class='muted' style='font-size:13px'>" + (cla ? fmt(cla.total) : "–") + " vs " + (clb ? fmt(clb.total) : "–") + " slots</span></div>" + clAll + "</article>" : "";
   const chartCard = "<article class='card'><div class='ch'><h3>Over time</h3>" + metricSelect("cmpMetric") + "</div>" + rangeSeg("cmpRange") + "<div class='chartbox'><canvas id='cmpChart' role='img' aria-label='Both players over time'></canvas></div></article>";
