@@ -1,4 +1,5 @@
 [
+  { "date": "2026-12-06", "text": "On the Players page each member now has the picture of the boss they killed most.", "pr": 54 },
   { "date": "2026-12-06", "text": "The compare page now looks like the player pages, with stat tiles, both players' pets and skills in the in-game order.", "pr": 53 },
   { "date": "2026-12-06", "text": "Player pages have a tidier two-column layout, skills follow the in-game order, and lucky drops are now green.", "pr": 52 },
   { "date": "2026-12-06", "text": "The Players page is calmer: one row per member with their total level.", "pr": 52 },
