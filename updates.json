@@ -1,4 +1,5 @@
 [
+  { "date": "2026-12-06", "text": "The collection log now shows bosses, raids, clues, minigames and other as groups with their counts, including kill counts per boss, and on the compare page the chart follows the skill or boss you click.", "pr": 66 },
   { "date": "2026-12-06", "text": "The timeline now shows every drop worth 250K or more, also extra copies, in a shorter line with its value and drop rate; the rarest and most valuable drop lists can count more than one drop per player and fold out to a top 25.", "pr": 67 },
   { "date": "2026-12-06", "text": "Player pages and the compare page have a View all button for the collection log, with every item grouped into clues, minigames and other.", "pr": 64 },
   { "date": "2026-12-06", "text": "The competition podium shows each player's boss picture again, so you can spot who is where.", "pr": 60 },
