@@ -65,7 +65,7 @@
   .chip.lime[aria-pressed="true"] { background: rgba(184,242,92,.14); border-color: var(--lime); color: var(--lime); }
 
   /* hero + competition */
-  .hero { position: relative; margin-top: -69px; padding: 120px 0 48px;
+  .hero { position: relative; margin-top: -69px; padding: 120px 0 36px;
           background: linear-gradient(180deg, rgba(6,24,27,.3) 0%, rgba(6,24,27,.6) 55%, var(--bg) 100%), url("assets/hydra-banner.jpg") center 30% / cover no-repeat; }
   .hero .wrap { display: flex; flex-direction: column; gap: 28px; }
   .pill { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 999px; background: rgba(6,24,27,.72);
@@ -143,10 +143,10 @@
   .seg button[aria-pressed="true"] { background: var(--lime); color: var(--bg); font-weight: 700; }
 
   /* sections */
-  main { padding: 24px 0 64px; display: flex; flex-direction: column; gap: 64px; }
-  .head { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; justify-content: space-between; margin-bottom: 20px; }
-  .head h2 { font-size: 36px; letter-spacing: -.03em; }
-  .head p { margin: 6px 0 0; color: var(--muted); }
+  main { padding: 24px 0 56px; display: flex; flex-direction: column; gap: 44px; }
+  .head { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: flex-end; justify-content: space-between; margin-bottom: 14px; }
+  .head h2 { font-size: 26px; letter-spacing: -.02em; }
+  .head p { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
   .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); }
   .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
   .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
@@ -384,7 +384,7 @@
     .row { grid-template-columns: 26px minmax(0, 1fr) 48px auto 12px; gap: 8px; }
     .p1 .block { height: 120px; } .p2 .block { height: 92px; } .p3 .block { height: 70px; }
     .p1 .avatar { width: 64px; height: 64px; } .p2 .avatar { width: 54px; height: 54px; } .p3 .avatar { width: 48px; height: 48px; }
-    .head h2 { font-size: 30px; }
+    .head h2 { font-size: 24px; }
   }
 
   /* names link to player pages */
@@ -490,7 +490,7 @@
   .dinfo .got { color: var(--lime); }
   .dryboard .dryinfo { margin: 4px 8px 0; }
   .dry[hidden], .dry .dmore[hidden] { display: none; }
-  .drypair { display: grid; grid-template-columns: 1fr; gap: 16px; margin-top: 16px; align-items: start; }
+  .drypair { display: grid; grid-template-columns: 1fr; gap: 16px; align-items: start; }
   @media (min-width: 1000px) { .drypair { grid-template-columns: 1fr 1fr; } }
   .drypair > [hidden] { display: none; }
   .dry.luck .dbar i { background: linear-gradient(90deg, hsl(48 60% 40%), var(--dc)); }
@@ -605,7 +605,7 @@
   /* mobile tab bar */
   .tabbar { display: none; }
   @media (max-width: 900px) {
-    .tabbar { display: grid; grid-template-columns: repeat(4, 1fr); position: fixed; z-index: 40; left: 0; right: 0; bottom: 0; padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+    .tabbar { display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; z-index: 40; left: 0; right: 0; bottom: 0; padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
               background: rgba(6,24,27,.94); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-top: 1px solid rgba(255,255,255,.08); }
     .tabbar a { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 4px; border-radius: 14px; color: var(--muted); text-decoration: none; font-size: 12px; font-weight: 600; min-height: 52px; justify-content: center; }
     .tabbar a svg { width: 22px; height: 22px; }
@@ -640,6 +640,33 @@
   .cele b { color: var(--gold); }
   .cele .x { background: none; border: 0; color: var(--muted); font-size: 16px; cursor: pointer; padding: 2px 4px; }
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .chev { transition: none; } .ev.new { animation: none; } .cele { transition: none; } }
+  /* calmer home page (December 2026): rivalry line, Luck section, compact Drop of the month, latest line */
+  .rivline { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; margin-top: 12px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); font-size: 14px; color: var(--text-2); }
+  .rivline[hidden], .latest[hidden], #luck[hidden] { display: none; }
+  .rivline b { color: var(--text); }
+  .rivline .k, .latest .k { font: 600 12px var(--display); letter-spacing: .08em; text-transform: uppercase; color: var(--lime); flex: none; }
+  .rivline .rt { flex: 1 1 260px; min-width: 0; }
+  .rivline .btn { min-height: 32px; font-size: 13px; padding: 0 12px; flex: none; }
+  .luckseg { display: none; }
+  .luckseg button { min-height: 36px; padding: 0 16px; font-size: 14px; }
+  .dotm.quiet { gap: 8px; }
+  .dotm.quiet .none { border: 0; padding: 0; color: var(--text-2); }
+  .latest { display: none; }
+  @media (max-width: 900px) {
+    .top .nav { display: none; }
+    body:not(.tlview) #timeline { display: none; }
+    body.tlview .hero, body.tlview main { display: none; }
+    body.tlview .tl { margin-top: 16px; }
+    .latest { display: flex; align-items: baseline; gap: 10px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); font-size: 14px; color: var(--text-2); }
+    .latest .lt { flex: 1; min-width: 0; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+    .latest b { color: var(--text); font-weight: 600; }
+    .latest > a { flex: none; color: var(--lime); font-weight: 600; text-decoration: none; }
+    .luckseg { display: inline-flex; }
+    .drypair[data-show="dry"] #luckBoard, .drypair[data-show="luck"] #dryBoard { display: none; }
+    #periodSeg { flex-wrap: nowrap; }
+    #periodSeg button { padding: 0 12px; min-height: 38px; font-size: 14px; }
+    .tabbar a { font-size: 11px; white-space: nowrap; }
+  }
 </style>
 </head>
 <body>
@@ -647,13 +674,10 @@
   <div class="wrap">
     <a class="brand" href="#"><span class="mark" aria-hidden="true">CC</span><b id="clanName">Cape CC</b></a>
     <nav class="nav" aria-label="Sections">
-      <a href="#comp" class="on">Competition</a><a href="#timeline" class="tl-link">Timeline<span class="newpill" id="navNew" hidden></span></a><a href="#milestones">Coming up</a><a href="#boards">Leaderboards</a><a href="#insights">Insights</a><a href="#prog">Progress</a><a href="#players" class="sublink">Players</a><a href="#compare" class="sublink">Compare</a><a href="#archive" class="sublink">Archive</a>
+      <a href="#" data-tab="home" class="on">Home</a><a href="#timeline" data-tab="timeline" class="tl-link">Timeline<span class="newpill" id="navNew" hidden></span></a><a href="#players" data-tab="players">Players</a><a href="#compare" data-tab="compare">Compare</a><a href="#archive" data-tab="archive">Hall of fame</a>
     </nav>
     <div class="me-wrap">
       <label class="me">I am <select id="meSel"><option value="">Nobody</option></select></label>
-      <button class="gear" id="fbBtn" type="button" title="Send feedback" aria-label="Send feedback" hidden>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 11h7M8.5 14h4"/></svg>
-      </button>
       <button class="gear" id="prefsBtn" type="button" aria-expanded="false" aria-controls="prefs" title="My settings" aria-label="My settings">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
       </button>
@@ -693,9 +717,9 @@
   <button type="button" class="btn slim tl-more" id="tlMore" hidden>Show more</button>
 </aside>
 <main>
-  <section class="corner" id="corner" aria-labelledby="cornerTitle" hidden></section>
+  <div class="latest" id="latest" hidden></div>
 
-  <section class="msec" id="milestones" aria-labelledby="msTitle" hidden></section>
+  <section class="corner" id="corner" aria-labelledby="cornerTitle" hidden></section>
 
   <section id="boards" aria-labelledby="boardsTitle">
     <div class="head">
@@ -703,18 +727,18 @@
       <div class="seg" role="group" aria-label="Period" id="periodSeg"></div>
     </div>
     <div class="boards" id="boardGrid"></div>
-    <div class="drypair"><article class="card dryboard" id="dryBoard" aria-label="Driest of the clan" hidden></article><article class="card dryboard" id="luckBoard" aria-label="Luckiest of the clan" hidden></article></div>
+    <div class="rivline" id="rivalry" hidden></div>
   </section>
 
-  <section id="insights" aria-labelledby="insTitle">
-    <div class="head"><div><h2 id="insTitle">Clan insights</h2><p>Worked out from the hourly snapshots.</p></div></div>
-    <div class="grid" id="insGrid"></div>
-  </section>
+  <section class="msec" id="milestones" aria-labelledby="msTitle" hidden></section>
 
   <section class="prog" id="prog" aria-labelledby="progTitle" hidden></section>
 
-
-  <section id="setup" aria-label="Competition setup"></section>
+  <section id="luck" aria-labelledby="luckTitle" hidden>
+    <div class="head"><div><h2 id="luckTitle">Luck</h2><p>Who is still waiting for a drop, and who got it early.</p></div>
+      <div class="seg luckseg" role="group" aria-label="Show" id="luckSeg"><button type="button" data-l="dry" aria-pressed="true">Driest</button><button type="button" data-l="luck" aria-pressed="false">Luckiest</button></div></div>
+    <div class="drypair" data-show="dry"><article class="card dryboard" id="dryBoard" aria-label="Driest of the clan" hidden></article><article class="card dryboard" id="luckBoard" aria-label="Luckiest of the clan" hidden></article></div>
+  </section>
 </main>
 </div>
 
@@ -738,6 +762,7 @@
   <a href="#timeline" data-tab="timeline"><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><circle cx='12' cy='12' r='9'/><path d='M12 7v5l3 2'/></svg>Timeline<span class="nb" id="tabNew" hidden></span></a>
   <a href="#players" data-tab="players"><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><circle cx='9' cy='8' r='3.5'/><path d='M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5'/><path d='M16 4.8a3.5 3.5 0 0 1 0 6.4M18.5 14.8c1.6.8 2.6 2.6 3 5.2'/></svg>Players</a>
   <a href="#compare" data-tab="compare"><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M7 4v16M17 4v16'/><path d='M3 8l4-4 4 4M13 16l4 4 4-4'/></svg>Compare</a>
+  <a href="#archive" data-tab="archive"><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z'/><path d='M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3'/></svg>Hall of fame</a>
 </nav>
 
 <footer>
@@ -1065,7 +1090,7 @@ async function renderCompetition() {
     renderCorner();
     pill.classList.add("off"); pillText.textContent = "No competition this month";
     $("compTitle").textContent = (H && H.clan) || "Cape CC";
-    $("compLead").textContent = "Set one up below, under Competition setup.";
+    $("compLead").innerHTML = "Set one up in the <a href='#archive'>Hall of fame</a>, under Competition setup.";
     document.querySelector(".standing").hidden = true;  // no podium; Drop of the month can still show
     renderSetup(); return;
   }
@@ -1103,7 +1128,7 @@ async function renderCompetition() {
       "<span class='ini' aria-hidden='true'>" + esc(initials(x.p.name)) + "</span><span class='who'>" + nameLink(x.p) + "</span><b class='num'>+" + short(x.v) + "</b></div>").join("") + "</div>";
     if (onPodium.size) rest += "<p class='small'>Counted from " + esc(niceDate(base.date < w.start ? w.start : addDays(base.date, 1))) + " to " + esc(niceDate(fin.date)) + ".</p>";
   }
-  rest += "<div class='actions'><a class='btn primary slim' href='" + (me ? "#player/" + esc(me) : "#players") + "'>Follow my progress</a><a class='btn slim' href='#setup'>Next month</a></div>";
+  rest += "<div class='actions'><a class='btn primary slim' href='" + (me ? "#player/" + esc(me) : "#players") + "'>Follow my progress</a><a class='btn slim' href='#archive'>Next month</a></div>";
   $("rest").innerHTML = rest;
   renderSetup(c);
   renderCorner();
@@ -1198,14 +1223,15 @@ function setupFeedback() {
   const dlg = $("fb"), form = $("fbForm");
   if (!dlg.showModal) return;
   let kind = "Idea";
-  $("fbBtn").hidden = false; $("fbFoot").hidden = false;
+  $("fbFoot").hidden = false; document.body.classList.add("has-fb");
   const open = () => {
     form.hidden = false; $("fbIntro").textContent = "Ideas, bugs, wishes: everything helps. No account needed.";
     $("fbSend").disabled = false; $("fbText").disabled = false;
     if (!$("fbName").value && me) { const p = H && H.players.find(x => x.slug === me); if (p) $("fbName").value = p.name; }
     dlg.showModal(); $("fbText").focus();
   };
-  $("fbBtn").addEventListener("click", open); $("fbLink").addEventListener("click", open);
+  $("fbLink").addEventListener("click", open);
+  document.addEventListener("click", ev => { if (ev.target.closest("[data-feedback]")) { ev.preventDefault(); open(); } });
   $("fbClose").addEventListener("click", () => dlg.close());
   dlg.addEventListener("click", ev => { if (ev.target === dlg) dlg.close(); });
   $("fbKind").querySelectorAll("[data-k]").forEach(b => b.addEventListener("click", () => {
@@ -1293,6 +1319,7 @@ function renderSetup() {
   if (!H || !H.days.length) return;
   const d = new Date(); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() + 1);
   const next = d.toISOString().slice(0, 7);
+  if (!$("setup")) return;
   $("setup").innerHTML = "<details class='setup'><summary>Competition setup: plan next month</summary>" +
     "<div class='form'><label>Name<input id='cName' value='" + esc(MONTHS[d.getUTCMonth()]) + " competition'></label>" +
     "<label>What counts<select id='cMetric'>" + metricOptions() + "</select></label>" +
@@ -1385,75 +1412,14 @@ function recentAchievements() {
   }
   return out.reverse().slice(0, 4);
 }
-function pulse() {
-  const days = H.days.slice(-15), bars = [];
-  for (let i = 1; i < days.length; i++) {
-    const a = days[i - 1], b = days[i];
-    const g = H.players.reduce((s, p) => s + (hasData(a, p.slug) && hasData(b, p.slug) ? Math.max(0, xp(b, p.slug, "Overall") - xp(a, p.slug, "Overall")) : 0), 0);
-    bars.push({ date: b.date, g });
-  }
-  const week = pickRange(7), e = week.e;
-  const gains = H.players.map(p => ({ p, g: week.span && hasData(week.s, p.slug) && hasData(e, p.slug) ? xp(e, p.slug, "Overall") - xp(week.s, p.slug, "Overall") : 0 }));
-  const weekTotal = gains.reduce((s, x) => s + Math.max(0, x.g), 0);
-  const active = gains.filter(x => x.g > 0).length;
-  const skillSum = {};
-  if (week.span) H.players.forEach(p => {
-    if (!hasData(week.s, p.slug) || !hasData(e, p.slug)) return;
-    Object.keys(pd(e, p.slug).xp || {}).forEach(s => { if (s !== "Overall") skillSum[s] = (skillSum[s] || 0) + Math.max(0, xp(e, p.slug, s) - xp(week.s, p.slug, s)); });
-  });
-  const topSkill = Object.entries(skillSum).sort((a, b) => b[1] - a[1])[0];
-  // On fire: this week's xp compared to the player's own average week over the 30 days before
-  let fire = null;
-  const month = pickRange(37);
-  if (month.span >= 14) {
-    H.players.forEach(p => {
-      const s = H.days.slice(month.sIdx, week.sIdx + 1).filter(d => hasData(d, p.slug));
-      if (s.length < 2 || !hasData(week.s, p.slug)) return;
-      const span = daysBetween(s[0].date, week.s.date);
-      if (span < 7) return;
-      const avgWeek = (xp(week.s, p.slug, "Overall") - xp(s[0], p.slug, "Overall")) / span * 7;
-      const now = gains.find(x => x.p === p).g;
-      if (avgWeek > 0 && now > 0 && (!fire || now / avgWeek > fire.ratio)) fire = { p, ratio: now / avgWeek };
-    });
-    if (fire && fire.ratio < 1.3) fire = null;
-  }
-  const best = gains.filter(x => x.g > 0).sort((a, b) => b.g - a.g)[0];
-  return { bars, weekTotal, active, members: H.players.length, topSkill, fire, best, span: week.span };
-}
-function renderInsights() {
-  const host = $("insGrid");
-  const rv = rivalries(), main = rv[0];
-  let html = "<article class='card'><span class='kicker'>Rivalry watch</span>";
-  if (main) {
-    const share = main.a.v / (main.a.v + main.b.v) * 100;
-    html += "<h3 class='big'>" + esc(main.a.p.name) + " vs " + esc(main.b.p.name) + "</h3>" +
-      "<div class='duel'><b class='num'>" + main.m.fmt(main.a.v) + "</b><div class='track' role='img' aria-label='" + esc(main.a.p.name) + " leads " + esc(main.b.p.name) + "'><span style='width:" + (100 - share).toFixed(1) + "%'></span></div><b class='num'>" + main.m.fmt(main.b.v) + "</b></div>" +
-      "<div class='duel-names'><span>" + nameLink(main.a.p) + "</span><a class='btn slim' style='flex:none;min-height:32px;font-size:13px;padding:0 12px' href='#compare/" + esc(main.a.p.slug) + "/" + esc(main.b.p.slug) + "'>Compare</a><span>" + nameLink(main.b.p) + "</span></div>" +
-      "<p style='margin:0;color:var(--text-2)'>" + (main.gap === 0 ? "Dead even" : "Only " + main.m.fmt(main.gap) + " " + main.m.unit + " apart") + " on " + esc(main.m.board) +
-      (main.place === 1 ? ", the fight for the crown" : ", for place " + main.place) + ". " + esc(main.story) + "</p>";
-    if (rv.length > 1) html += "<div class='others'>" + rv.slice(1, 3).map(r => "<span><b style='color:var(--text)'>" + esc(r.m.board) + ":</b> " + esc(r.a.p.name) + " leads " + esc(r.b.p.name) +
-      " by " + r.m.fmt(r.gap) + " " + r.m.unit + "</span>").join("") + "</div>";
-  } else html += "<p class='muted' style='margin:0'>Not enough data yet.</p>";
-  html += "</article>";
-
-
-  const pu = pulse();
-  html += "<article class='card'><span class='kicker'>Clan pulse</span>";
-  if (!pu.span) {
-    html += "<h3 class='big'>Warming up</h3><p class='note'>The pulse starts on the second day of snapshots: daily clan XP, who is active and who is on fire.</p>";
-  } else {
-    const max = Math.max(1, ...pu.bars.map(b => b.g));
-    html += "<div style='display:flex;align-items:baseline;gap:10px;flex-wrap:wrap'><span class='big-num num'>" + short(pu.weekTotal) + "</span><span style='color:var(--text-2)'>XP in the last " +
-      (pu.span < 7 ? pu.span + (pu.span === 1 ? " day" : " days") : "7 days") + "</span></div>" +
-      "<div class='bars' role='img' aria-label='Clan XP per day'>" + pu.bars.map(b => "<div title='" + niceDate(b.date) + ": " + fmt(b.g) + " XP'><i style='height:" +
-        Math.max(3, b.g / max * 100).toFixed(1) + "%'></i><span>" + new Date(b.date + "T00:00:00Z").getUTCDate() + "</span></div>").join("") + "</div>" +
-      "<div class='facts'><span><b>" + pu.active + " of " + pu.members + "</b> members active this week</span>" +
-      (pu.topSkill ? "<span>Most trained: <b>" + esc(pu.topSkill[0]) + "</b> (" + short(pu.topSkill[1]) + " XP)</span>" : "") +
-      (pu.fire ? "<span>On fire: <b>" + esc(pu.fire.p.name) + "</b>, " + pu.fire.ratio.toFixed(1) + "× their usual week</span>"
-        : pu.best ? "<span>Biggest grinder: <b>" + esc(pu.best.p.name) + "</b>, +" + short(pu.best.g) + " XP</span>" : "") + "</div>";
-  }
-  html += "</article>";
-  host.innerHTML = html;
+// Rivalry watch: the closest fight in the clan, as one line under the leaderboards.
+function renderRivalry() {
+  const host = $("rivalry"), main = rivalries()[0];
+  host.hidden = !main; if (!main) return;
+  host.innerHTML = "<span class='k'>Rivalry</span><span class='rt'><b>" + nameLink(main.a.p) + " vs " + nameLink(main.b.p) + "</b> · " +
+    (main.gap === 0 ? "dead even" : "only " + main.m.fmt(main.gap) + " " + main.m.unit + " apart") + " on " + esc(main.m.board) +
+    (main.place === 1 ? ", the fight for the crown." : ", for place " + main.place + ".") + "</span>" +
+    "<a class='btn slim' href='#compare/" + esc(main.a.p.slug) + "/" + esc(main.b.p.slug) + "'>Compare</a>";
 }
 
 
@@ -1618,7 +1584,10 @@ function renderTimeline() {
   const mb = fhost.querySelector("[data-mine]");
   if (mb) mb.addEventListener("click", () => { tlMine = !tlMine; renderTimeline(); });
 
-  const evs = timelineEvents().filter(e => (tlFilter === "all" || TL_TYPES[e.type].f === tlFilter) && (!tlMine || e.p.slug === me || isFriend(e.p.slug)));
+  const allEvs = timelineEvents(), lt = $("latest"), e0 = allEvs[0];
+  lt.hidden = !e0;
+  if (e0) lt.innerHTML = "<span class='k'>Latest</span><span class='lt'>" + nameLink(e0.p, "<b>" + nameHtml(e0.p) + "</b>") + " " + e0.html + "</span><a href='#timeline'>Timeline →</a>";
+  const evs = allEvs.filter(e => (tlFilter === "all" || TL_TYPES[e.type].f === tlFilter) && (!tlMine || e.p.slug === me || isFriend(e.p.slug)));
   const list = $("tlList");
   if (!list.dataset.wired) {
     list.dataset.wired = "1";
@@ -1781,9 +1750,12 @@ function route() {
   const first = !routed; routed = true;
   const r = routeOf(), wasSub = document.body.classList.contains("sub");
   pageCharts.forEach(c => c.destroy()); pageCharts = [];
-  document.querySelectorAll(".nav a").forEach(a => a.classList.toggle("on", !!r && a.getAttribute("href") === "#" + r.page));
   const tab = !r ? (location.hash === "#timeline" ? "timeline" : "home") : r.page === "player" ? "players" : r.page;
-  document.querySelectorAll("#tabbar a").forEach(a => a.classList.toggle("on", a.dataset.tab === tab));
+  document.querySelectorAll(".nav a, #tabbar a").forEach(a => a.classList.toggle("on", a.dataset.tab === tab));
+  // phones and tablets: the timeline is a view of its own (the home page shows only the latest line)
+  const tlv = tab === "timeline", wasTl = document.body.classList.contains("tlview");
+  document.body.classList.toggle("tlview", tlv);
+  if (tlv !== wasTl && matchMedia("(max-width: 900px)").matches) scrollTo(0, 0);
   if (!r) {
     lastRoute = "";
     document.body.classList.remove("sub"); $("page").hidden = true; $("pageIn").innerHTML = "";
@@ -2011,14 +1983,14 @@ addEventListener("resize", fitDrySoon);
 const dryImg = n => "<img class='wicon xs' src='" + wikiFile(n) + "' alt='' loading='lazy' referrerpolicy='no-referrer' onerror='this.remove()'>";
 const rateTxt = n => "1/" + fmt(n);
 // "Which items count?": every tracked boss with its uniques and rates; with a player, the ones they have are ticked.
-function dryInfo(slug) {
+function dryInfo(slug, extra) {
   const have = slug && (H.clogs || {})[slug] ? new Set(Object.keys(H.clogs[slug].items || {}).map(id => dryKey(itemName(id)))) : null;
   return "<details class='dryinfo'><summary>Which items count?</summary><p class='note'>Boss uniques and pets, with the drop rate per kill from the OSRS Wiki" + (have ? ". ✓ = already in your log" : "") +
     ". Items that also drop from ordinary monsters without a kill count (Occult necklace, Kraken tentacle, Granite maul, Dragon chainbody, Draconic visage) and non-boss logs (skilling, minigames, clues) are left out.</p><div class='dinfo'>" +
     DRY_TABLE.map(t => "<div><b>" + topicIcon(t[1][0], "xs") + esc(t[0]) + (isRaidTable(t) ? " <span class='muted' style='font-weight:500'>(estimate)</span>" : "") + "</b><span>" +
       t[2].map(([n, r]) => "<span class='" + (have && have.has(dryKey(n)) ? "got" : "") + "'>" + (have && have.has(dryKey(n)) ? "✓ " : "") + esc(n) + " <small>" +
         (Array.isArray(r) ? r.map((x, i) => rateTxt(x) + " " + esc(t[1][i].replace(/^The /, ""))).join(", ") : rateTxt(r)) + "</small></span>").join("") + "</span></div>").join("") +
-    "</div></details>";
+    "</div>" + (extra ? "<p class='note' style='margin-top:10px'>" + extra + "</p>" : "") + "</details>";
 }
 // One click handler for every dry streak list: "+N more" and "Show all".
 document.addEventListener("click", ev => {
@@ -2048,7 +2020,7 @@ function renderDryBoard() {
   host.hidden = !all.length && !Object.keys(H.clogs || {}).length;
   host.innerHTML = "<div class='card-top'><div><h3>Driest of " + esc(H.clan || "Cape CC") + "</h3><div class='what'>Uniques still missing, against the kill count</div></div></div>" +
     (all.length ? "<div class='drys'>" + all.slice(0, 3).map(x => dryRow(x.d, x.p)).join("") + "</div>" : "<p class='empty-note'>No dry streaks yet.</p>") +
-    (off.length ? "<p class='bfoot'><span>Not counted (no recent TempleOSRS sync): " + esc(listText(off)) + "</span></p>" : "") + dryInfo(null);
+    dryInfo(null, off.length ? "Not counted (no recent TempleOSRS sync): " + esc(listText(off)) + "." : "");
 }
 // Timeline: a tracked unique that finally dropped, with the kill count of that day.
 function dryEvents(add) {
@@ -2107,6 +2079,11 @@ function renderLuckBoard() {
   H.players.forEach(p => { const l = luckList(p.slug); if (l) l.forEach(d => all.push({ d, p })); });
   all.sort((a, b) => b.d.luck - a.d.luck || b.d.ratio - a.d.ratio);
   host.hidden = $("dryBoard").hidden;
+  $("luck").hidden = host.hidden;
+  $("luckSeg").querySelectorAll("button").forEach(b => b.onclick = () => {
+    $("luckSeg").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+    document.querySelector("#luck .drypair").dataset.show = b.dataset.l;
+  });
   host.innerHTML = "<div class='card-top'><div><h3>Luckiest of " + esc(H.clan || "Cape CC") + "</h3><div class='what'>Uniques above the rate, against the kill count</div></div></div>" +
     (all.length ? "<div class='drys'>" + all.slice(0, 3).map(x => luckRow(x.d, x.p)).join("") + "</div>" : "<p class='empty-note'>No lucky drops yet.</p>");
 }
@@ -2250,8 +2227,9 @@ function renderArchivePage() {
     html += "<article class='card month'><div class='mh'><div><h3>" + esc(monthName(m)) + (c ? " · " + esc(c.name || "Competition") : "") + "</h3>" +
       (c ? "<p>Most " + esc(metricLabel(c.metric)) + "</p>" : "") + "</div><span class='pill" + (st === "live" ? "" : " off") + "'><i></i>" + (st === "live" ? "Live" : "Finished") + "</span></div>" + body + side + "</article>";
   });
-  html += "</div></section>";
+  html += "</div></section><section id='setup' aria-label='Competition setup'></section>";
   $("pageIn").innerHTML = html;
+  renderSetup();
 }
 
 /* ---------- players overview ---------- */
@@ -2354,7 +2332,7 @@ function celebrate(big, test) {
   document.body.appendChild(el);
   requestAnimationFrame(() => el.classList.add("on"));
   const close = () => { el.classList.remove("on"); setTimeout(() => el.remove(), 400); };
-  el.addEventListener("click", ev => { if (!ev.target.closest(".x")) { location.hash = ""; $("timeline").scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "start" }); } close(); });
+  el.addEventListener("click", ev => { if (!ev.target.closest(".x")) { if (matchMedia("(max-width: 900px)").matches) location.hash = "#timeline"; else { location.hash = ""; $("timeline").scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "start" }); } } close(); });
   setTimeout(close, 8000);
 }
 
@@ -2440,7 +2418,7 @@ function msProgress(x) {
   return { skill, target, pct: to > base ? Math.min(100, Math.max(1, (cur - base) / (to - base) * 100)) : 0 };
 }
 function renderMilestones() {
-  const host = $("milestones"), ms = milestones(6), rec = recentAchievements();
+  const host = $("milestones"), ms = milestones(3), rec = recentAchievements();
   if (!ms.list.length) { host.hidden = true; return; }
   host.hidden = false;
   host.innerHTML = "<div class='head'><div><h2 id='msTitle'>Coming up</h2><p>" + (ms.anyPace ? "The next milestones in the clan, at the current pace." : "The clan's closest milestones. Expected dates appear after a few days of history.") + "</p></div></div>" +
@@ -2547,17 +2525,6 @@ function periodButtons() {
     el.appendChild(b);
   });
 }
-function navHighlight() {
-  const links = [...document.querySelectorAll(".nav a")];
-  const secs = links.map(a => document.querySelector(a.getAttribute("href")));
-  const shown = i => links[i].offsetParent !== null;
-  const onScroll = () => {
-    if (document.body.classList.contains("sub")) return;
-    let cur = 0; secs.forEach((s, i) => { if (s && !s.hidden && shown(i) && s.getBoundingClientRect().top < 140) cur = i; });
-    links.forEach((a, i) => a.classList.toggle("on", i === cur));
-  };
-  addEventListener("scroll", onScroll, { passive: true }); onScroll();
-}
 // Drop of the month: two small podiums for this Dutch calendar month, the rarest drop (by its Wiki
 // drop rate) and the most valuable drop (GE price when we first saw it). Each player counts once, with
 // their best drop; players without drops are left out. Until somebody gets a drop this month, last
@@ -2583,6 +2550,11 @@ function renderDropOfMonth() {
       "<div class='mb' aria-label='Place " + n + "'>" + n + "</div></div>";
     return "<div class='cat'><h3>" + title + "</h3><div class='mini'>" + step(t[1], 2) + step(t[0], 1) + step(t[2], 3) + "</div></div>";
   };
+  box.classList.toggle("quiet", !list.length);
+  if (!list.length) {
+    box.innerHTML = "<div class='dotm-h'><span id='dotmTitle'>Drop of the month</span><small>" + MONTHS[Number(ym.slice(5)) - 1] + "</small></div>" +
+      "<p class='none'>No rare or valuable drops yet this month. The first one lands here.</p>";
+  } else
   box.innerHTML = "<div class='dotm-h'><span id='dotmTitle'>Drop of the month</span><small>" + MONTHS[Number(month.slice(5)) - 1] + (month === ym ? "" : " (last month)") + "</small></div>" +
     cat("Rarest drop", "n", d => "1/" + fmt(d.n), d => "drop rate from the OSRS Wiki" + (d.src ? " (" + d.src + ")" : "")) +
     cat("Most valuable drop", "gp", d => gpShort(d.gp) + " gp", () => "Grand Exchange price (OSRS Wiki) when the drop was seen");
@@ -2608,7 +2580,7 @@ fetch("data/history.json", { cache: "no-store" }).then(r => r.json()).then(h => 
   document.addEventListener("keydown", ev => { if (ev.key === "Escape" && !$("prefs").hidden) { openPrefs(false); $("prefsBtn").focus(); } });
   document.addEventListener("click", ev => { if (ev.target.isConnected && !$("prefs").hidden && !$("prefs").contains(ev.target) && !ev.target.closest("#prefsBtn, #cornerPrefs")) openPrefs(false); });
   periodButtons();
-  renderBoards(); renderDryBoard(); renderLuckBoard(); renderInsights(); renderTimeline(); renderMilestones(); renderClanProgress(); renderDropOfMonth(); navHighlight();
+  renderBoards(); renderDryBoard(); renderLuckBoard(); renderRivalry(); renderTimeline(); renderMilestones(); renderClanProgress(); renderDropOfMonth();
   // the pages use the current competition, so they open once competition.json is in
   renderCompetition().then(() => { checkSeen(); addEventListener("hashchange", route); route(); });
 }).catch(e => { $("sub").textContent = "Could not load data/history.json."; console.error(e); });
