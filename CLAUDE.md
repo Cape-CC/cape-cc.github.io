@@ -20,7 +20,7 @@ It is hosted on GitHub Pages and updated every hour by a GitHub Action. Not affi
 
 ## Drop of the month
 Two small podiums (top 3, best drop per player) in a panel next to the competition podium, for for the Dutch calendar month: the rarest drop and the most valuable drop. A drop is a new item or a higher count
-between two TempleOSRS snapshots of a player (so only synced players, and never items from a first sync). `fetch_stats.py` (`find_drops`) works these out;
+between two TempleOSRS snapshots of a player (so only synced players, and never items from a first sync or from a catch-up sync after 14+ quiet days, `CATCHUP_DAYS`). `fetch_stats.py` (`find_drops`) works these out;
 `history.json` has `drops` (this and last month: `p`, `id`, `d` date, `q`, `n` = 1 in n, `src`, `gp`). Rates come from the OSRS Wiki drop tables
 (`dropsline` bucket), chosen by the item's collection log category: clue items use the casket of that tier, raid purples are the Wiki's per-purple rate
 times an assumed personal purple chance (`RAID_PURPLE`: CoX 1/29, ToB 1/36, ToA 1/25). Prices come from prices.runescape.wiki, taken when the drop is
