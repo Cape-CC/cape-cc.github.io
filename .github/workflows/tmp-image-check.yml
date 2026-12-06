@@ -2,7 +2,7 @@ name: tmp image check (remove before merge)
 on:
   push:
     branches: [claude/clog-pictures-1796557330]
-    paths: [".github/workflows/tmp-image-check.yml", "fetch_stats.py"]
+    paths: [".github/workflows/tmp-image-check.yml"]
 permissions:
   contents: read
 jobs:
@@ -19,14 +19,35 @@ jobs:
           python - <<'PY'
           import json, fetch_stats as fs
           fs.IMAGE_LOOKUPS_PER_RUN = 1000
-          names = json.load(open("data/history.json"))["clogNames"]
-          img = fs.clog_images(names)
-          cache = json.load(open("data/images.json"))
-          print("items", len(names), "cached", len(cache), "different", len(img), "none", sum(1 for v in img.values() if v == ""))
-          for i, f in sorted(img.items(), key=lambda x: names[x[0]]):
-              print(f"MAP {names[i]!r} -> {f!r}")
+          h = json.load(open("data/history.json"))
+          h["clogImg"] = fs.clog_images(h["clogNames"])
+          json.dump(h, open("data/history.json", "w"))
+          print("IMAGESJSON " + open("data/images.json").read().replace("\n", ""))
+          n = h["clogNames"]
+          rows = "".join(f"<div class='r'><img src='https://oldschool.runescape.wiki/images/{f.replace(' ', '_')}'><span>{n[i]}</span></div>" for i, f in sorted(h["clogImg"].items(), key=lambda x: n[x[0]]))
+          open("preview.html", "w").write("<html><body style='margin:0;background:#0d2226;color:#e6f0ee;font:13px sans-serif'><div style='padding:16px;columns:4;width:1100px'>" + rows +
+            "</div><style>.r{display:flex;align-items:center;gap:8px;padding:5px 0;break-inside:avoid}.r img{width:28px;height:28px;object-fit:contain}</style></body></html>")
           PY
-      - uses: actions/upload-artifact@v4
-        with:
-          name: images
-          path: data/images.json
+      - name: Screenshots
+        run: |
+          pip -q install playwright && python -m playwright install --with-deps chromium > /dev/null
+          python -m http.server 8000 > /dev/null 2>&1 &
+          sleep 2
+          python - <<'PY'
+          import base64, asyncio
+          from playwright.async_api import async_playwright
+          async def go():
+              async with async_playwright() as p:
+                  b = await p.chromium.launch()
+                  pg = await b.new_page(viewport={"width": 1132, "height": 800}, device_scale_factor=1)
+                  await pg.goto("http://localhost:8000/preview.html"); await pg.wait_for_timeout(5000)
+                  await pg.screenshot(path="a.png", full_page=True)
+                  await pg.goto("http://localhost:8000/#player/2-hit-timmy"); await pg.wait_for_timeout(5000)
+                  el = pg.locator("article.card", has_text="Latest additions").first
+                  await el.scroll_into_view_if_needed(); await pg.wait_for_timeout(2500)
+                  await el.screenshot(path="b.png")
+                  await b.close()
+              for f in ("a.png", "b.png"):
+                  print("PNG" + f + " " + base64.b64encode(open(f, "rb").read()).decode())
+          asyncio.run(go())
+          PY
