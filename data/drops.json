@@ -207,12 +207,17 @@
 "2-hit-timmy|8959|2026-12-06": 0,
 "2-hit-timmy|8966|2026-12-06": 0,
 "2-hit-timmy|8967|2026-12-06": 0,
-"2-hit-timmy|8991|2026-12-06": 0
+"2-hit-timmy|8991|2026-12-06": 0,
+"iron-poedie|12002|2026-12-06": 276500
 },
 "rates": {
 "11990": [
 128,
 "Crazy archaeologist"
+],
+"12002": [
+350,
+"Thermonuclear smoke devil"
 ],
 "19677": [
 1,
