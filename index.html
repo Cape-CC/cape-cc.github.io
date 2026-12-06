@@ -2355,6 +2355,15 @@ function celebrate(big, test) {
 const WIKI_IMG = "https://oldschool.runescape.wiki/images/";
 // Skill and boss icons from the OSRS Wiki: skills use "<Skill> icon.png"; bosses use the Wiki's picture "<Boss>.png"
 // (a 56px thumbnail first, then the full file; raid modes like ": Hard Mode" use the raid's own picture). An image that does not exist is left out.
+// Bosses whose Wiki picture has another file name than their hiscores name (checked against the Wiki in December 2026):
+const BOSS_IMG = {
+  "Alchemical Hydra": "Alchemical Hydra (serpentine)", "Barrows Chests": "Chest (Barrows)", "Chambers of Xeric": "Chambers of Xeric logo",
+  "Crazy Archaeologist": "Crazy archaeologist", "Deranged Archaeologist": "Deranged archaeologist", "Grotesque Guardians": "Dusk",
+  "Kree'Arra": "Kree'arra", "Lunar Chests": "Lunar Chest (closed)", "Nightmare": "The Nightmare", "Phosani's Nightmare": "The Nightmare",
+  "Phantom Muspah": "Phantom Muspah (ranged)", "Shellbane Gryphon": "Shellbane gryphon", "The Fractured Archive": "The Fractured Archive logo",
+  "The Royal Titans": "Royal Titans logo", "Theatre of Blood": "Theatre of Blood logo", "Thermonuclear Smoke Devil": "Thermonuclear smoke devil",
+  "Wintertodt": "Wintertodt icon", "Zulrah": "Zulrah (serpentine)"
+};
 const SKILL_NAMES = new Set(["Attack", "Defence", "Strength", "Hitpoints", "Ranged", "Prayer", "Magic", "Cooking", "Woodcutting", "Fletching", "Fishing", "Firemaking",
   "Crafting", "Smithing", "Mining", "Herblore", "Agility", "Thieving", "Slayer", "Farming", "Runecraft", "Hunter", "Construction", "Sailing"]);
 let bossNames = null;
@@ -2363,7 +2372,8 @@ function topicIcon(name, cls) {
   if (SKILL_NAMES.has(name)) return "<img class='wicon " + (cls || "xs") + "' src='" + wikiFile(name + " icon") + "' alt='' loading='lazy' referrerpolicy='no-referrer' onerror='this.remove()'>";
   if (!bossNames) { bossNames = new Set(); H.days.forEach(d => Object.values(d.p).forEach(x => Object.keys(x.act || {}).forEach(n => isBoss(n) && bossNames.add(n)))); }
   if (!bossNames.has(name)) return "";
-  const base = name.replace(/\s*(:|-)\s*(hard|expert|entry|challenge|corrupted)?\s*mode$/i, "");
+  const raw = name.replace(/\s*(:|-)\s*(hard|expert|entry|challenge|corrupted)?\s*mode$/i, "");
+  const base = BOSS_IMG[raw] || raw;
   const f = esc(encodeURIComponent(base.replace(/ /g, "_")));
   return "<img class='wicon " + (cls || "xs") + "' src='" + WIKI_IMG + "thumb/" + f + ".png/56px-" + f + ".png' data-alt='" + wikiFile(base) + "' alt='' loading='lazy' referrerpolicy='no-referrer' " +
     "onerror='if(this.dataset.alt){this.src=this.dataset.alt;this.dataset.alt=\"\"}else this.remove()'>";
