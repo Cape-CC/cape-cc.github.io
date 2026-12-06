@@ -476,8 +476,9 @@
   .stat .s .gain { font-weight: 600; }
   /* player page: all tiles on one row on wide screens */
   @media (min-width: 1100px) { .stats.prow { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; }
-    .stats.prow .stat { padding: 12px; gap: 9px; flex-direction: column; align-items: flex-start; } .stats.prow .stat .ic { width: 32px; height: 32px; border-radius: 10px; }
-    .stats.prow .stat .ic svg { width: 18px; height: 18px; } .stats.prow .stat .v { font-size: 22px; } }
+    .stats.prow .stat { padding: 12px 12px; gap: 9px; } .stats.prow .stat .ic { width: 32px; height: 32px; border-radius: 10px; }
+    .stats.prow .stat .ic svg { width: 18px; height: 18px; } .stats.prow .stat .v { font-size: 21px; }
+    .stats.prow .stat .t, .stats.prow .stat .s { font-size: 12px; } .stats.prow .stat .tx > .s { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } }
   @media (max-width: 640px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .stat { padding: 10px 12px; gap: 10px; } .stat .ic { width: 34px; height: 34px; border-radius: 10px; } .stat .ic svg { width: 18px; height: 18px; } .stat .v { font-size: 20px; } .stat .t, .stat .s { font-size: 12px; } .stat.comp { grid-column: 1 / -1; } }
   .pms { display: flex; flex-direction: column; gap: 8px; }
   .pm1[hidden] { display: none; }
