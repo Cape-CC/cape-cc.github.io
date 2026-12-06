@@ -693,7 +693,9 @@
   .pcard:hover { border-color: rgba(184,242,92,.45); background: var(--surface-2); color: inherit; }
   .pav { flex: none; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font: 700 15px var(--display); color: var(--pc); background: color-mix(in srgb, var(--pc) 14%, var(--bg)); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--pc) 55%, transparent); }
   .pav.boss { background: var(--bg); box-shadow: inset 0 0 0 1px var(--line-2); }
-  .pav.boss .wicon { width: 34px; height: 34px; margin: 0; }
+  .pav.boss .wicon { width: 34px; height: 34px; margin: 0; object-fit: contain; }
+  .pav.sm { width: 28px; height: 28px; font-size: 11px; } .pav.sm.boss .wicon { width: 20px; height: 20px; }
+  .pav.xl { width: 84px; height: 84px; font-size: 28px; } .pav.xl.boss { box-shadow: inset 0 0 0 1.5px rgba(184,242,92,.5); } .pav.xl.boss .wicon { width: 58px; height: 58px; }
   .pcard .avatar { width: 46px; height: 46px; font-size: 16px; background: var(--lime); border-width: 2px; flex: none; }
   .pcard.you .avatar { box-shadow: 0 0 0 2px var(--lime); }
   .pcard .who { flex: 1; min-width: 0; }
@@ -1242,7 +1244,7 @@ async function renderCompetition() {
     const others = rows.filter(x => x.v > 0 && !onPodium.has(x.p.slug));
     if (!onPodium.size) rest += "<p class='small'>Nobody has gained any " + esc(metricLabel(c.metric).replace(/ gained$/, "")) + " yet. The first to do so takes the top spot.</p>";
     if (others.length) rest += "<div class='others'>" + others.map((x, i) => "<div class='r" + rowMark(x.p.slug) + "'><span class='n'>" + (onPodium.size + i + 1) + "</span>" +
-      "<span class='ini' aria-hidden='true'>" + esc(initials(x.p.name)) + "</span><span class='who'>" + nameLink(x.p) + "</span><b class='num'>+" + short(x.v) + "</b></div>").join("") + "</div>";
+      pAvatar(x.p, undefined, "sm") + "<span class='who'>" + nameLink(x.p) + "</span><b class='num'>+" + short(x.v) + "</b></div>").join("") + "</div>";
   }
   $("rest").innerHTML = rest; $("rest").hidden = !rest;
   renderSetup(c);
@@ -1919,7 +1921,7 @@ function renderPlayerPage(slug) {
   document.title = p.name + " · " + (H.clan || "Cape CC");
   const e = lastDay(slug), first = firstDay(slug), tro = trophies()[slug] || [];
   const others = H.players.filter(q => q !== p);
-  let html = backLink + "<div class='phead'><span class='avatar' aria-hidden='true'>" + esc(initials(p.name)) + "</span><div class='grow'><h1>" + nameHtml(p) + "</h1>" +
+  let html = backLink + "<div class='phead'>" + pAvatar(p, undefined, "xl") + "<div class='grow'><h1>" + nameHtml(p) + "</h1>" +
     "<div class='meta'><span>" + esc(TYPE_LABEL[p.type] || "Main") + "</span>" + (first ? "<span>· tracked since " + esc(niceDate(first.date)) + "</span>" : "") + syncBadge(slug) + "</div></div>" +
     "<div class='acts'><select id='pvCmp' aria-label='Compare with'><option value=''>Compare with…</option>" + others.map(q => "<option value='" + esc(q.slug) + "'>" + esc(q.name) + "</option>").join("") + "</select>" +
     "<select id='pvSwitch' aria-label='Other player'>" + H.players.map(q => "<option value='" + esc(q.slug) + "'" + (q === p ? " selected" : "") + ">" + esc(q.name) + "</option>").join("") + "</select></div></div>";
@@ -2390,14 +2392,18 @@ function renderArchivePage() {
 /* ---------- players overview ---------- */
 // Avatar on the Players page (owner's choice, December 2026): the picture of the player's most-killed boss or raid (OSRS Wiki),
 // or their initials in their own colour (CLAN_COLORS) when they have no kills yet.
-function pAvatar(p, e) {
-  const col = CLAN_COLORS[H.players.indexOf(p) % CLAN_COLORS.length];
+// A member's picture: their most-killed boss, else their biggest skill; initials only when there is no data at all.
+function pAvatar(p, e, size) {
+  const col = CLAN_COLORS[H.players.indexOf(p) % CLAN_COLORS.length], cls = "pav" + (size ? " " + size : "");
+  e = e === undefined ? lastDay(p.slug) : e;
   if (e) {
     const top = Object.entries(pd(e, p.slug).act || {}).filter(([n, v]) => isBoss(n) && v > 0).sort((a, b) => b[1] - a[1])[0];
     const img = top ? topicIcon(top[0], "md") : "";
-    if (img) return "<span class='pav boss' title='" + esc("Most kills: " + top[0]) + "' aria-hidden='true'>" + img + "</span>";
+    if (img) return "<span class='" + cls + " boss' title='" + esc("Most kills: " + top[0]) + "' aria-hidden='true'>" + img + "</span>";
+    const sk = Object.entries(pd(e, p.slug).xp || {}).filter(([n]) => n !== "Overall").sort((a, b) => b[1] - a[1])[0];
+    if (sk) return "<span class='" + cls + " boss' title='" + esc("Top skill: " + sk[0]) + "' aria-hidden='true'>" + topicIcon(sk[0], "md") + "</span>";
   }
-  return "<span class='pav' style='--pc:" + col + "' aria-hidden='true'>" + esc(initials(p.name)) + "</span>";
+  return "<span class='" + cls + "' style='--pc:" + col + "' aria-hidden='true'>" + esc(initials(p.name)) + "</span>";
 }
 function renderPlayersPage() {
   document.title = "Players · " + (H.clan || "Cape CC");
@@ -2677,7 +2683,7 @@ function msProgress(x) {
 const msNeed = x => (x.unit === "XP" ? short(x.need) : fmt(x.need)) + " " + x.unit + " to go";
 function msCard(x) {
   const eta = etaText(x.days);
-  return "<a class='mscard" + (x.big ? " big" : "") + "' href='#player/" + esc(x.p.slug) + "'><span class='mst'>" + (topicIcon(x.icon, "md") || "<span class='avatar' aria-hidden='true'>" + esc(initials(x.p.name)) + "</span>") +
+  return "<a class='mscard" + (x.big ? " big" : "") + "' href='#player/" + esc(x.p.slug) + "'><span class='mst'>" + (topicIcon(x.icon, "md") || pAvatar(x.p, undefined, "sm") + "</span>") +
     "<span class='msw'><b>" + esc(x.label) + "</b><small>" + nameHtml(x.p) + "</small></span><span class='mseta" + (eta ? "" : " dim") + "'>" + (eta || "soon") + "</span></span>" +
     "<span class='cbar' role='img' aria-label='" + x.pct.toFixed(0) + "% of the way'><i style='width:" + x.pct.toFixed(1) + "%'></i></span>" +
     "<span class='msn'><span>" + msNeed(x) + "</span><span>" + x.pct.toFixed(0) + "%</span></span></a>";
