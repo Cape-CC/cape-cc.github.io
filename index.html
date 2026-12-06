@@ -1861,8 +1861,8 @@ function renderPlayerPage(slug) {
   }
   html += "</div>";
 
-  // Two columns: milestones, chart, collection log, pets, trophies, bosses and timeline on the left; skills (narrow, like the
-  // in-game tab), best drops, luck and dry streaks on the right. On phones the left one comes first.
+  // Two columns: pets, milestones, collection log, trophies, the chart and the timeline on the left; best drops, luck and
+  // dry streaks (top 3 each), skills (narrow, like the in-game tab) and bosses on the right. On phones the left one comes first.
   // the in-game skills tab: three columns, read row by row, unknown skills at the end
   const have = Object.keys(pd(e, slug).lv || {}).filter(n => n !== "Overall");
   const skills = SKILL_TAB.filter(k => have.includes(k)).concat(have.filter(k => !SKILL_TAB.includes(k)));
@@ -1890,8 +1890,8 @@ function renderPlayerPage(slug) {
         return "<div><span>" + topicIcon(n, "sm") + esc(n) + (isRaid(n) ? "<span class='tag'>raid</span>" : "") + "</span><b class='num'>" + fmt(v) + (g > 0 ? " <span class='gain' style='font-weight:600'>+" + fmt(g) + "</span>" : "") + "</b></div>"; }).join("") + "</div>"
     : "<p class='empty-note'>No boss kills on the hiscores yet.</p>") + "</article>";
   const progCard = "<article class='card'><div class='ch'><h3>Progress</h3>" + metricSelect("pvMetric") + "</div>" + rangeSeg("pvRange") + "<div class='chartbox'><canvas id='pvChart' role='img' aria-label='Progress over time'></canvas></div></article>";
-  const left = "<article class='card'><h3>Next milestones</h3>" + pmsHtml(p, e) + "</article>" + progCard + clogCard(slug) + petCard(slug) + trophyCard + bossCard + tlCard;
-  const right = skillsCard + "<article class='card'><h3>Best drops</h3>" + dropsHtml(slug) + "</article>" + luckCard(slug) + dryCard(slug);
+  const left = petCard(slug) + "<article class='card'><h3>Next milestones</h3>" + pmsHtml(p, e) + "</article>" + clogCard(slug) + trophyCard + progCard + tlCard;
+  const right = "<article class='card'><h3>Best drops</h3>" + dropsHtml(slug) + "</article>" + luckCard(slug) + dryCard(slug) + skillsCard + bossCard;
   html += "<div class='pgrid'><div class='col'>" + left + "</div><div class='col'>" + right + "</div></div>";
   host.innerHTML = html;
   wirePlayer(p);
@@ -2053,8 +2053,8 @@ function dryCard(slug) {
   if (!list) return "<article class='card'><h3>Dry streaks</h3><p class='empty-note' style='display:flex;gap:8px;align-items:flex-start'>" + syncSvg(s.k) + "<span>" +
     esc(s.k === "none" ? "Needs a TempleOSRS sync: without the collection log we can't tell which uniques are still missing. " + SYNC_HOW : "The last TempleOSRS sync is older than our snapshots, so the kill counts don't match the log. Sync again to see the dry streaks.") + "</span></p></article>";
   return "<article class='card'><div class='ch'><h3>Dry streaks</h3><span class='muted' style='font-size:13px'>" + (list.length ? list.reduce((n, d) => n + 1 + d.more.length, 0) + " uniques still missing" : "") + "</span></div>" +
-    (list.length ? "<div class='drys'>" + list.map((d, i) => i < 5 ? dryRow(d) : dryRow(d).replace("<div class='dry'", "<div hidden class='dry dextra'")).join("") + "</div>" +
-      (list.length > 5 ? "<p class='bfoot' style='margin-top:6px'><button type='button' class='linkbtn dryall' aria-expanded='false' data-label='Show all " + list.length + " rows'>Show all " + list.length + " rows</button></p>" : "")
+    (list.length ? "<div class='drys'>" + list.map((d, i) => i < 3 ? dryRow(d) : dryRow(d).replace("<div class='dry'", "<div hidden class='dry dextra'")).join("") + "</div>" +
+      (list.length > 3 ? "<p class='bfoot' style='margin-top:6px'><button type='button' class='linkbtn dryall' aria-expanded='false' data-label='Show all " + list.length + " rows'>Show all " + list.length + " rows</button></p>" : "")
       : "<p class='empty-note'>No missing uniques at the bosses we track. Spooned.</p>") +
     (s.k === "old" ? "<p class='note'>" + esc(s.text) + ": kill counts are from that day.</p>" : "") + "<p class='note' style='margin-top:10px'>" + esc(DRY_NOTE) + "</p>" + dryInfo(slug) + "</article>";
 }
@@ -2126,8 +2126,8 @@ function luckCard(slug) {
   const list = luckList(slug);
   if (!list) return "";  // the dry streaks card already explains the sync
   return "<article class='card'><div class='ch'><h3>Lucky drops</h3><span class='muted' style='font-size:13px'>" + (list.length ? list.reduce((n, d) => n + 1 + d.more.length, 0) + " uniques above the rate" : "") + "</span></div>" +
-    (list.length ? "<div class='drys'>" + list.map((d, i) => i < 5 ? luckRow(d) : luckRow(d).replace("<div class='dry luck'", "<div hidden class='dry luck dextra'")).join("") + "</div>" +
-      (list.length > 5 ? "<p class='bfoot' style='margin-top:6px'><button type='button' class='linkbtn dryall' aria-expanded='false' data-label='Show all " + list.length + " rows'>Show all " + list.length + " rows</button></p>" : "")
+    (list.length ? "<div class='drys'>" + list.map((d, i) => i < 3 ? luckRow(d) : luckRow(d).replace("<div class='dry luck'", "<div hidden class='dry luck dextra'")).join("") + "</div>" +
+      (list.length > 3 ? "<p class='bfoot' style='margin-top:6px'><button type='button' class='linkbtn dryall' aria-expanded='false' data-label='Show all " + list.length + " rows'>Show all " + list.length + " rows</button></p>" : "")
       : "<p class='empty-note'>Nothing above the drop rate yet. The luck will come.</p>") +
     "<p class='note' style='margin-top:10px'>" + esc(LUCK_NOTE) + "</p></article>";
 }

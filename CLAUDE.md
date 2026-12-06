@@ -35,7 +35,7 @@ How dry a player is on the boss uniques they still miss, worked out in the brows
 KC names and the uniques with their rate (1 in N per kill, from the OSRS Wiki; raid items are estimates with the same purple chances as `RAID_PURPLE`).
 Dryness = KC / rate, added up over every boss that drops the item (Virtus: Duke and Vardorvis; the row then names both), and "drier than X%" = 1 − (1 − 1/rate)^KC. Only for players with a TempleOSRS sync since
 tracking started; the KC is taken from the snapshot of the sync day. Items of one boss with the same rate share a row: their names are listed when they fit on the line (`fitDry`), otherwise "+N more" opens them; the player card has "Show all rows" and both cards have "Which items count?" with every tracked boss, item and rate. Shown as "Dry streaks" on the
-player page (top 5), "Driest of Cape CC" under the leaderboards (top 3), a card on the compare page (driest item on shared bosses) and a
+player page (top 3), "Driest of Cape CC" under the leaderboards (top 3), a card on the compare page (driest item on shared bosses) and a
 "Finally!" timeline line when a tracked unique drops at 1× the rate or more. Add or fix bosses in `DRY_TABLE`. Items that also drop from ordinary (slayer) monsters without a hiscores KC are left out of the table (Occult necklace, Kraken tentacle, Granite maul, Smoke battlestaff, Dragon chainbody, Draconic visage, Uncut onyx).
 Lucky drops are the other side (`luckList`): for items a player has, expected = the same KC / rate sum, count from TempleOSRS, "N× expected" and
 "luckier than X%" = 1 − P(at least that many) (Poisson). Lucky drops are coloured lime to green (`luckColor`, good news; owner's choice, December 2026). Shown as "Lucky drops"
@@ -43,7 +43,7 @@ on the player page and "Luckiest of Cape CC" next to "Driest" on the main page; 
 
 ## Player pages, compare and archive
 `index.html` has three sub pages, picked by the address (a small hash router, `route()`): `#player/<slug>` (stat tiles with an icon and the change this week, no ranks (owner's choice, December 2026), plus a Pet log tile;
-two columns: next milestones, progress chart, collection log, pet log, trophy cabinet, bosses and own timeline on the left; skills in the in-game skills-tab order (`SKILL_TAB`, three columns, total level under them), best drops, lucky drops and dry streaks on the right; owner's choice, December 2026), `#compare/<a>/<b>` (overview, chart with both, skills, bosses,
+two columns: pet log, next milestones, collection log, trophy cabinet, progress chart and own timeline on the left; best drops, lucky drops and dry streaks (top 3 each, the rest folded), skills in the in-game skills-tab order (`SKILL_TAB`, three columns, total level under them) and bosses on the right; owner's choice, December 2026), `#compare/<a>/<b>` (overview, chart with both, skills, bosses,
 competition record = per month who of the two finished higher) and `#archive` (Hall of fame: trophy cabinet and every month with its standings and
 Drop of the month winners). Names on the main page link to the player page. Trophies: top 3 of each finished competition, plus a ◆ for each
 Drop of the month win (rarest or most valuable) in a finished month; they are worked out in the browser from `history.json`.
