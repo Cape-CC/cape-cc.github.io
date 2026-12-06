@@ -2,18 +2,23 @@
 
 The feedback button on the site posts to a Google Form. Its responses sheet is published as CSV;
 that link is kept as the repository secret FEEDBACK_CSV (never in the page). Each new row becomes
-one issue with the label "feedback". data/feedback.json remembers how many rows were copied.
+one issue with the label "feedback". data/feedback.json remembers which rows were copied (a short hash per row),
+so deleting old rows in the sheet is fine.
 Without the secret this script does nothing. A failure here never fails the snapshot run.
 """
-import csv, io, json, os, sys, urllib.request
+import csv, hashlib, io, json, os, sys, urllib.request
 
 STATE = os.path.join("data", "feedback.json")
 MAX_PER_RUN = 10   # a burst of spam can't flood the issue list
 
 
-def save(rows):
+def key(row):
+    return hashlib.sha1((row[0] + "\n" + row[1]).encode()).hexdigest()[:10]
+
+
+def save(done):
     with open(STATE, "w") as f:
-        json.dump({"rows": rows}, f)
+        json.dump({"done": sorted(done)}, f)
         f.write("\n")
 
 
@@ -25,14 +30,12 @@ def main():
     with urllib.request.urlopen(url, timeout=30) as r:
         rows = list(csv.reader(io.StringIO(r.read().decode("utf-8"))))[1:]   # first row = column names
     try:
-        seen = json.load(open(STATE)).get("rows", 0)
+        done = set(json.load(open(STATE)).get("done", []))
     except (OSError, ValueError):
-        seen = 0
-    done, made = seen, 0
-    for row in rows[seen:seen + MAX_PER_RUN]:
-        done += 1
-        if len(row) < 2 or not row[1].strip():
-            continue
+        done = set()
+    todo = [r for r in rows if len(r) >= 2 and r[1].strip() and key(r) not in done]
+    made = 0
+    for row in todo[:MAX_PER_RUN]:
         when, text = row[0], row[1].strip()[:3000].replace("@", "@​")   # no accidental @mentions
         first = text.split("\n", 1)
         head = first[0][:80]
@@ -44,11 +47,9 @@ def main():
                                      headers={"Authorization": "Bearer " + token, "Accept": "application/vnd.github+json"})
         urllib.request.urlopen(req, timeout=30).close()
         made += 1
+        done.add(key(row))
         save(done)
-        print("Feedback: issue made for row", done)
-    if done != seen:
-        save(done)
-    print("Feedback:", done - seen, "new row(s),", made, "issue(s).")
+    print("Feedback:", len(todo), "new row(s),", made, "issue(s) made.")
 
 
 if __name__ == "__main__":
