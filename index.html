@@ -14,7 +14,7 @@
     color-scheme: dark;
     --bg: #06181b; --surface: #0c2328; --surface-2: #112d33; --line: #17363c; --line-2: #23474e;
     --text: #e8f4f2; --text-2: #c9dedb; --muted: #9db8b5; --faint: #7f9c99;
-    --lime: #b8f25c; --lime-hi: #d6ff8f; --teal: #36d3c2; --pa: #f0a07a; --pb: #a99bf0;
+    --lime: #b8f25c; --lime-hi: #d6ff8f; --teal: #36d3c2; --pa: #b8f25c; --pb: #f2c94c;
     --gold: #f2c94c; --silver: #c9d3da; --bronze: #d08a52;
     --display: "Space Grotesk", "Inter", system-ui, sans-serif;
     --radius: 22px;
@@ -595,6 +595,11 @@
   .cmp-side select { width: 100%; font: 700 18px var(--display); }
   .cmp-side .score { font: 700 48px var(--display); letter-spacing: -.03em; line-height: 1; color: var(--ca); }
   .cmp-side .s2 { color: var(--muted); font-size: 13px; }
+  .cmp-who { display: flex; align-items: center; gap: 16px; }
+  .cmp-who > span:last-child { display: flex; flex-direction: column; gap: 4px; }
+  .cmp-side.b .cmp-who { flex-direction: row-reverse; }
+  @media (max-width: 640px) { .cmp-who { gap: 10px; } .pav.lg { width: 46px; height: 46px; } .pav.lg.boss .wicon { width: 32px; height: 32px; } }
+  .pav.lg { width: 64px; height: 64px; font-size: 22px; } .pav.lg.boss { box-shadow: inset 0 0 0 1.5px var(--ca, var(--line-2)); } .pav.lg.boss .wicon { width: 44px; height: 44px; }
   .cmp-mid { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
   .cmp-mid .vs-badge { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-2); border: 1px solid var(--line-2); font: 700 16px var(--display); color: var(--text-2); }
   .cmp-mid button { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line-2); background: transparent; color: var(--text-2); cursor: pointer; font-size: 18px; }
@@ -604,7 +609,6 @@
   .cstats2 { margin-top: 16px; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
   @media (max-width: 640px) { .cstats2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cstat .ic { display: none; } .vv b { font-size: 16px; } }
   .cstat .tx { flex: 1; }
-  .stat.cstat .ic { background: var(--surface-2); color: var(--text-2); }
   .vv { display: flex; justify-content: space-between; gap: 8px; }
   .vv b { font: 700 19px var(--display); letter-spacing: -.02em; color: var(--text-2); }
   .vv b.win { color: var(--text); }
@@ -2325,12 +2329,12 @@ function renderComparePage(a, b) {
 
   const opts = sel => H.players.map(q => "<option value='" + esc(q.slug) + "'" + (q === sel ? " selected" : "") + ">" + esc(q.name) + "</option>").join("");
   const side = (P, cls, n, extra) => "<div class='cmp-side " + cls + "' style='--ca:var(--" + (cls === "a" ? "pa" : "pb") + ")'><select id='cmp" + cls.toUpperCase() + "' aria-label='Player " + cls.toUpperCase() + "'>" + opts(P) + "</select>" +
-    "<span class='score num'>" + n + "</span><span class='s2'>stats won</span><span style='display:flex;gap:8px;flex-wrap:wrap'>" + nameLink(P, "Player page ›") + "</span>" + extra + syncBadge(P.slug) + "</div>";
+    "<span class='cmp-who'>" + pAvatar(P, undefined, "lg") + "<span><span class='score num'>" + n + "</span><span class='s2'>stats won</span></span></span><span style='display:flex;gap:8px;flex-wrap:wrap'>" + nameLink(P, "Player page ›") + "</span>" + extra + syncBadge(P.slug) + "</div>";
   const cabinet = P => { const c = trophyCounts(trophies()[P.slug]); return "<span class='s2'>" + ([[c.g1, "gold"], [c.g2, "silver"], [c.g3, "bronze"], [c.gd, "drop win"]].filter(x => x[0]).map(x => x[0] + " " + x[1] + (x[0] > 1 && x[1] === "drop win" ? "s" : "")).join(" · ") || "no trophies yet") + "</span>"; };
-  let html = backLink + "<div><h1 style='font-size:clamp(34px,5vw,52px);letter-spacing:-.03em'>Compare</h1><p class='lead muted' style='margin:8px 0 0'>Two clan members side by side, from the latest snapshot.</p></div>" +
+  let html = backLink + "<div><h1 style='font-size:clamp(34px,5vw,52px);letter-spacing:-.03em'>Compare</h1></div>" +
     "<div class='cmp-pick'>" + side(A, "a", score.a, cabinet(A)) + "<div class='cmp-mid'><span class='vs-badge'>VS</span><button type='button' id='cmpSwap' title='Swap' aria-label='Swap players'>⇄</button></div>" + side(B, "b", score.b, cabinet(B)) + "</div>";
   html += "<div class='stats cstats2'>" + over + "</div>";
-  const skillsCard = "<article class='card'><div class='ch'><h3>Skills</h3><span class='muted' style='font-size:13px'>" + esc(A.name) + " leads " + skWins.a + ", " + esc(B.name) + " leads " + skWins.b + "</span></div><div class='skills'>" + skillRows + "</div></article>";
+  const skillsCard = "<article class='card'><div class='ch'><h3 class='tip' title='" + esc(A.name + " leads " + skWins.a + ", " + B.name + " leads " + skWins.b) + "'>Skills</h3></div><div class='skills'>" + skillRows + "</div></article>";
   const left = petCmp + dryCompare(A, B) + "<article class='card'><div class='ch'><h3>Bosses and raids</h3><span class='muted' style='font-size:13px'>" + bn.length + " bosses</span></div>" + (bn.length ? "<div>" + bossRows + "</div>" : "<p class='empty-note'>No boss kills yet.</p>") + "</article>";
   const chartCard = "<article class='card'><div class='ch'><h3>Over time</h3>" + metricSelect("cmpMetric") + "</div>" + rangeSeg("cmpRange") + "<div class='chartbox'><canvas id='cmpChart' role='img' aria-label='Both players over time'></canvas></div></article>";
   const right = skillsCard + chartCard;
@@ -2347,8 +2351,8 @@ function renderComparePage(a, b) {
   const draw = () => { pageCharts.forEach(c => c.destroy()); pageCharts = [];
     const days = inRange(H.days.filter(d => hasData(d, A.slug) || hasData(d, B.slug))), m = msel.value;
     pageChart($("cmpChart"), days.map(d => niceDate(d.date)), [
-      { label: A.name, data: days.map(d => hasData(d, A.slug) ? progressValue(d, A.slug, m) : null), color: "#f0a07a" },
-      { label: B.name, data: days.map(d => hasData(d, B.slug) ? progressValue(d, B.slug, m) : null), color: "#a99bf0" }]); };
+      { label: A.name, data: days.map(d => hasData(d, A.slug) ? progressValue(d, A.slug, m) : null), color: cssVar("--pa") },
+      { label: B.name, data: days.map(d => hasData(d, B.slug) ? progressValue(d, B.slug, m) : null), color: cssVar("--pb") }]); };
   msel.addEventListener("change", draw); wireRange("cmpRange", draw); draw();
 }
 
@@ -2359,6 +2363,7 @@ function compIcon(metric) {
   const i = n ? topicIcon(n, "md") : "";
   return i ? "<span class='mi'>" + i + "</span>" : "";
 }
+const cssVar = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 function renderArchivePage() {
   document.title = "Archive · " + (H.clan || "Cape CC");
   const cur = todayNL().slice(0, 7), comps = allComps(), byMonth = {};
