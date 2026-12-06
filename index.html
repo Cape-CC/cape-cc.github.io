@@ -601,6 +601,20 @@
   .csk .vv b { font-size: 18px; }
   .sk.tot.csk .vv { gap: 14px; }
   .tug[hidden] { display: none; }
+  .tug.clk { cursor: pointer; border-radius: 10px; transition: background .15s; }
+  .tug.clk:hover, .tug.clk:focus-visible, .tug.clk.open { background: rgba(255,255,255,.05); outline: none; }
+  .tug.clk.open { border-radius: 10px 10px 0 0; }
+  .blog { background: rgba(255,255,255,.03); border-radius: 0 0 10px 10px; padding: 10px 12px 12px; margin-bottom: 4px; }
+  .blog[hidden] { display: none; }
+  .bl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 6px; }
+  .bl-it { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto auto; align-items: center; gap: 6px; padding: 5px 8px; border-radius: 8px; background: rgba(6,24,27,.5); font-size: 12px; }
+  .bl-it .pic { width: 28px; height: 28px; display: grid; place-items: center; }
+  .bl-it .pic .wicon { width: 24px; height: 24px; object-fit: contain; margin: 0; }
+  .bl-it b { font-weight: 500; line-height: 1.25; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .bl-it.none .pic { opacity: .35; filter: grayscale(1); } .bl-it.none b { color: var(--muted); }
+  .bl-a, .bl-b { font-weight: 700; font-size: 11px; min-width: 22px; text-align: center; }
+  .bl-a { color: var(--pa); } .bl-b { color: var(--pb); }
+  .bl-a.no, .bl-b.no { color: var(--muted); opacity: .5; font-weight: 500; }
   .tug { display: grid; grid-template-columns: minmax(0, 1fr) minmax(90px, 1.3fr) minmax(0, 1fr); gap: 4px 14px; align-items: center; padding: 9px 2px; border-top: 1px solid var(--line); }
   .tug:first-child { border-top: 0; }
   .tug .a, .tug .b { font-weight: 600; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -2262,7 +2276,8 @@ function renderComparePage(a, b) {
   // bosses either of them has killed
   const bn = [...new Set([...Object.keys(pd(ea || {}, A.slug).act || {}), ...Object.keys(pd(eb || {}, B.slug).act || {})])].filter(isBoss)
     .map(n => ({ n, a: get(ea, A.slug, (d, s) => act(d, s, n)), b: get(eb, B.slug, (d, s) => act(d, s, n)) })).filter(x => x.a + x.b > 0).sort((x, y) => (y.a + y.b) - (x.a + x.b));
-  const bossRows = bn.map((x, i) => { const r = tug(x.n, x.a, x.b, fmt, null, null, false); return i < 10 ? r : r.replace("<div class='tug'>", "<div class='tug dextra' hidden>"); }).join("") +
+  const bossRows = bn.map((x, i) => { const r = tug(x.n, x.a, x.b, fmt, null, null, false).replace("<div class='tug'>", "<div class='tug clk' role='button' tabindex='0' aria-expanded='false' title='Show the collection log'>") + bossLogHtml(x.n, A, B);
+    return i < 10 ? r : r.replace("<div class='tug clk'", "<div class='tug clk dextra' hidden"); }).join("") +
     (bn.length > 10 ? "<p class='bfoot' style='margin-top:6px'><button type='button' class='linkbtn dryall' aria-expanded='false' data-label='Show all " + bn.length + "'>Show all " + bn.length + "</button></p>" : "");
   // pets: every pet either of them has, with who has it
   const pets = {}; [[pa, "a"], [pb, "b"]].forEach(([l, k]) => (l || []).forEach(x => { (pets[x.key] = pets[x.key] || { x, a: 0, b: 0 })[k] = x.count; }));
@@ -2488,6 +2503,41 @@ function topicIcon(name, cls) {
 
 // The same picture by item name (Dry streaks and Luck know items by name); items not in anyone's log use "<name>.png".
 let clogIds = null;
+// Collection log of one boss for two players (compare page): the boss's tracked uniques (DRY_TABLE) plus every item
+// either of them has in the matching TempleOSRS category. Only synced players are known; others show "–".
+const BOSS_CAT = { "Dagannoth Rex": "dagannoth_kings", "Dagannoth Prime": "dagannoth_kings", "Dagannoth Supreme": "dagannoth_kings",
+  "The Corrupted Gauntlet": "the_gauntlet", "TzTok-Jad": "the_fight_caves", "TzKal-Zuk": "the_inferno", "Sol Heredit": "fortis_colosseum",
+  "Lunar Chests": "moons_of_peril", "Phosani's Nightmare": "the_nightmare", "Nightmare": "the_nightmare", "Calvar'ion": "vetion_and_calvarion",
+  "Spindel": "venenatis_and_spindel", "Artio": "callisto_and_artio", "Crystalline Hunllef": "the_gauntlet", "Corrupted Hunllef": "the_gauntlet" };
+let clogCats = null;
+function bossCat(name) {
+  if (!clogCats) { clogCats = new Set(); Object.values(H.clogs || {}).forEach(c => Object.values(c.items || {}).forEach(x => clogCats.add(x[2]))); }
+  const raw = name.replace(/\s*(:|-)\s*(hard|expert|entry|challenge|corrupted)?\s*mode$/i, "");
+  if (BOSS_CAT[raw]) return BOSS_CAT[raw];
+  const sl = raw.toLowerCase().replace(/['’]/g, "").replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
+  const tries = [sl, sl.replace(/^the_/, ""), "the_" + sl];
+  return tries.find(t => clogCats.has(t)) || [...clogCats].find(c => c.startsWith(sl + "_and_")) || tries[1];
+}
+function bossLogHtml(name, A, B) {
+  const cat = bossCat(name), ia = (H.clogs || {})[A.slug], ib = (H.clogs || {})[B.slug], items = {};
+  if (!clogIds) itemImg("");
+  DRY_TABLE.filter(r => r[1].includes(name)).forEach(r => r[2].forEach(([n]) => { const id = clogIds[n.toLowerCase()]; items[id || n] = { id, n }; }));
+  [ia, ib].forEach(c => c && Object.entries(c.items || {}).forEach(([id, x]) => { if (x[2] === cat) items[id] = { id, n: itemName(id) }; }));
+  const list = Object.values(items);
+  const cnt = (c, it) => !c ? null : it.id && c.items[it.id] ? c.items[it.id][0] : 0;
+  const tag = (v, k) => "<span class='bl-" + k + (v ? "" : " no") + "'>" + (v == null ? "–" : v ? "×" + fmt(v) : "0") + "</span>";
+  const body = list.length ? "<div class='bl-grid'>" + list.map(it => { const a = cnt(ia, it), b = cnt(ib, it);
+      return "<div class='bl-it" + (a || b ? "" : " none") + "' title='" + esc(it.n) + "'><span class='pic'>" + (it.id ? wikiIcon(it.id, "sm") : itemImg(it.n, "sm")) + "</span><b>" + esc(it.n) + "</b>" + tag(a, "a") + tag(b, "b") + "</div>"; }).join("") + "</div>"
+    : "<p class='muted' style='margin:0;font-size:13px'>No log items known for this boss.</p>";
+  return "<div class='blog' hidden>" + (!ia || !ib ? "<p class='muted' style='margin:0 0 8px;font-size:12px'>" + esc([!ia && A.name, !ib && B.name].filter(Boolean).join(" and ")) + ": no TempleOSRS sync</p>" : "") + body + "</div>";
+}
+document.addEventListener("click", ev => {
+  const t = ev.target.closest(".tug.clk");
+  if (!t || ev.target.closest("a")) return;
+  const box = t.nextElementSibling; if (!box || !box.classList.contains("blog")) return;
+  box.hidden = !box.hidden; t.classList.toggle("open", !box.hidden); t.setAttribute("aria-expanded", String(!box.hidden));
+});
+document.addEventListener("keydown", ev => { if ((ev.key === "Enter" || ev.key === " ") && ev.target.matches && ev.target.matches(".tug.clk")) { ev.preventDefault(); ev.target.click(); } });
 function itemImg(name, cls) {
   if (!clogIds) { clogIds = {}; Object.entries(H.clogNames || {}).forEach(([id, n]) => clogIds[n.toLowerCase()] = id); }
   const id = clogIds[String(name).toLowerCase()];
