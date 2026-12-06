@@ -591,14 +591,14 @@
   .dry .dmore .dmiss { opacity: .4; }
   .blegend { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; margin: 8px 0 2px; }
   .blegend .a { color: var(--pa); } .blegend .b { color: var(--pb); }
-  .blrow { display: grid; grid-template-columns: 70px minmax(0, 1fr) 70px; gap: 10px; align-items: center; padding: 8px 2px; border-top: 1px solid var(--line); }
+  .blrow { display: grid; grid-template-columns: 96px minmax(0, 1fr) 96px; gap: 10px; align-items: center; padding: 8px 2px; border-top: 1px solid var(--line); }
   .blrow:first-child { border-top: 0; }
   .blrow[hidden] { display: none; }
   .blrow .mid { display: flex; flex-direction: column; align-items: center; text-align: center; font-size: 14px; font-weight: 600; min-width: 0; }
   .blrow .mid small { color: var(--muted); font-size: 12px; font-weight: 400; }
   .blrow .bl { display: flex; flex-direction: column; }
   .blrow .bl.b { align-items: flex-end; text-align: right; }
-  .blrow .bl b { color: var(--dc); font-variant-numeric: tabular-nums; }
+  .blrow .bl b { color: var(--dc); font-variant-numeric: tabular-nums; white-space: nowrap; }
   .blrow .bl small { color: var(--muted); font-size: 12px; }
   .drypair { display: grid; grid-template-columns: 1fr; gap: 16px; align-items: start; }
   @media (min-width: 1000px) { .drypair { grid-template-columns: 1fr 1fr; } }
@@ -2187,7 +2187,6 @@ const DRY_TABLE = [
   ["Shellbane Gryphon", ["Shellbane Gryphon"], [["Belle's folly", 75], ["Jar of feathers", 2000], ["Gull", 3000]]],
   ["The Leviathan", ["The Leviathan"], [["Venator vestige", 768], ["Leviathan's lure", 768], ["Virtus mask", 2304], ["Virtus robe top", 2304], ["Virtus robe bottom", 2304], ["Lil'viathan", 2500]]],
   ["The Whisperer", ["The Whisperer"], [["Bellator vestige", 512], ["Siren's staff", 512], ["Virtus mask", 1536], ["Virtus robe top", 1536], ["Virtus robe bottom", 1536], ["Wisp", 2000]]],
-  ["Nex", ["Nex"], [["Zaryte vambraces", 172], ["Nihil horn", 258], ["Torva full helm", 258], ["Torva platebody", 258], ["Torva platelegs", 258], ["Ancient hilt", 516], ["Nexling", 500]]],
   ["TzTok-Jad", ["TzTok-Jad"], [["Tzrek-jad", 200]]],
   ["TzKal-Zuk", ["TzKal-Zuk"], [["Jal-nib-rek", 100]]],
   ["Kraken", ["Kraken"], [["Trident of the seas", 512], ["Jar of dirt", 1000], ["Pet kraken", 3000]]],
@@ -2227,8 +2226,8 @@ const isRaidTable = t => isRaid(t[0]);
 // Per item: who drops it, with which KC names and rates. Items on two tables (Virtus: Duke Sucellus and Vardorvis) add up.
 // Group bosses (owner's request, December 2026): the unique rolls scale with each player's damage share, so in a team
 // of N a player's own chance is about 1/N of the solo rate. Assumed team sizes; the pets keep their static rate.
-const DRY_GROUP = { "The Royal Titans": 2, "Yama": 2, "Nex": 3 };
-const DRY_STATIC = new Set(["bran", "yami", "nexling"]);
+const DRY_GROUP = { "The Royal Titans": 2, "Yama": 2 };
+const DRY_STATIC = new Set(["bran", "yami"]);  // Nex is left out: the team size differs per kill (owner's choice)
 const groupRate = (boss, item, r) => DRY_GROUP[boss] && !DRY_STATIC.has(dryKey(item)) ? r * DRY_GROUP[boss] : r;
 const groupTxt = boss => DRY_GROUP[boss] ? (DRY_GROUP[boss] === 2 ? "duo" : "team of " + DRY_GROUP[boss]) + " assumed" : "";
 const DRY_ITEMS = (() => { const m = {};
@@ -2300,7 +2299,7 @@ const rateTxt = n => "1/" + fmt(n);
 function dryInfo(slug, extra) {
   const have = slug && (H.clogs || {})[slug] ? logKeys(slug) : null;
   return "<details class='dryinfo'><summary>Which items count?</summary><p class='note'>Boss uniques and pets, with the drop rate per kill from the OSRS Wiki (at group bosses your own share for the assumed team size)" + (have ? ". ✓ = already in your log" : "") +
-    ". Items that also drop from ordinary monsters without a kill count (Occult necklace, Kraken tentacle, Granite maul, Dragon chainbody, Draconic visage) and non-boss logs (skilling, minigames, clues) are left out.</p><div class='dinfo'>" +
+    ". Items that also drop from ordinary monsters without a kill count (Occult necklace, Kraken tentacle, Granite maul, Dragon chainbody, Draconic visage), Nex (the team size differs per kill) and non-boss logs (skilling, minigames, clues) are left out.</p><div class='dinfo'>" +
     DRY_TABLE.map(t => "<div><b>" + topicIcon(t[1][0], "xs") + esc(t[0]) + (isRaidTable(t) ? " <span class='muted' style='font-weight:500'>(estimate)</span>" : DRY_GROUP[t[0]] ? " <span class='muted' style='font-weight:500'>(" + groupTxt(t[0]) + ")</span>" : "") + "</b><span>" +
       t[2].map(([n, r]) => "<span class='" + (have && have.has(dryKey(n)) ? "got" : "") + "'>" + (have && have.has(dryKey(n)) ? "✓ " : "") + esc(n) + " <small>" +
         (Array.isArray(r) ? r.map((x, i) => rateTxt(x) + " " + esc(t[1][i].replace(/^The /, ""))).join(", ") : rateTxt(groupRate(t[0], n, r))) + "</small></span>").join("") + "</span></div>").join("") +
@@ -2452,6 +2451,21 @@ const lvSeg = () => "<div class='seg lvseg' role='group' aria-label='Count per'>
 // For each tracked boss the player killed: expected uniques (lam = kc / rate over all its uniques) against what they got (n).
 // An item two bosses drop (Virtus) counts, count and expectation, at the boss where the player expects most of it.
 // drier = P(more than n drops), luckier = P(fewer than n), the same measures as the item rows.
+// Standard normal: cdf (Abramowitz-Stegun 26.2.17) and its inverse (Acklam), for combining item percentiles.
+function normCdf(z) { const t = 1 / (1 + 0.2316419 * Math.abs(z)), d = 0.3989423 * Math.exp(-z * z / 2);
+  const p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274)))); return z > 0 ? 1 - p : p; }
+function normInv(p) {
+  p = Math.min(1 - 1e-9, Math.max(1e-9, p));
+  const a = [-39.6968302866538, 220.946098424521, -275.928510446969, 138.357751867269, -30.6647980661472, 2.50662827745924],
+    b = [-54.4760987982241, 161.585836858041, -155.698979859887, 66.8013118877197, -13.2806815528857],
+    c = [-0.00778489400243029, -0.322396458041136, -2.40075827716184, -2.54973253934373, 4.37466414146497, 2.93816398269878],
+    d = [0.00778469570904146, 0.32246712907004, 2.445134137143, 3.75440866190742];
+  const lo = 0.02425;
+  if (p < lo) { const q = Math.sqrt(-2 * Math.log(p)); return (((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) / ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1); }
+  if (p > 1 - lo) return -normInv(1 - p);
+  const q = p - 0.5, r = q * q;
+  return (((((a[0] * r + a[1]) * r + a[2]) * r + a[3]) * r + a[4]) * r + a[5]) * q / (((((b[0] * r + b[1]) * r + b[2]) * r + b[3]) * r + b[4]) * r + 1);
+}
 function bossLuck(slug) {
   const day = dryDay(slug); if (!day) return null;
   const counts = {};
@@ -2459,29 +2473,33 @@ function bossLuck(slug) {
   Object.entries(DRY_ANY).forEach(([k, parts]) => { counts[k] = parts.reduce((n, x) => n + (counts[x] || 0), 0); });
   const by = {};
   DRY_TABLE.forEach(t => { const kc = t[1].reduce((s, n) => s + (act(day, slug, n) || 0), 0);
-    if (kc > 0) by[t[0]] = { boss: t[0], icon: t[1].find(n => act(day, slug, n) > 0), kc, lam: 0, n: 0, items: [], est: isRaidTable(t) || !!DRY_GROUP[t[0]] }; });
+    if (kc > 0) by[t[0]] = { boss: t[0], icon: t[1].find(n => act(day, slug, n) > 0), kc, lam: 0, n: 0, items: [], z: [], est: isRaidTable(t) || !!DRY_GROUP[t[0]] }; });
   Object.keys(DRY_ITEMS).forEach(k => { const d = dryness(day, slug, k); if (!d || !by[d.boss]) return;
-    const b = by[d.boss], c = counts[k] || 0; b.lam += d.x; b.n += c; b.items.push([d.item, c]); });
+    const b = by[d.boss], c = counts[k] || 0; b.lam += d.x; b.n += c; b.items.push([d.item, c]);
+    // this item's own percentile (mid-p: ties count half), as a z-score
+    const u = 1 - atLeast(c, d.x) + (atLeast(c, d.x) - atLeast(c + 1, d.x)) / 2; b.z.push(normInv(u)); });
+  // Bosses within about 54% either way (|z| < 0.1) are neither dry nor lucky and stay off the lists.
+  // Every unique weighs the same, however rare: the item z-scores are combined (Stouffer), so one very rare drop
+  // is not outweighed by many copies of a common one. luck = share of players with this KC who'd do worse.
   return Object.values(by).filter(b => b.lam > 0).map(b => {
-    const pLess = 1 - atLeast(b.n, b.lam), pMore = atLeast(b.n + 1, b.lam);
-    return Object.assign(b, { ratio: b.n / b.lam, luck: pLess, pct: pMore, dry: b.n < b.lam });
+    const z = b.z.reduce((s, x) => s + x, 0) / Math.sqrt(b.z.length), q = normCdf(z);
+    return Object.assign(b, { ratio: b.n / b.lam, zs: z, luck: q, pct: 1 - q, dry: z < 0 });
   });
 }
-const bossDryList = slug => { const l = bossLuck(slug); return l && l.filter(b => b.dry).sort((a, b) => b.pct - a.pct || b.lam - a.lam); };
-const bossLuckList = slug => { const l = bossLuck(slug); return l && l.filter(b => !b.dry).sort((a, b) => b.luck - a.luck || b.ratio - a.ratio); };
-const ratioTxt = r => (r >= 10 ? Math.round(r) : r < 0.05 ? "0" : r.toFixed(1)) + "×";
+const bossDryList = slug => { const l = bossLuck(slug); return l && l.filter(b => b.zs <= -0.1).sort((a, b) => a.zs - b.zs); };
+const bossLuckList = slug => { const l = bossLuck(slug); return l && l.filter(b => b.zs >= 0.1).sort((a, b) => b.zs - a.zs); };
 function bossRow(b, p) {
   const col = b.dry ? dryColor(0.5 + b.pct * 2.5) : luckColor(b.luck), pc = b.dry ? b.pct : b.luck;
   const what = b.dry ? "drier than " + dryPct(b.pct) : "luckier than " + luckPct(b.luck);
   const got = b.items.filter(x => x[1] > 0).length;
   return "<div class='dry" + (b.dry ? "" : " luck") + "' style='--dc:" + col + "'><span class='dn'>" + topicIcon(b.icon, "sm") + "<span><b><span class='dtxt'>" + esc(b.boss) + "</span> <button type='button' class='linkbtn drymore' aria-expanded='false'>items</button></b>" +
     "<small>" + (p ? nameLink(p) + " · " : "") + fmt(b.kc) + " kc" + (b.est ? " · " + (groupTxt(b.boss) || "estimate") : "") + "</small></span></span>" +
-    "<span class='dv num'><b title='" + esc(ratioTxt(b.ratio) + " the expected uniques") + "'>" + fmt(b.n) + " of " + (b.lam < 0.1 ? "<0.1" : b.lam.toFixed(1)) + " expected</b><small>" + what + "</small></span>" +
+    "<span class='dv num'><b>" + what[0].toUpperCase() + what.slice(1) + "</b><small>" + fmt(b.n) + " of " + (b.lam < 0.1 ? "<0.1" : b.lam.toFixed(1)) + " expected</small></span>" +
     "<span class='dbar' role='img' aria-label='" + esc(what[0].toUpperCase() + what.slice(1) + " of players") + "'><i style='width:" + (pc * 100).toFixed(1) + "%'></i></span>" +
     "<div class='dmore' hidden><small>" + got + " of " + b.items.length + " uniques in the log:</small>" +
     b.items.slice().sort((x, y) => y[1] - x[1]).map(([n, c]) => "<span" + (c ? "" : " class='dmiss'") + ">" + dryImg(n) + (c > 1 ? "<span class='dcnt'>" + c + "×</span>" : "") + esc(n) + "</span>").join("") + "</div></div>";
 }
-const BOSS_NOTE = "Per boss, every tracked unique counts together: “3 of 6.0 expected” means 3 uniques where your kill count gives 6 on average. “Drier than 80%”: 80% of players with that kill count have more; “luckier than 80%”: 80% have fewer. Items two bosses drop (Virtus) count at the boss you killed most.";
+const BOSS_NOTE = "Per boss, every tracked unique counts the same, however rare: each item gets its own luck score against your kill count, and those are combined, so one very rare drop is not outweighed by many copies of a common one. “Luckier than 80%”: you did better than 80% of players with that kill count; “drier than 80%”: worse. “3 of 6.0 expected” is the plain count of all uniques. Items two bosses drop (Virtus) count at the boss you killed most.";
 function bossCard(slug, dry) {
   const list = dry ? bossDryList(slug) : bossLuckList(slug);
   if (!list) return dry ? dryCard(slug) : "";
@@ -2499,14 +2517,15 @@ function bossCompare(A, B) {
   const mb = Object.fromEntries(lb.map(b => [b.boss, b]));
   const rows = la.filter(b => mb[b.boss]).map(a => [a, mb[a.boss]]).sort((x, y) => (y[0].lam + y[1].lam) - (x[0].lam + x[1].lam));
   if (!rows.length) return wrap("<p class='empty-note'>No tracked bosses they both killed.</p>");
-  const sum = (i, f) => rows.reduce((s, r) => s + r[i][f], 0), ra = sum(0, "n") / sum(0, "lam"), rb = sum(1, "n") / sum(1, "lam");
+  const zsum = i => rows.reduce((s, r) => s + r[i].zs, 0) / Math.sqrt(rows.length), za = zsum(0), zb = zsum(1);
+  const pctTxt = z => z < 0 ? "drier than " + dryPct(1 - normCdf(z)) : "luckier than " + luckPct(normCdf(z));
   const cell = (b, side) => { const col = b.dry ? dryColor(0.5 + b.pct * 2.5) : luckColor(b.luck);
-    return "<span class='bl " + side + "' style='--dc:" + col + "'><b>" + ratioTxt(b.ratio) + "</b><small>" + fmt(b.n) + " of " + (b.lam < 0.1 ? "<0.1" : b.lam.toFixed(1)) + "</small></span>"; };
+    return "<span class='bl " + side + "' style='--dc:" + col + "'><b>" + (b.dry ? "Dry " + dryPct(b.pct) : "Lucky " + luckPct(b.luck)) + "</b><small>" + fmt(b.n) + " of " + (b.lam < 0.1 ? "<0.1" : b.lam.toFixed(1)) + "</small></span>"; };
   const html = rows.map(([a, b], i) => "<div class='blrow" + (i >= 5 ? " dextra' hidden" : "'") + ">" + cell(a, "a") + "<span class='mid'>" + topicIcon(a.icon, "xs") + esc(a.boss) + "<small>" + fmt(a.kc) + " vs " + fmt(b.kc) + " kc</small></span>" + cell(b, "b") + "</div>").join("");
-  const win = ra === rb ? null : ra > rb ? A : B;
+  const win = Math.abs(za - zb) < 1e-6 ? null : za > zb ? A : B;
   const more = rows.length > 5 ? "<p class='bfoot' style='margin-top:6px'><button type='button' class='linkbtn dryall' aria-expanded='false' data-label='Show all " + rows.length + " bosses'>Show all " + rows.length + " bosses</button></p>" : "";
   return wrap("<p style='margin:0 0 6px;color:var(--text-2)'>" + (win ? "<b style='color:var(--text)'>" + esc(win.name) + "</b> is the luckier of the two: " : "Equally lucky: ") +
-    ratioTxt(ra) + " vs " + ratioTxt(rb) + " the expected uniques on " + rows.length + " shared bosses.</p>" +
+    esc(A.name) + " " + pctTxt(za) + ", " + esc(B.name) + " " + pctTxt(zb) + " on " + rows.length + " shared bosses.</p>" +
     "<div class='blegend'><span class='a'>" + esc(A.name) + "</span><span class='b'>" + esc(B.name) + "</span></div><div class='bls'>" + html + "</div>" + more +
     "<p class='note dextra' hidden style='margin-top:10px'>" + esc(BOSS_NOTE) + "</p>");
 }
