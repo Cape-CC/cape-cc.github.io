@@ -2225,9 +2225,15 @@ const logKeys = slug => { const s = new Set(Object.keys(H.clogs[slug].items || {
 const dryKey = n => String(n).toLowerCase().replace(/\s*\([^)]*\)\s*$/, "").trim();  // "Scythe of vitur (uncharged)" -> "scythe of vitur"
 const isRaidTable = t => isRaid(t[0]);
 // Per item: who drops it, with which KC names and rates. Items on two tables (Virtus: Duke Sucellus and Vardorvis) add up.
+// Group bosses (owner's request, December 2026): the unique rolls scale with each player's damage share, so in a team
+// of N a player's own chance is about 1/N of the solo rate. Assumed team sizes; the pets keep their static rate.
+const DRY_GROUP = { "The Royal Titans": 2, "Yama": 2, "Nex": 3 };
+const DRY_STATIC = new Set(["bran", "yami", "nexling"]);
+const groupRate = (boss, item, r) => DRY_GROUP[boss] && !DRY_STATIC.has(dryKey(item)) ? r * DRY_GROUP[boss] : r;
+const groupTxt = boss => DRY_GROUP[boss] ? (DRY_GROUP[boss] === 2 ? "duo" : "team of " + DRY_GROUP[boss]) + " assumed" : "";
 const DRY_ITEMS = (() => { const m = {};
   DRY_TABLE.forEach(t => t[2].forEach(([item, rate]) => { const k = dryKey(item);
-    (m[k] = m[k] || { item, src: [] }).src.push({ boss: t[0], raid: isRaidTable(t), kc: t[1].map((n, i) => [n, Array.isArray(rate) ? rate[i] : rate]) }); }));
+    (m[k] = m[k] || { item, src: [] }).src.push({ boss: t[0], raid: isRaidTable(t) || (!!DRY_GROUP[t[0]] && !DRY_STATIC.has(k)), kc: t[1].map((n, i) => [n, groupRate(t[0], item, Array.isArray(rate) ? rate[i] : rate)]) }); }));
   return m; })();
 // How dry a kill count is: x = expected drops (kc / rate, added up over every source), and the chance
 // that you would have had the item by now, 1 - (1 - 1/rate)^kc, which is "drier than X% of players".
@@ -2267,7 +2273,7 @@ const dryX = x => (x >= 10 ? Math.round(x) : x < 0.1 ? "<0.1" : x.toFixed(1)) + 
 const dryPct = p => p >= 0.995 ? "99%+" : p < 0.01 ? "<1%" : Math.round(p * 100) + "%";
 function dryRow(d, p) {
   const ic = itemImg(d.item, "sm");
-  return "<div class='dry' style='--dc:" + dryColor(d.x) + "'><span class='dn'>" + ic + "<span><b title='" + esc(listText([d.item].concat(d.more || []))) + "'><span class='dtxt'>" + esc(d.item) + (d.more && d.more.length ? dryFull(d.more) + "</span> <button type='button' class='linkbtn drymore' aria-expanded='false'>+" + d.more.length + " more</button>" : "</span>") + "</b><small>" + (p ? nameLink(p) + " · " : "") + fmt(d.kc) + " " + esc(d.label) + " kc" + (d.est ? " · estimate" : "") + "</small></span></span>" +
+  return "<div class='dry' style='--dc:" + dryColor(d.x) + "'><span class='dn'>" + ic + "<span><b title='" + esc(listText([d.item].concat(d.more || []))) + "'><span class='dtxt'>" + esc(d.item) + (d.more && d.more.length ? dryFull(d.more) + "</span> <button type='button' class='linkbtn drymore' aria-expanded='false'>+" + d.more.length + " more</button>" : "</span>") + "</b><small>" + (p ? nameLink(p) + " · " : "") + fmt(d.kc) + " " + esc(d.label) + " kc" + (d.est ? " · " + (groupTxt(d.boss) || "estimate") : "") + "</small></span></span>" +
     "<span class='dv num'><b>" + dryX(d.x) + " dry</b><small>drier than " + dryPct(d.pct) + "</small></span>" +
     "<span class='dbar' role='img' aria-label='" + esc("Drier than " + dryPct(d.pct) + " of players") + "'><i style='width:" + (d.pct * 100).toFixed(1) + "%'></i></span>" +
     (d.more && d.more.length ? "<div class='dmore' hidden><small>Same boss and rate, so the same numbers:</small>" + d.more.map(n => "<span>" + dryImg(n) + esc(n) + "</span>").join("") + "</div>" : "") + "</div>";
@@ -2293,11 +2299,11 @@ const rateTxt = n => "1/" + fmt(n);
 // "Which items count?": every tracked boss with its uniques and rates; with a player, the ones they have are ticked.
 function dryInfo(slug, extra) {
   const have = slug && (H.clogs || {})[slug] ? logKeys(slug) : null;
-  return "<details class='dryinfo'><summary>Which items count?</summary><p class='note'>Boss uniques and pets, with the drop rate per kill from the OSRS Wiki" + (have ? ". ✓ = already in your log" : "") +
+  return "<details class='dryinfo'><summary>Which items count?</summary><p class='note'>Boss uniques and pets, with the drop rate per kill from the OSRS Wiki (at group bosses your own share for the assumed team size)" + (have ? ". ✓ = already in your log" : "") +
     ". Items that also drop from ordinary monsters without a kill count (Occult necklace, Kraken tentacle, Granite maul, Dragon chainbody, Draconic visage) and non-boss logs (skilling, minigames, clues) are left out.</p><div class='dinfo'>" +
-    DRY_TABLE.map(t => "<div><b>" + topicIcon(t[1][0], "xs") + esc(t[0]) + (isRaidTable(t) ? " <span class='muted' style='font-weight:500'>(estimate)</span>" : "") + "</b><span>" +
+    DRY_TABLE.map(t => "<div><b>" + topicIcon(t[1][0], "xs") + esc(t[0]) + (isRaidTable(t) ? " <span class='muted' style='font-weight:500'>(estimate)</span>" : DRY_GROUP[t[0]] ? " <span class='muted' style='font-weight:500'>(" + groupTxt(t[0]) + ")</span>" : "") + "</b><span>" +
       t[2].map(([n, r]) => "<span class='" + (have && have.has(dryKey(n)) ? "got" : "") + "'>" + (have && have.has(dryKey(n)) ? "✓ " : "") + esc(n) + " <small>" +
-        (Array.isArray(r) ? r.map((x, i) => rateTxt(x) + " " + esc(t[1][i].replace(/^The /, ""))).join(", ") : rateTxt(r)) + "</small></span>").join("") + "</span></div>").join("") +
+        (Array.isArray(r) ? r.map((x, i) => rateTxt(x) + " " + esc(t[1][i].replace(/^The /, ""))).join(", ") : rateTxt(groupRate(t[0], n, r))) + "</small></span>").join("") + "</span></div>").join("") +
     "</div>" + (extra ? "<p class='note' style='margin-top:10px'>" + extra + "</p>" : "") + "</details>";
 }
 // One click handler for every dry streak list: "+N more" and "Show all".
@@ -2383,7 +2389,7 @@ function luckRow(d, p) {
   // Every item of a row has the same count, so each name gets it ("2×", in front so a cut-off name keeps it).
   const nm = n => (d.n > 1 ? "<span class='dcnt'>" + d.n + "×</span>" : "") + esc(n);
   return "<div class='dry luck' style='--dc:" + luckColor(d.luck) + "'><span class='dn'>" + ic + "<span><b title='" + esc(listText([d.item].concat(d.more).map(n => d.n > 1 ? d.n + "× " + n : n))) + "'><span class='dtxt'>" + nm(d.item) +
-    (d.more.length ? dryFull(d.more, nm) + "</span> <button type='button' class='linkbtn drymore' aria-expanded='false'>+" + d.more.length + " more</button>" : "</span>") + "</b><small>" + (p ? nameLink(p) + " · " : "") + fmt(d.kc) + " " + esc(d.label) + " kc · " + exp + " expected" + (d.est ? " · estimate" : "") + "</small></span></span>" +
+    (d.more.length ? dryFull(d.more, nm) + "</span> <button type='button' class='linkbtn drymore' aria-expanded='false'>+" + d.more.length + " more</button>" : "</span>") + "</b><small>" + (p ? nameLink(p) + " · " : "") + fmt(d.kc) + " " + esc(d.label) + " kc · " + exp + " expected" + (d.est ? " · " + (groupTxt(d.boss) || "estimate") : "") + "</small></span></span>" +
     "<span class='dv num'><b>" + (d.ratio >= 10 ? Math.round(d.ratio) : d.ratio.toFixed(1)) + "× expected</b><small>luckier than " + luckPct(d.luck) + "</small></span>" +
     "<span class='dbar' role='img' aria-label='" + esc("Luckier than " + luckPct(d.luck) + " of players") + "'><i style='width:" + (d.luck * 100).toFixed(1) + "%'></i></span>" +
     (d.more.length ? "<div class='dmore' hidden><small>Same boss, rate and count, so the same numbers:</small>" + d.more.map(n => "<span>" + dryImg(n) + nm(n) + "</span>").join("") + "</div>" : "") + "</div>";
@@ -2453,7 +2459,7 @@ function bossLuck(slug) {
   Object.entries(DRY_ANY).forEach(([k, parts]) => { counts[k] = parts.reduce((n, x) => n + (counts[x] || 0), 0); });
   const by = {};
   DRY_TABLE.forEach(t => { const kc = t[1].reduce((s, n) => s + (act(day, slug, n) || 0), 0);
-    if (kc > 0) by[t[0]] = { boss: t[0], icon: t[1].find(n => act(day, slug, n) > 0), kc, lam: 0, n: 0, items: [], est: isRaidTable(t) }; });
+    if (kc > 0) by[t[0]] = { boss: t[0], icon: t[1].find(n => act(day, slug, n) > 0), kc, lam: 0, n: 0, items: [], est: isRaidTable(t) || !!DRY_GROUP[t[0]] }; });
   Object.keys(DRY_ITEMS).forEach(k => { const d = dryness(day, slug, k); if (!d || !by[d.boss]) return;
     const b = by[d.boss], c = counts[k] || 0; b.lam += d.x; b.n += c; b.items.push([d.item, c]); });
   return Object.values(by).filter(b => b.lam > 0).map(b => {
@@ -2469,7 +2475,7 @@ function bossRow(b, p) {
   const what = b.dry ? "drier than " + dryPct(b.pct) : "luckier than " + luckPct(b.luck);
   const got = b.items.filter(x => x[1] > 0).length;
   return "<div class='dry" + (b.dry ? "" : " luck") + "' style='--dc:" + col + "'><span class='dn'>" + topicIcon(b.icon, "sm") + "<span><b><span class='dtxt'>" + esc(b.boss) + "</span> <button type='button' class='linkbtn drymore' aria-expanded='false'>items</button></b>" +
-    "<small>" + (p ? nameLink(p) + " · " : "") + fmt(b.kc) + " kc" + (b.est ? " · estimate" : "") + "</small></span></span>" +
+    "<small>" + (p ? nameLink(p) + " · " : "") + fmt(b.kc) + " kc" + (b.est ? " · " + (groupTxt(b.boss) || "estimate") : "") + "</small></span></span>" +
     "<span class='dv num'><b title='" + esc(ratioTxt(b.ratio) + " the expected uniques") + "'>" + fmt(b.n) + " of " + (b.lam < 0.1 ? "<0.1" : b.lam.toFixed(1)) + " expected</b><small>" + what + "</small></span>" +
     "<span class='dbar' role='img' aria-label='" + esc(what[0].toUpperCase() + what.slice(1) + " of players") + "'><i style='width:" + (pc * 100).toFixed(1) + "%'></i></span>" +
     "<div class='dmore' hidden><small>" + got + " of " + b.items.length + " uniques in the log:</small>" +
