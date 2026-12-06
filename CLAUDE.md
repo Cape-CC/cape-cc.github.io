@@ -80,7 +80,7 @@ Each can show gains over 24 hours (rolling, via `ago24`), 7 days or 30 days (com
 The timeline puts a change on the day of the snapshot that first shows it. A monthly competition counts from the last snapshot before the 1st to the last snapshot of the final day.
 
 ## Home page layout (December 2026, owner's choice: calmer and shorter)
-- Header menu: Home, Timeline, Players, Compare, Hall of fame (pages only, no section links). Feedback is in the footer, not in the header.
+- Header menu: Home, Timeline, Players, Compare, Hall of fame (pages only, no section links). Feedback is a speech-bubble button next to My settings (owner's choice, December 2026), plus a footer link. On 901–1199px the "I am" word is hidden so the header stays on one row.
 - Order: competition hero (an empty Drop of the month is one short line), Leaderboards, What have members been training?, Coming up, Luck, Clan progress. Clan pulse was dropped (Clan progress shows the same XP).
 - Competition setup lives at the bottom of the Hall of fame (`#archive`). Under the podium there is no text or buttons any more (no "Keep it up", "Counted from", "Follow my progress" or "Next month"; owner's choice, December 2026), only places 4+.
 - Section headings are 26px (24px on phones) with 44px between sections. Prefer folding new things into an existing block over adding a new section.
@@ -95,7 +95,7 @@ The timeline puts a change on the day of the snapshot that first shows it. A mon
 - The site address contains the owner's GitHub username. Moving the repo to a GitHub organisation (for example `capecc`) was suggested; undecided.
 
 ## Feedback
-A "Send feedback" link in the footer opens a small "Send feedback" dialog: Idea / Bug / Other, the text and an optional name
+A speech-bubble button next to My settings (and a "Send feedback" link in the footer) opens a small "Send feedback" dialog: Idea / Bug / Other, the text and an optional name
 (filled in from "I am"). It posts to a Google Form owned by the site owner (`FEEDBACK` in `index.html`: form id and the entry id of its one paragraph question;
 left empty, the link stays hidden). Everything is packed into that one answer: `[Kind] from <name> · page <page>` and the text. A hidden honeypot field and
 a 10-second pause per device keep spam down. No secrets in the page. `feedback_sync.py` (a step of the hourly workflow) reads the responses sheet,
