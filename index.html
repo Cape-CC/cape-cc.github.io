@@ -2142,7 +2142,7 @@ function dropsHtml(slug) {
 // (CoX 1/29, ToB 1/36, ToA 1/25, the same as Drop of the month). Only items whose every source has a kill count on the
 // hiscores: Occult necklace, Kraken tentacle, Granite maul and the like also drop from slayer monsters, so they are left out. Add or fix bosses here.
 const DRY_TABLE = [
-  ["Vorkath", ["Vorkath"], [["Vorkath's head", 50], ["Skeletal visage", 5000], ["Jar of decay", 3000], ["Vorki", 3000]]],
+  ["Vorkath", ["Vorkath"], [["Vorkath's head", 50], ["Dragonbone necklace", 1000], ["Skeletal visage", 5000], ["Jar of decay", 3000], ["Vorki", 3000]]],
   ["Zulrah", ["Zulrah"], [["Tanzanite fang", 512], ["Magic fang", 512], ["Serpentine visage", 512], ["Tanzanite mutagen", 6554], ["Magma mutagen", 6554], ["Jar of swamp", 3000], ["Pet snakeling", 4000]]],
   ["Cerberus", ["Cerberus"], [["Primordial crystal", 520], ["Pegasian crystal", 520], ["Eternal crystal", 520], ["Smouldering stone", 520], ["Jar of souls", 2000], ["Hellpuppy", 3000]]],
   ["Alchemical Hydra", ["Alchemical Hydra"], [["Hydra's eye", 181], ["Hydra's fang", 181], ["Hydra's heart", 181], ["Hydra tail", 513], ["Hydra leather", 514], ["Hydra's claw", 1001], ["Jar of chemicals", 2000], ["Ikkle hydra", 3000]]],
@@ -2150,6 +2150,29 @@ const DRY_TABLE = [
   // Sire uniques come from the Unsired (1/100 per kill), then its Font of Consumption table: a bludgeon piece 62/128 (always one you don't have
   // yet, so the first piece counts as "any piece"), dagger 26/128, jar 13/128, orphan 5/128. Whip and head also drop from abyssal demons: left out.
   ["Abyssal Sire", ["Abyssal Sire"], [["Unsired", 100], ["Any bludgeon piece", 206], ["Abyssal dagger", 492], ["Jar of miasma", 985], ["Abyssal orphan", 2560]]],
+  // Barrows: a specific piece is 1/350 per chest with all six brothers (Chest (Barrows) on the Wiki); all 24 share one row.
+  ["Barrows", ["Barrows Chests"], ["Ahrim's hood", "Ahrim's robetop", "Ahrim's robeskirt", "Ahrim's staff", "Dharok's helm", "Dharok's platebody", "Dharok's platelegs", "Dharok's greataxe",
+    "Guthan's helm", "Guthan's platebody", "Guthan's chainskirt", "Guthan's warspear", "Karil's coif", "Karil's leathertop", "Karil's leatherskirt", "Karil's crossbow",
+    "Torag's helm", "Torag's platebody", "Torag's platelegs", "Torag's hammers", "Verac's helm", "Verac's brassard", "Verac's plateskirt", "Verac's flail"].map(n => [n, 350])],
+  ["Callisto", ["Callisto", "Artio"], [["Claws of Callisto", [196, 618]], ["Voidwaker hilt", [360, 912]], ["Tyrannical ring", [512, 716]], ["Callisto cub", [1500, 2800]]]],
+  ["Venenatis", ["Venenatis", "Spindel"], [["Fangs of Venenatis", [196, 618]], ["Voidwaker gem", [360, 912]], ["Treasonous ring", [512, 716]], ["Venenatis spiderling", [1500, 2800]]]],
+  ["Vet'ion", ["Vet'ion", "Calvar'ion"], [["Skull of Vet'ion", [196, 618]], ["Voidwaker blade", [360, 912]], ["Ring of the gods", [512, 716]], ["Vet'ion jr.", [1500, 2800]]]],
+  ["Scorpia", ["Scorpia"], [["Odium shard 3", 256], ["Malediction shard 3", 256], ["Scorpia's offspring", 2016]]],
+  ["Crazy Archaeologist", ["Crazy Archaeologist"], [["Odium shard 2", 256], ["Malediction shard 2", 256], ["Fedora", 128]]],
+  ["Chaos Fanatic", ["Chaos Fanatic"], [["Odium shard 1", 256], ["Malediction shard 1", 256], ["Pet chaos elemental", 1000]]],
+  ["Chaos Elemental", ["Chaos Elemental"], [["Pet chaos elemental", 300]]],
+  ["Giant Mole", ["Giant Mole"], [["Immaculate mole skin", 50], ["Baby mole", 3000]]],
+  ["Skotizo", ["Skotizo"], [["Dark claw", 25], ["Skotos", 65], ["Jar of darkness", 200]]],
+  ["Scurrius", ["Scurrius"], [["Scurrius' spine", 33], ["Scurry", 3000]]],
+  ["The Hueycoatl", ["The Hueycoatl"], [["Tome of earth", 90], ["Dragon hunter wand", 105], ["Huberte", 400]]],
+  ["Amoxliatl", ["Amoxliatl"], [["Pendant of ates", 25], ["Glacial temotli", 100], ["Moxi", 3000]]],
+  ["Brutus", ["Brutus"], [["Mooleta", 30], ["Bottomless milk bucket", 38], ["Cow slippers", 150], ["Beef", 1000]]],
+  ["Shellbane Gryphon", ["Shellbane Gryphon"], [["Belle's folly", 75], ["Jar of feathers", 2000], ["Gull", 3000]]],
+  ["The Leviathan", ["The Leviathan"], [["Venator vestige", 768], ["Leviathan's lure", 768], ["Virtus mask", 2304], ["Virtus robe top", 2304], ["Virtus robe bottom", 2304], ["Lil'viathan", 2500]]],
+  ["The Whisperer", ["The Whisperer"], [["Bellator vestige", 512], ["Siren's staff", 512], ["Virtus mask", 1536], ["Virtus robe top", 1536], ["Virtus robe bottom", 1536], ["Wisp", 2000]]],
+  ["Nex", ["Nex"], [["Zaryte vambraces", 172], ["Nihil horn", 258], ["Torva full helm", 258], ["Torva platebody", 258], ["Torva platelegs", 258], ["Ancient hilt", 516], ["Nexling", 500]]],
+  ["TzTok-Jad", ["TzTok-Jad"], [["Tzrek-jad", 200]]],
+  ["TzKal-Zuk", ["TzKal-Zuk"], [["Jal-nib-rek", 100]]],
   ["Kraken", ["Kraken"], [["Trident of the seas", 512], ["Jar of dirt", 1000], ["Pet kraken", 3000]]],
   ["Thermonuclear Smoke Devil", ["Thermonuclear Smoke Devil"], [["Jar of smoke", 2000], ["Pet smoke devil", 3000]]],
   ["Grotesque Guardians", ["Grotesque Guardians"], [["Granite gloves", 500], ["Granite ring", 500], ["Granite hammer", 750], ["Black tourmaline core", 1000], ["Jar of stone", 5000], ["Noon", 3000]]],
@@ -2157,7 +2180,7 @@ const DRY_TABLE = [
   ["Phantom Muspah", ["Phantom Muspah"], [["Ancient icon", 50], ["Venator shard", 100], ["Muphin", 2500]]],
   ["The Royal Titans", ["The Royal Titans"], [["Fire element staff crown", 75], ["Ice element staff crown", 75], ["Bran", 3000]]],
   ["Yama", ["Yama"], [["Oathplate helm", 600], ["Oathplate chest", 600], ["Oathplate legs", 600], ["Soulflame horn", 300], ["Yami", 2500]]],
-  ["Duke Sucellus", ["Duke Sucellus"], [["Magus vestige", 720], ["Eye of the duke", 720], ["Virtus mask", 2160], ["Virtus robe top", 2160], ["Virtus robe bottom", 2160]]],
+  ["Duke Sucellus", ["Duke Sucellus"], [["Magus vestige", 720], ["Eye of the duke", 720], ["Virtus mask", 2160], ["Virtus robe top", 2160], ["Virtus robe bottom", 2160], ["Baron", 2500]]],
   ["Vardorvis", ["Vardorvis"], [["Ultor vestige", 1088], ["Executioner's axe head", 1088], ["Virtus mask", 3264], ["Virtus robe top", 3264], ["Virtus robe bottom", 3264], ["Butch", 3000]]],
   ["The Gauntlet", ["The Corrupted Gauntlet", "The Gauntlet"], [["Enhanced crystal weapon seed", [400, 2000]], ["Crystal armour seed", [50, 120]], ["Crystal weapon seed", [50, 120]], ["Youngllef", [800, 2000]]]],
   ["General Graardor", ["General Graardor"], [["Bandos chestplate", 381], ["Bandos tassets", 381], ["Bandos boots", 381], ["Bandos hilt", 508], ["Pet general graardor", 5000]]],
