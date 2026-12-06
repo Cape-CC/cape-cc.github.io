@@ -50,6 +50,7 @@ RAID_PURPLE = {
         "masori chaps", "tumeken's shadow"}),
 }
 RATE_OVERRIDES = {"tumeken's guardian": (3500, "Tombs of Amascut")}  # the Wiki says "Varies"
+CATCHUP_DAYS = 14  # a sync after this many quiet days is a catch-up: the new items fell somewhere in between, not today
 LEGACY_SLUG = "iron-poedie"  # snapshots from the first version had no player name in the file name
 
 
@@ -250,7 +251,8 @@ def find_drops():
     """All drops since tracking started, by comparing each player's TempleOSRS snapshots in order.
     A drop is a new item or a higher count. The first snapshot of a player has no drops (we cannot know
     when those items were really obtained). New items carry Temple's own date; a higher count of an
-    item the player already had gets the date of the snapshot that shows it."""
+    item the player already had gets the date of the snapshot that shows it. A sync after CATCHUP_DAYS or
+    more without one is a catch-up and has no drops either: Temple dates all its items on the sync day."""
     per_player = {}
     for f in sorted(SNAP.glob("*-temple.json")):
         parsed = parse_name(f.name)
@@ -258,20 +260,22 @@ def find_drops():
             per_player.setdefault(parsed[1], []).append(f)
     drops = []
     for pslug, files in per_player.items():
-        prev = None
+        prev, prev_changed = None, ""
         for f in files:
             try:
                 items, changed = temple_items(json.loads(f.read_text(encoding="utf-8")))
             except Exception:
                 continue
-            if prev is not None:
+            catchup = bool(prev_changed and changed and
+                           (datetime.fromisoformat(changed) - datetime.fromisoformat(prev_changed)).days >= CATCHUP_DAYS)
+            if prev is not None and not catchup:
                 for iid, e in items.items():
                     before = prev.get(iid, {}).get("count", 0)
                     if e["count"] > before:
                         date = e["date"] if before == 0 and e["date"] else (changed or f.name[:10])
                         drops.append({"p": pslug, "id": int(iid), "d": date, "q": e["count"] - before,
                                       "name": e["name"], "cats": e["cats"]})
-            prev = items
+            prev, prev_changed = items, changed
     return drops
 
 
