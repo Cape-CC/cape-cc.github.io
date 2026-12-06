@@ -199,43 +199,23 @@
   .clog b { font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .clog small { font-size: 12px; color: var(--muted); }
   /* coming up: milestones as small cards */
-  .mscards { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
-  .mscard { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; text-decoration: none; color: inherit; min-width: 0; }
+  .mscards { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+  .mscard { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; text-decoration: none; color: inherit; min-width: 0; }
   .mscard:hover { border-color: rgba(184,242,92,.45); color: inherit; }
   .mscard.big { border-color: rgba(242,201,76,.35); background: linear-gradient(180deg, rgba(242,201,76,.07), var(--surface)); }
   .mscard.big .cbar i { background: var(--gold); }
   .mst { display: flex; align-items: center; gap: 10px; min-width: 0; }
   .mst .avatar { width: 36px; height: 36px; font-size: 13px; border-width: 2px; background: var(--surface-2); color: var(--text-2); box-shadow: 0 0 0 1px var(--line-2); flex: none; }
   .msw { display: flex; flex-direction: column; min-width: 0; flex: 1; }
-  .msw b { font: 700 18px var(--display); letter-spacing: -.01em; }
+  .msw b { font: 700 16px var(--display); line-height: 1.25; letter-spacing: -.01em; }
   .msw small { color: var(--muted); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .mseta { flex: none; color: var(--lime); font-weight: 700; font-size: 14px; }
   .mseta.dim { color: var(--muted); font-weight: 500; }
   .mscard .cbar { width: 100%; height: 8px; border-radius: 4px; }
   .msn { display: flex; justify-content: space-between; color: var(--text-2); font-size: 13px; }
-  @media (max-width: 640px) { .mscards { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 82%; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 4px; } .mscard { scroll-snap-align: start; } }  /* swipe on phones */
-  /* coming up: one row per member */
-  .mslist { list-style: none; margin: 0 0 4px; padding: 6px 8px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
-  .mslist li { display: grid; grid-template-columns: minmax(90px, 150px) minmax(0, 1fr) minmax(80px, 240px) minmax(0, 130px) 86px; align-items: center; gap: 14px; padding: 9px 8px; border-top: 1px solid var(--line); font-size: 14px; }
-  .mslist li:first-child { border-top: 0; }
-  .mslist .msi { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
-  .mslist .msl { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .mslist .msl b { font-weight: 600; }
-  .mslist .cbar { width: 100%; }
-  .mslist li.big .cbar i { background: var(--gold); }
-  .mslist .msv { color: var(--text-2); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .mslist .mseta { text-align: right; font-size: 13px; }
-  .msmore { display: none; margin: 6px 8px 0; font-size: 14px; }
+  @media (max-width: 640px) { .mscards { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 78%; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 4px; } .mscard { scroll-snap-align: start; } }  /* swipe on phones */
   .msh { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; margin: 18px 0 10px; }
   .wicon.md { width: 36px; height: 36px; }
-  @media (max-width: 640px) {
-    .mslist li { grid-template-columns: minmax(0, 110px) minmax(40px, 1fr) auto; grid-template-areas: "lab lab eta" "who bar go"; gap: 4px 10px; padding: 9px 6px; }
-    .mslist .msi { font-weight: 500; font-size: 13px; color: var(--text-2); }
-    .mslist .msi { grid-area: who; } .mslist .msl { grid-area: lab; } .mslist .cbar { grid-area: bar; align-self: center; } .mslist .msv { grid-area: go; text-align: right; } .mslist .mseta { grid-area: eta; }
-    .mslist li.extra { display: none; }
-    .msec.open .mslist li.extra { display: grid; }
-    .msmore { display: inline-flex; }
-  }
   .msrec { display: flex; flex-wrap: wrap; gap: 6px 20px; margin-top: 14px; color: var(--text-2); font-size: 14px; align-items: baseline; }
   .msrec .t { color: var(--muted); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; }
   .seg.small { align-self: flex-start; padding: 4px; flex-wrap: nowrap; }
@@ -2426,27 +2406,21 @@ function msProgress(x) {
   return { skill, target, pct: to > base ? Math.min(100, Math.max(1, (cur - base) / (to - base) * 100)) : 0 };
 }
 const msNeed = x => (x.unit === "XP" ? short(x.need) : fmt(x.need)) + " " + x.unit + " to go";
+function msCard(x) {
+  const eta = etaText(x.days);
+  return "<a class='mscard" + (x.big ? " big" : "") + "' href='#player/" + esc(x.p.slug) + "'><span class='mst'>" + (topicIcon(x.icon, "md") || "<span class='avatar' aria-hidden='true'>" + esc(initials(x.p.name)) + "</span>") +
+    "<span class='msw'><b>" + esc(x.label) + "</b><small>" + nameHtml(x.p) + "</small></span><span class='mseta" + (eta ? "" : " dim") + "'>" + (eta || "soon") + "</span></span>" +
+    "<span class='cbar' role='img' aria-label='" + x.pct.toFixed(0) + "% of the way'><i style='width:" + x.pct.toFixed(1) + "%'></i></span>" +
+    "<span class='msn'><span>" + msNeed(x) + "</span><span>" + x.pct.toFixed(0) + "%</span></span></a>";
+}
 function renderMilestones() {
   const host = $("milestones"), ms = milestones(), rec = recentAchievements();
   if (!ms.each.length) { host.hidden = true; return; }
   host.hidden = false;
-  const SHOW = 4, open = !!boardsOpen.ms;
   host.innerHTML = "<div class='head'><div><h2 id='msTitle'>Coming up</h2><p>" + (ms.anyPace ? "Everyone's next milestone, nearest first, at the current pace." : "Everyone's next milestone. Expected dates appear after a few days of history.") + "</p></div></div>" +
-    "<ol class='mslist'>" + ms.each.map((x, i) => { const eta = etaText(x.days);
-      return "<li class='" + (x.big ? "big" : "") + (i >= SHOW ? " extra" : "") + "'><span class='msi'>" + nameLink(x.p) + "</span>" +
-        "<span class='msl'>" + topicIcon(x.icon) + "<b>" + esc(x.label) + "</b></span>" +
-        "<span class='cbar' role='img' aria-label='" + x.pct.toFixed(0) + "% of the way'><i style='width:" + x.pct.toFixed(1) + "%'></i></span>" +
-        "<span class='msv'>" + msNeed(x) + "</span><span class='mseta" + (eta ? "" : " dim") + "'>" + (eta || "–") + "</span></li>"; }).join("") + "</ol>" +
-    (ms.each.length > SHOW ? "<button type='button' class='linkbtn msmore' aria-expanded='" + open + "'>" + (open ? "Show less" : "Show all " + ms.each.length) + "</button>" : "") +
-    (ms.extra.length ? "<h3 class='msh'>Also coming up</h3><div class='mscards'>" + ms.extra.map(x => { const eta = etaText(x.days);
-      return "<a class='mscard" + (x.big ? " big" : "") + "' href='#player/" + esc(x.p.slug) + "'><span class='mst'>" + (topicIcon(x.icon, "md") || "<span class='avatar' aria-hidden='true'>" + esc(initials(x.p.name)) + "</span>") +
-        "<span class='msw'><b>" + esc(x.label) + "</b><small>" + nameHtml(x.p) + "</small></span><span class='mseta" + (eta ? "" : " dim") + "'>" + (eta || "soon") + "</span></span>" +
-        "<span class='cbar' role='img' aria-label='" + x.pct.toFixed(0) + "% of the way'><i style='width:" + x.pct.toFixed(1) + "%'></i></span>" +
-        "<span class='msn'><span>" + msNeed(x) + "</span><span>" + x.pct.toFixed(0) + "%</span></span></a>"; }).join("") + "</div>" : "") +
+    "<div class='mscards'>" + ms.each.map(msCard).join("") + "</div>" +
+    (ms.extra.length ? "<h3 class='msh'>Also coming up</h3><div class='mscards'>" + ms.extra.map(msCard).join("") + "</div>" : "") +
     (rec.length ? "<div class='msrec'><span class='t'>Recently reached</span>" + rec.map(r => "<span>" + nameLink(r.p, "<b>" + nameHtml(r.p) + "</b>") + " " + esc(r.text) + " <span class='muted'>· " + niceDate(r.date) + "</span></span>").join("") + "</div>" : "");
-  host.classList.toggle("open", open);
-  const mb = host.querySelector(".msmore");
-  if (mb) mb.addEventListener("click", () => { boardsOpen.ms = !boardsOpen.ms; renderMilestones(); });
 }
 
 /* ---------- time range for the progress charts ---------- */

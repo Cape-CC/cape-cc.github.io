@@ -1,4 +1,5 @@
 [
+  { "date": "2026-12-06", "text": "Coming up now shows every member's next milestone as a small card, just like the three extra highlights below it.", "pr": 42 },
   { "date": "2026-12-06", "text": "Home page: Coming up now shows the next milestone of every member plus three highlights, Luck sits right under it, the Boss board no longer counts raids, and the boards are in the order Raider, Clogger, Boss, Experience, Total levels, and the competition no longer has text and buttons under its podium.", "pr": 38 },
   { "date": "2026-12-06", "text": "Leaderboards: all five boards at once as small cards with the top 3, now called Raider, Boss, Experience, Total levels and Clogger. The Rivalry line is gone.", "pr": 37 },
   { "date": "2026-12-06", "text": "Bosses and raids now show a picture for every boss, including Zulrah, Alchemical Hydra, Kree'Arra, the raids, Wintertodt and The Royal Titans.", "pr": 36 },
