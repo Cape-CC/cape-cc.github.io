@@ -172,18 +172,21 @@
   .linkbtn { border: 0; background: none; padding: 0; color: var(--lime); font-weight: 600; cursor: pointer; text-decoration: underline; }
 
   /* leaderboards: one board at a time */
-  .btabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 14px; scrollbar-width: thin; }
-  .btab { flex: 1 0 170px; text-align: left; padding: 10px 16px; border-radius: 16px; border: 1px solid var(--line-2); background: transparent; color: var(--text-2); cursor: pointer; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-  .btab:hover { background: rgba(255,255,255,.04); }
-  .btab b { font: 600 15px var(--display); color: var(--text); white-space: nowrap; }
-  .btab small { font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .btab[aria-selected="true"] { background: rgba(184,242,92,.1); border-color: var(--lime); }
-  .btab[aria-selected="true"] b { color: var(--lime); }
-  .btab[aria-selected="true"] small { color: var(--gold); }
-  .boards .card .crown { display: none; }  /* the tab already names the crown holder */
+  .boards { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); align-items: start; }
+  .boards .card { padding: 16px 14px 12px; gap: 8px; border-radius: 16px; }
+  .boards .card-top { padding: 0 4px; }
+  .boards .card h3 { font-size: 17px; }
+  .boards .card .what { font-size: 12px; }
+  .boards .row { grid-template-columns: 24px minmax(0, 1fr) auto 12px; gap: 8px; min-height: 38px; padding: 2px 4px; font-size: 14px; }
+  .boards .row .bar { display: none; }
+  .boards .rank.r1, .boards .rank.r2, .boards .rank.r3 { width: 22px; height: 22px; line-height: 22px; font-size: 12px; }
+  .boards .star { width: 32px; height: 32px; }
+  .boards ol.list:empty { display: none; }
+  .boards ol.list:empty + .bfoot { border-top: 0; padding-top: 0; }
+  .boards .legend { font-size: 12px; }
+  .boards .card .crown { display: none; }  /* the #1 row already shows who holds the crown */
   .bfoot { margin: 0; display: flex; flex-wrap: wrap; gap: 6px 18px; color: var(--muted); font-size: 13px; padding: 4px 8px 0; border-top: 1px solid var(--line); padding-top: 10px; }
   .bfoot .linkbtn { font-size: 14px; }
-  @media (max-width: 640px) { .btab { flex-basis: 150px; padding: 8px 12px; } }
   /* item images from the OSRS Wiki, collection log on player pages */
   .wicon { width: 30px; height: 30px; object-fit: contain; flex: none; }
   .sk span .wicon.xs, .tug .mid .wicon.xs { width: 15px; height: 15px; vertical-align: -3px; }
@@ -798,7 +801,7 @@ const $ = id => document.getElementById(id);
 const initials = n => n.split(/\s+/).filter(Boolean).map(w => w[0]).join("").slice(0, 2).toUpperCase();
 const niceDate = iso => { const d = new Date(iso + "T00:00:00Z"); return d.getUTCDate() + " " + MONTHS[d.getUTCMonth()].slice(0, 3); };
 
-let H, state = { period: 7, view: "period", board: null }, me = "", comp = null, boardsOpen = false;
+let H, state = { period: 7, view: "period" }, me = "", comp = null, boardsOpen = {};
 try { me = localStorage.getItem("clanMe") || ""; } catch (e) {}
 // Personal settings, kept in localStorage (no accounts).
 const PREF_KEY = "clanPrefs", PREF_DEFAULT = () => ({ friends: [], fav: [], hidden: [], period: null, view: null, metric: null, confetti: true, sound: false });
@@ -806,7 +809,6 @@ let prefs = PREF_DEFAULT();
 try { Object.assign(prefs, JSON.parse(localStorage.getItem(PREF_KEY)) || {}); } catch (e) {}
 const savePrefs = () => { try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {} };
 if ([1, 7, 30].includes(prefs.period)) state.period = prefs.period;
-if (prefs.board) state.board = prefs.board;
 if (["period", "total"].includes(prefs.view)) state.view = prefs.view;
 const isFriend = slug => slug !== me && prefs.friends.includes(slug);
 const rowMark = slug => slug === me ? " you" : isFriend(slug) ? " friend" : "";
@@ -891,23 +893,23 @@ function activityBoard(filter) {
   };
 }
 const BOARDS = [
-  { id: "raids", title: "Queen of Raids", what: "Raid completions", fixed: false,
+  { id: "raids", title: "Raider", what: "Raid completions", fixed: false,
     calc: activityBoard(isRaid) },
-  { id: "clogs", title: "King of Clogs", what: "Collection log slots", fixed: false,
-    calc: (p, r) => { const t = act(r.e, p.slug, "Collections Logged"), s = act(r.s, p.slug, "Collections Logged");
-      return { total: t, delta: Math.max(0, t - s), parts: [] }; } },
-  { id: "xp", title: "Princess of XP", what: "Experience", fixed: false,
+  { id: "bosses", title: "Boss", what: "Boss kills, raids included", gained: "Boss kills gained, raids included", fixed: false,
+    calc: activityBoard(isBoss) },
+  { id: "xp", title: "Experience", what: "Total XP", fixed: false,
     calc: (p, r) => {
       const names = Object.keys(pd(r.e, p.slug).xp || {}).filter(n => n !== "Overall");
       const parts = names.map(n => ({ name: n, total: xp(r.e, p.slug, n), delta: Math.max(0, xp(r.e, p.slug, n) - xp(r.s, p.slug, n)) }));
       return { total: xp(r.e, p.slug, "Overall"), delta: Math.max(0, xp(r.e, p.slug, "Overall") - xp(r.s, p.slug, "Overall")), parts }; } },
-  { id: "levels", title: "Prince of Levels", what: "Levels", fixed: false,
+  { id: "levels", title: "Total levels", what: "Levels", fixed: false,
     calc: (p, r) => {
       const names = Object.keys(pd(r.e, p.slug).lv || {}).filter(n => n !== "Overall");
       const parts = names.map(n => ({ name: n, total: lv(r.e, p.slug, n), delta: Math.max(0, lv(r.e, p.slug, n) - lv(r.s, p.slug, n)) }));
       return { total: lv(r.e, p.slug, "Overall"), delta: Math.max(0, lv(r.e, p.slug, "Overall") - lv(r.s, p.slug, "Overall")), parts, showAll: true }; } },
-  { id: "bosses", title: "Boss of Bosses", what: "Boss kills, raids included", fixed: false,
-    calc: activityBoard(isBoss) },
+  { id: "clogs", title: "Clogger", what: "Collection log slots", fixed: false,
+    calc: (p, r) => { const t = act(r.e, p.slug, "Collections Logged"), s = act(r.s, p.slug, "Collections Logged");
+      return { total: t, delta: Math.max(0, t - s), parts: [] }; } },
 ];
 
 const BOARD_UNIT = { raids: "raids", clogs: "slots", xp: "XP", levels: "levels", bosses: "kills" };
@@ -944,18 +946,9 @@ function renderBoards() {
       ? "Only one snapshot so far (" + niceDate(r.e.date) + "). Gains show up after the next update."
       : "Gains from " + niceDate(r.s.date) + " to " + niceDate(r.e.date) + " (" + r.span + (r.span === 1 ? " day" : " days") +
         (r.span < state.period ? ", all data so far" : "") + ").";
-  // One board at a time: tabs with each board's current leader, and the chosen board below.
+  // All boards at once: a small card per board with the top 3; "Show all" opens the rest of that board.
   const host = $("boardGrid"); host.innerHTML = "";
-  const order = boardOrder();
-  if (!order.some(b => b.id === state.board)) state.board = order.length ? order[0].id : null;
-  const tabs = document.createElement("div"); tabs.className = "btabs"; tabs.setAttribute("role", "tablist"); tabs.setAttribute("aria-label", "Leaderboards");
-  tabs.innerHTML = order.map(b => { const h = boardStandings(b, r).holders, on = b.id === state.board;
-    return "<button type='button' role='tab' class='btab' data-b='" + b.id + "' aria-selected='" + on + "'><b>" + (prefs.fav.includes(b.id) ? "★ " : "") + esc(b.title) + "</b>" +
-      "<small>" + (h.length ? "♛ " + esc(h.join(" & ")) : "No crown yet") + "</small></button>"; }).join("");
-  tabs.querySelectorAll(".btab").forEach(t => t.addEventListener("click", () => { state.board = prefs.board = t.dataset.b; savePrefs(); renderBoards(); }));
-  host.appendChild(tabs);
-  const cur = order.find(b => b.id === state.board);
-  if (cur) host.appendChild(renderBoard(cur, r));
+  boardOrder().forEach(b => host.appendChild(renderBoard(b, r)));
   let note = $("hiddenNote");
   if (!note) { note = document.createElement("p"); note.id = "hiddenNote"; note.className = "hidden-note"; host.after(note); }
   const hid = BOARDS.filter(b => prefs.hidden.includes(b.id));
@@ -970,7 +963,7 @@ function renderBoard(b, r) {
   const fav = prefs.fav.includes(b.id);
 
   const card = document.createElement("article"); card.className = "card";
-  const sub = b.fixed ? b.what + ", current" : useDelta ? b.what + " gained" : b.what + ", all-time";
+  const sub = b.fixed ? b.what + ", current" : useDelta ? b.gained || b.what + " gained" : b.what + ", all-time";
   card.innerHTML = "<div class='card-top'><div><h3>" + esc(b.title) + "</h3><div class='what'>" + esc(sub) + "</div></div>" +
     "<div class='tools'><span class='crown" + (holders.length ? "" : " none") + "' title='" + esc(holders.join(" & ")) + "'>" +
     (holders.length ? "Crown: " + esc(holders.join(" & ")) : "No crown yet") + "</span>" +
@@ -983,7 +976,7 @@ function renderBoard(b, r) {
   const SHOW = 3;
   live.forEach((x, i) => {
     const li = document.createElement("li");
-    if (i >= SHOW && x.p.slug !== me) { li.className = "extra"; li.hidden = !boardsOpen; }
+    if (i >= SHOW && x.p.slug !== me) { li.className = "extra"; li.hidden = !boardsOpen[b.id]; }
     const v = x.v, rank = x.rank;
     const rc = rank === 1 ? "r1" : rank === 2 ? "r2" : rank === 3 ? "r3" : "";
     const pct = top > 0 && !x.d.missing ? Math.max(2, v / top * 100) : 0;
@@ -1021,13 +1014,14 @@ function renderBoard(b, r) {
   card.appendChild(ol);
   const extra = live.filter((x, i) => i >= SHOW && x.p.slug !== me).length;
   const foot = [];
-  if (extra) foot.push("<button type='button' class='linkbtn' id='boardMore' aria-expanded='" + boardsOpen + "'>" + (boardsOpen ? "Show less" : "Show all " + live.length) + "</button>");
+  const open = !!boardsOpen[b.id];
+  if (extra) foot.push("<button type='button' class='linkbtn more' aria-expanded='" + open + "'>" + (open ? "Show less" : "Show all " + live.length) + "</button>");
   if (idle.length) foot.push("<span>" + (live.length ? "No gains yet: " : "Nobody gained anything yet. ") + (live.length ? esc(listText(idle.map(x => x.p.name))) : "") + "</span>");
   if (foot.length) {
     card.insertAdjacentHTML("beforeend", "<p class='bfoot'>" + foot.join("") + "</p>");
-    const mb = card.querySelector("#boardMore");
-    if (mb) mb.addEventListener("click", () => { boardsOpen = !boardsOpen; ol.querySelectorAll("li.extra").forEach(li => li.hidden = !boardsOpen);
-      mb.textContent = boardsOpen ? "Show less" : "Show all " + live.length; mb.setAttribute("aria-expanded", String(boardsOpen)); });
+    const mb = card.querySelector(".bfoot .more");
+    if (mb) mb.addEventListener("click", () => { const o = boardsOpen[b.id] = !boardsOpen[b.id]; ol.querySelectorAll("li.extra").forEach(li => li.hidden = !o);
+      mb.textContent = o ? "Show less" : "Show all " + live.length; mb.setAttribute("aria-expanded", String(o)); });
   }
   if (b.id === "clogs" && H.players.some(p => syncInfo(p.slug).k !== "ok"))
     card.insertAdjacentHTML("beforeend", "<p class='legend'>" + syncIcon(null, "none") + "not synced with TempleOSRS " + syncIcon(null, "old") + "no sync in 30+ days. Their new drops don't count for Drop of the month.</p>");
@@ -1349,11 +1343,11 @@ function etaText(days) {
   return "over 2 years";
 }
 const RIVAL_METRICS = [
-  { board: "Prince of Levels", unit: "total levels", get: (d, s) => lv(d, s, "Overall"), fmt: fmt },
-  { board: "Princess of XP", unit: "XP", get: (d, s) => xp(d, s, "Overall"), fmt: short },
-  { board: "King of Clogs", unit: "log slots", get: (d, s) => act(d, s, "Collections Logged"), fmt: fmt },
-  { board: "Queen of Raids", unit: "raids", get: (d, s) => sumAct(d, s, isRaid), fmt: fmt },
-  { board: "Boss of Bosses", unit: "kills", get: (d, s) => sumAct(d, s, isBoss), fmt: fmt },
+  { board: "Total levels", unit: "total levels", get: (d, s) => lv(d, s, "Overall"), fmt: fmt },
+  { board: "Experience", unit: "XP", get: (d, s) => xp(d, s, "Overall"), fmt: short },
+  { board: "Clogger", unit: "log slots", get: (d, s) => act(d, s, "Collections Logged"), fmt: fmt },
+  { board: "Raider", unit: "raids", get: (d, s) => sumAct(d, s, isRaid), fmt: fmt },
+  { board: "Boss", unit: "kills", get: (d, s) => sumAct(d, s, isBoss), fmt: fmt },
 ];
 function playerMilestones(p, e) {
     const mine = [];
