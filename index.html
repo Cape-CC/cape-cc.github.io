@@ -1385,6 +1385,7 @@ const TL_TYPES = {
   drop:    { label: "Notable drop",   c: "var(--gold)",   f: "clog" },
   dry:     { label: "Finally!",       c: "#e0795a",       f: "clog" },
   lucky:   { label: "Lucky!",         c: "var(--gold)",   f: "clog" },
+  dotm:    { label: "Drop of the month", c: "var(--gold)", f: "clog" },
   clue:    { label: "Clue scrolls",   c: "#e8b36a",       f: "bosses" },
   pass:    { label: "Overtake",       c: "var(--silver)", f: "clan" },
   comp:    { label: "Competition",    c: "var(--gold)",   f: "clan" },
@@ -1462,6 +1463,7 @@ function timelineEvents() {
     });
     if (comp) compEvents(i, when, add);
   }
+  dotmEvents(add);
   templeEvents(add);
   dryEvents(add);
   luckEvents(add);
@@ -1486,6 +1488,25 @@ function compEvents(i, when, add) {
     if (now) add(when, now, "comp", "<b>won " + name + "</b>", true);
   } else if (now && now !== before) add(when, now, "comp", "took the lead in <b>" + name + "</b>");
 }
+// Drop of the month: every drop in a month's top 3 (rarest or most valuable) gets its own line, also when it is an
+// extra copy of an item the player already had (those never show up as a new log slot). The place is today's standing.
+let dotmShown = new Set();
+function dotmEvents(add) {
+  dotmShown = new Set();
+  const drops = H.drops || [], ord = ["#1", "#2", "#3"];
+  [...new Set(drops.map(d => String(d.d).slice(0, 7)))].forEach(ym => {
+    const list = drops.filter(d => String(d.d).slice(0, 7) === ym), places = new Map();
+    [["n", "rarest"], ["gp", "most valuable"]].forEach(([key, what]) => dropBest(list, key).slice(0, 3).forEach((d, i) => {
+      if (!places.has(d)) places.set(d, []); places.get(d).push(ord[i] + " " + what); }));
+    places.forEach((pl, d) => {
+      const p = H.players.find(q => q.slug === d.p); if (!p) return;
+      dotmShown.add(d.p + "|" + d.d + "|" + d.id);
+      const info = [d.n ? "1/" + fmt(d.n) : "", d.gp ? gpShort(d.gp) + " gp" : ""].filter(Boolean).join(" · ");
+      add(d.d, p, "dotm", "got " + wikiIcon(d.id, "xs") + "<b>" + (d.q > 1 ? d.q + " × " : "") + esc(itemName(d.id)) + "</b>" + (info ? " <span class='muted'>(" + info + ")</span>" : "") +
+        ", " + listText(pl) + " drop of " + esc(monthName(ym)), true);
+    });
+  });
+}
 // TempleOSRS collection log: real drop dates. Notable drops (pets, rare items) get their own line.
 function templeEvents(add) {
   const names = H.clogNames || {};
@@ -1508,6 +1529,7 @@ function templeEvents(add) {
     c.recent.forEach(r => {
       const date = String(r.date || "").slice(0, 10), item = esc(names[r.id] || ("item " + r.id));
       if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || skip(date)) return;
+      if (dotmShown.has(slug + "|" + date + "|" + r.id)) return;  // already a Drop of the month line
       if (r.notable) { add(date, p, "drop", "got <b>" + item + "</b>", true); }
       else (perDay[date] = perDay[date] || []).push("<b>" + item + "</b>");
     });
@@ -2286,7 +2308,7 @@ function confetti() {
 }
 function celebrate(big, test) {
   if (prefs.confetti !== false || test) confetti();
-  if (prefs.sound) chime(big && big.every(e => ["drop", "lucky", "dry"].includes(e.type)) ? "drop" : "big");
+  if (prefs.sound) chime(big && big.every(e => ["drop", "lucky", "dry", "dotm"].includes(e.type)) ? "drop" : "big");
   if (!big || !big.length) return;
   const first = big[0], more = big.length - 1;
   const el = document.createElement("div"); el.className = "cele"; el.setAttribute("role", "status");
