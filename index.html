@@ -14,7 +14,7 @@
     color-scheme: dark;
     --bg: #06181b; --surface: #0c2328; --surface-2: #112d33; --line: #17363c; --line-2: #23474e;
     --text: #e8f4f2; --text-2: #c9dedb; --muted: #9db8b5; --faint: #7f9c99;
-    --lime: #b8f25c; --lime-hi: #d6ff8f; --teal: #36d3c2;
+    --lime: #b8f25c; --lime-hi: #d6ff8f; --teal: #36d3c2; --pa: #f0a07a; --pb: #a99bf0;
     --gold: #f2c94c; --silver: #c9d3da; --bronze: #d08a52;
     --display: "Space Grotesk", "Inter", system-ui, sans-serif;
     --radius: 22px;
@@ -563,19 +563,36 @@
   .cmp-mid { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
   .cmp-mid .vs-badge { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-2); border: 1px solid var(--line-2); font: 700 16px var(--display); color: var(--text-2); }
   .cmp-mid button { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line-2); background: transparent; color: var(--text-2); cursor: pointer; font-size: 18px; }
-  .cmp-mid button:hover { color: var(--lime); border-color: var(--lime); }
+  .cmp-mid button:hover { color: var(--text); border-color: var(--text-2); }
   @media (max-width: 640px) { .cmp-pick { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .cmp-mid { grid-column: 1 / -1; grid-row: 2; flex-direction: row; } .cmp-side .score { font-size: 38px; } }
+  /* compare: tiles and skills with both values (player A coral, player B lavender; owner found lime and teal too much) */
+  .cstats2 { margin-top: 16px; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+  @media (max-width: 640px) { .cstats2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cstat .ic { display: none; } .vv b { font-size: 16px; } }
+  .cstat .tx { flex: 1; }
+  .stat.cstat .ic { background: var(--surface-2); color: var(--text-2); }
+  .vv { display: flex; justify-content: space-between; gap: 8px; }
+  .vv b { font: 700 19px var(--display); letter-spacing: -.02em; color: var(--text-2); }
+  .vv b.win { color: var(--text); }
+  .vv b.win::before { content: "▲"; font-size: .55em; margin-right: 4px; vertical-align: .2em; }
+  .vv b.win.a::before { color: var(--pa); } .vv b.win.b::before { color: var(--pb); }
+  .cstat .tb, .csk .tb { display: block; height: 5px; border-radius: 3px; background: var(--pb); overflow: hidden; margin-top: 4px; }
+  .cstat .tb i, .csk .tb i { display: block; height: 100%; background: var(--pa); }
+  .cstat .tb.zero, .csk .tb.zero { background: var(--line); }
+  .csk .vv b { font-size: 18px; }
+  .sk.tot.csk .vv { gap: 14px; }
+  .tug[hidden] { display: none; }
   .tug { display: grid; grid-template-columns: minmax(0, 1fr) minmax(90px, 1.3fr) minmax(0, 1fr); gap: 4px 14px; align-items: center; padding: 9px 2px; border-top: 1px solid var(--line); }
   .tug:first-child { border-top: 0; }
   .tug .a, .tug .b { font-weight: 600; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .tug .b { text-align: right; }
-  .tug .a.win { color: var(--lime); } .tug .b.win { color: var(--teal); }
+  .tug .win { color: var(--text); }
+  .tug .a.win::before { color: var(--pa); } .tug .b.win::before { color: var(--pb); }
   /* a small arrow at the better value of each row */
   .tug .win::before, .h2h td.w::before { content: "▲"; font-size: .7em; margin-right: 5px; vertical-align: .12em; }
   .tug .mid { display: flex; flex-direction: column; gap: 5px; align-items: center; min-width: 0; }
   .tug .mid span { font-size: 12px; color: var(--muted); font-weight: 600; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
-  .tug .tb { width: 100%; height: 8px; border-radius: 4px; background: var(--teal); overflow: hidden; display: flex; }
-  .tug .tb i { display: block; height: 100%; background: var(--lime); }
+  .tug .tb { width: 100%; height: 8px; border-radius: 4px; background: var(--pb); overflow: hidden; display: flex; }
+  .tug .tb i { display: block; height: 100%; background: var(--pa); }
   .tug .tb.zero { background: var(--line); }
   .tug .a small, .tug .b small { display: block; font-weight: 500; font-size: 12px; color: var(--muted); }
   .h2h { width: 100%; border-collapse: collapse; font-size: 14px; }
@@ -584,9 +601,9 @@
   .h2h td.n { text-align: right; white-space: nowrap; }
   .h2h th.n { text-align: right; }
   .h2h .w { font-weight: 700; }
-  .h2h .w.a { color: var(--lime); } .h2h .w.b { color: var(--teal); }
+  .h2h .w.a { color: var(--pa); } .h2h .w.b { color: var(--pb); }
   .bigscore { display: flex; align-items: baseline; gap: 12px; font: 700 40px var(--display); letter-spacing: -.03em; }
-  .bigscore .a { color: var(--lime); } .bigscore .b { color: var(--teal); } .bigscore .dash { color: var(--muted); font-size: 28px; }
+  .bigscore .a { color: var(--pa); } .bigscore .b { color: var(--pb); } .bigscore .dash { color: var(--muted); font-size: 28px; }
 
   /* archive */
   .months { display: flex; flex-direction: column; gap: 16px; }
@@ -1851,12 +1868,12 @@ function renderPlayerPage(slug) {
   const tot = pickRange(7);
   // stat tiles: an icon, the value and the change this week (no ranks: the leaderboards have those)
   const tile = (icon, t, v, sub, cls, href) => "<" + (href ? "a href='" + href + "'" : "div") + " class='stat" + (cls ? " " + cls : "") + "'><span class='ic' aria-hidden='true'>" + icon + "</span>" +
-    "<span class='tx'><span class='t'>" + t + "</span><span class='v num'>" + v + "</span><span class='s'>" + sub + "</span></span></" + (href ? "a" : "div") + ">";
+    "<span class='tx'><span class='t'>" + t + "</span><span class='v num'>" + v + "</span>" + (sub ? "<span class='s'>" + sub + "</span>" : "") + "</span></" + (href ? "a" : "div") + ">";
   html += "<div class='stats'>";
   PSTAT.forEach(m => { const g = gain7(slug, m.get);
-    html += tile(KPI_ICON[m.id], m.t, m.f(m.get(e, slug)), g > 0 ? gainTxt(g) : g === 0 ? "no change" : "&nbsp;", m.id); });
+    html += tile(KPI_ICON[m.id], m.t, m.f(m.get(e, slug)), g > 0 ? gainTxt(g) : "", m.id); });
   const pets = petLog(slug);
-  html += tile(PAW, "Pet log", pets ? String(pets.length) : "–", pets ? "of " + PET_TOTAL + " pets" : "not synced", "petk");
+  html += tile(PAW, "Pet log", pets ? String(pets.length) : "–", pets ? "" : "not synced", "petk");
   if (comp) {
     const { rows } = compStandings(comp), pl = placed(rows).find(x => x.p.slug === slug);
     html += tile(KPI_ICON.comp, esc(comp.name || "Competition"), pl ? "+" + short(pl.v) : "–", pl ? esc(metricUnit(comp.metric)) + " this month" : "no progress yet", "comp", "#comp");
@@ -2195,52 +2212,50 @@ function renderComparePage(a, b) {
       "<span class='b num" + (w === "b" ? " win" : "") + "'>" + f(vb) + (sb ? "<small>" + sb + "</small>" : "") + "</span></div>";
   };
   const get = (d, s, fn) => d ? fn(d, s) : 0;
-  // overview
-  let over = PSTAT.map(m => tug(m.t, get(ea, A.slug, m.get), get(eb, B.slug, m.get), m.f)).join("");
-  const wa = gain7(A.slug, (d, s) => xp(d, s, "Overall")), wb = gain7(B.slug, (d, s) => xp(d, s, "Overall"));
-  if (wa != null || wb != null) over += tug("XP this week", wa || 0, wb || 0, v => "+" + short(v));
-  const ca = (H.clogs || {})[A.slug], cb = (H.clogs || {})[B.slug];
-  if (ca && cb) over += tug("Log slots (TempleOSRS)", ca.total || 0, cb.total || 0, fmt);
-  // skills (by xp, level shown)
-  const skills = [...new Set([...Object.keys(pd(ea || {}, A.slug).lv || {}), ...Object.keys(pd(eb || {}, B.slug).lv || {})])].filter(n => n !== "Overall");
-  const sk0 = { a: score.a, b: score.b };
-  const skillRows = skills.map(k => tug(k, get(ea, A.slug, (d, s) => xp(d, s, k)), get(eb, B.slug, (d, s) => xp(d, s, k)),
-    v => short(v), "lvl " + get(ea, A.slug, (d, s) => lv(d, s, k)), "lvl " + get(eb, B.slug, (d, s) => lv(d, s, k)))).join("");
-  const skWins = { a: score.a - sk0.a, b: score.b - sk0.b };
+  // overview: the same tiles as the player page, with both values and a split bar
+  const won = (va, vb) => { const w = va > vb ? "a" : vb > va ? "b" : ""; if (w) score[w]++; return w; };
+  const split = (va, vb) => { const t = va + vb; return "<span class='tb" + (t > 0 ? "" : " zero") + "'><i style='width:" + (t > 0 ? (va / t * 100).toFixed(1) : 0) + "%'></i></span>"; };
+  const ctile = (icon, cls, t, va, vb, f) => { const w = won(va, vb);
+    return "<div class='stat cstat " + cls + "'><span class='ic' aria-hidden='true'>" + icon + "</span><span class='tx'><span class='t'>" + t + "</span>" +
+      "<span class='vv num'><b class='a" + (w === "a" ? " win" : "") + "'>" + f(va) + "</b><b class='b" + (w === "b" ? " win" : "") + "'>" + f(vb) + "</b></span>" + split(va, vb) + "</span></div>"; };
+  const pa = petLog(A.slug), pb = petLog(B.slug);
+  let over = PSTAT.map(m => ctile(KPI_ICON[m.id], m.id, m.t, get(ea, A.slug, m.get), get(eb, B.slug, m.get), m.f)).join("");
+  over += ctile(PAW, "petk", "Pet log", pa ? pa.length : 0, pb ? pb.length : 0, String);
+  // skills in the in-game order, level first (XP decides the winner)
+  const haveSk = [...new Set([...Object.keys(pd(ea || {}, A.slug).lv || {}), ...Object.keys(pd(eb || {}, B.slug).lv || {})])].filter(n => n !== "Overall");
+  const skills = SKILL_TAB.filter(k => haveSk.includes(k)).concat(haveSk.filter(k => !SKILL_TAB.includes(k)));
+  const skWins = { a: 0, b: 0 };
+  const skillRows = skills.map(k => { const xa = get(ea, A.slug, (d, s) => xp(d, s, k)), xb = get(eb, B.slug, (d, s) => xp(d, s, k)), w = won(xa, xb);
+    if (w) skWins[w]++;
+    const la = get(ea, A.slug, (d, s) => lv(d, s, k)), lb = get(eb, B.slug, (d, s) => lv(d, s, k));
+    return "<div class='sk csk' title='" + esc(k + ": " + fmt(xa) + " vs " + fmt(xb) + " XP") + "'><span>" + topicIcon(k) + esc(k) + "</span><span class='vv num'><b class='a" + (w === "a" ? " win" : "") + "'>" + la + "</b>" +
+      "<b class='b" + (w === "b" ? " win" : "") + "'>" + lb + "</b></span>" + split(xa, xb) + "</div>"; }).join("") +
+    "<div class='sk tot csk'><span>Total level</span><span class='vv num'><b class='a'>" + fmt(get(ea, A.slug, (d, s) => lv(d, s, "Overall"))) + "</b><b class='b'>" + fmt(get(eb, B.slug, (d, s) => lv(d, s, "Overall"))) + "</b></span></div>";
   // bosses either of them has killed
   const bn = [...new Set([...Object.keys(pd(ea || {}, A.slug).act || {}), ...Object.keys(pd(eb || {}, B.slug).act || {})])].filter(isBoss)
     .map(n => ({ n, a: get(ea, A.slug, (d, s) => act(d, s, n)), b: get(eb, B.slug, (d, s) => act(d, s, n)) })).filter(x => x.a + x.b > 0).sort((x, y) => (y.a + y.b) - (x.a + x.b));
-  const bossRows = bn.map(x => tug(x.n, x.a, x.b, fmt, null, null, false)).join("");
-  // head-to-head record in the monthly competitions
-  const h2h = { a: 0, b: 0, tie: 0 }, months = allComps().filter(c => compStatus(c) !== "soon").map(c => {
-    const { rows } = compStandings(c); if (!rows) return null;
-    const pl = placed(rows), ra = rows.find(x => x.p === A), rb = rows.find(x => x.p === B);
-    const va = ra ? ra.v : 0, vb = rb ? rb.v : 0, done = compStatus(c) === "done";
-    const w = va > vb ? "a" : vb > va ? "b" : va > 0 ? "tie" : "";
-    if (done && w) h2h[w]++;
-    const plc = x => { const f = pl.find(y => y.p === x); return f ? "#" + f.place + " · " : ""; };
-    return "<tr><td>" + esc(monthShort(compMonth(c))) + (done ? "" : " <span class='gain' style='font-size:12px;font-weight:700'>LIVE</span>") + "<br><span class='muted' style='font-size:13px'>" + esc(c.name || "Competition") + "</span></td>" +
-      "<td class='n num" + (w === "a" ? " w a" : "") + "'>" + plc(A) + "+" + short(va) + "</td><td class='n num" + (w === "b" ? " w b" : "") + "'>" + plc(B) + "+" + short(vb) + "</td></tr>";
-  }).filter(Boolean);
-  const finished = h2h.a + h2h.b + h2h.tie;
+  const bossRows = bn.map((x, i) => { const r = tug(x.n, x.a, x.b, fmt, null, null, false); return i < 10 ? r : r.replace("<div class='tug'>", "<div class='tug dextra' hidden>"); }).join("") +
+    (bn.length > 10 ? "<p class='bfoot' style='margin-top:6px'><button type='button' class='linkbtn dryall' aria-expanded='false' data-label='Show all " + bn.length + "'>Show all " + bn.length + "</button></p>" : "");
+  // pets: every pet either of them has, with who has it
+  const pets = {}; [[pa, "a"], [pb, "b"]].forEach(([l, k]) => (l || []).forEach(x => { (pets[x.key] = pets[x.key] || { x, a: 0, b: 0 })[k] = x.count; }));
+  const petList = Object.values(pets).sort((u, v) => (v.a && v.b) - (u.a && u.b) || u.x.name.localeCompare(v.x.name));
+  const petCmp = "<article class='card'><div class='ch'><h3>Pet log</h3><span class='muted' style='font-size:13px'>" + (pa ? pa.length : "–") + " vs " + (pb ? pb.length : "–") + " of " + PET_TOTAL + "</span></div>" +
+    (!pa || !pb ? "<p class='empty-note'>" + esc([!pa && A.name, !pb && B.name].filter(Boolean).join(" and ")) + " did not sync with TempleOSRS, so their pets are unknown.</p>" : "") +
+    (petList.length ? "<div class='pets'>" + petList.map(o => "<div class='petc' title='" + esc(o.x.name) + "'><span class='pic'>" + (wikiIcon(o.x.id) || PAW) + "</span><span><b>" + esc(o.x.name) + "</b><small>" +
+        (o.a && o.b ? "both" : "<span style='color:var(--" + (o.a ? "pa" : "pb") + ")'>" + esc(o.a ? A.name : B.name) + "</span>") + "</small></span></div>").join("") + "</div>"
+      : (pa && pb ? "<p class='empty-note'>No pets yet for either of them.</p>" : "")) + "</article>";
 
   const opts = sel => H.players.map(q => "<option value='" + esc(q.slug) + "'" + (q === sel ? " selected" : "") + ">" + esc(q.name) + "</option>").join("");
-  const side = (P, cls, n, extra) => "<div class='cmp-side " + cls + "' style='--ca:var(--" + (cls === "a" ? "lime" : "teal") + ")'><select id='cmp" + cls.toUpperCase() + "' aria-label='Player " + cls.toUpperCase() + "'>" + opts(P) + "</select>" +
-    "<span class='score num'>" + n + "</span><span class='s2'>stats won</span><span style='display:flex;gap:8px;flex-wrap:wrap'>" + nameLink(P, "Player page ›") + "</span>" + extra + "</div>";
+  const side = (P, cls, n, extra) => "<div class='cmp-side " + cls + "' style='--ca:var(--" + (cls === "a" ? "pa" : "pb") + ")'><select id='cmp" + cls.toUpperCase() + "' aria-label='Player " + cls.toUpperCase() + "'>" + opts(P) + "</select>" +
+    "<span class='score num'>" + n + "</span><span class='s2'>stats won</span><span style='display:flex;gap:8px;flex-wrap:wrap'>" + nameLink(P, "Player page ›") + "</span>" + extra + syncBadge(P.slug) + "</div>";
   const cabinet = P => { const c = trophyCounts(trophies()[P.slug]); return "<span class='s2'>" + ([[c.g1, "gold"], [c.g2, "silver"], [c.g3, "bronze"], [c.gd, "drop win"]].filter(x => x[0]).map(x => x[0] + " " + x[1] + (x[0] > 1 && x[1] === "drop win" ? "s" : "")).join(" · ") || "no trophies yet") + "</span>"; };
-  let html = backLink + "<div><h1 style='font-size:clamp(34px,5vw,52px);letter-spacing:-.03em'>Head to head</h1><p class='lead muted' style='margin:8px 0 0'>Two clan members side by side, from the latest snapshot.</p></div>" +
+  let html = backLink + "<div><h1 style='font-size:clamp(34px,5vw,52px);letter-spacing:-.03em'>Compare</h1><p class='lead muted' style='margin:8px 0 0'>Two clan members side by side, from the latest snapshot.</p></div>" +
     "<div class='cmp-pick'>" + side(A, "a", score.a, cabinet(A)) + "<div class='cmp-mid'><span class='vs-badge'>VS</span><button type='button' id='cmpSwap' title='Swap' aria-label='Swap players'>⇄</button></div>" + side(B, "b", score.b, cabinet(B)) + "</div>";
-  const left = "<article class='card'><h3>Overview</h3><div>" + over + "</div></article>" +
-    "<article class='card'><div class='ch'><h3>Over time</h3>" + metricSelect("cmpMetric") + "</div>" + rangeSeg("cmpRange") + "<div class='chartbox'><canvas id='cmpChart' role='img' aria-label='Both players over time'></canvas></div></article>" +
-    "<article class='card'><div class='ch'><h3>Skills</h3><span class='muted' style='font-size:13px'>" + esc(A.name) + " leads " + skWins.a + ", " + esc(B.name) + " leads " + skWins.b + "</span></div><div>" + skillRows + "</div></article>";
-  const right = "<article class='card'><h3>Competition record</h3>" + (months.length
-      ? "<div class='bigscore num'><span class='a'>" + h2h.a + "</span><span class='dash'>–</span><span class='b'>" + h2h.b + "</span>" + (h2h.tie ? "<span class='muted' style='font-size:16px;font-weight:600'>" + h2h.tie + " tied</span>" : "") + "</div>" +
-        "<p class='note'>" + (finished ? "Months where they finished higher than the other." : "No finished month yet. " + esc(firstTrophyNote())) + "</p>" +
-        "<table class='h2h'><tr><th>Month</th><th class='n'>" + esc(A.name) + "</th><th class='n'>" + esc(B.name) + "</th></tr>" + months.join("") + "</table>"
-      : "<p class='empty-note'>No monthly competitions yet.</p>") + "</article>" +
-    "<article class='card'><div class='ch'><h3>Bosses and raids</h3><span class='muted' style='font-size:13px'>" + bn.length + " bosses</span></div>" + (bn.length ? "<div style='max-height:640px;overflow-y:auto'>" + bossRows + "</div>" : "<p class='empty-note'>No boss kills yet.</p>") + "</article>" +
-    dryCompare(A, B) +
-    "<article class='card'><h3>Collection log sync</h3><div class='kv'><div><span>" + nameHtml(A) + "</span>" + syncBadge(A.slug) + "</div><div><span>" + nameHtml(B) + "</span>" + syncBadge(B.slug) + "</div></div></article>";
+  html += "<div class='stats cstats2'>" + over + "</div>";
+  const skillsCard = "<article class='card'><div class='ch'><h3>Skills</h3><span class='muted' style='font-size:13px'>" + esc(A.name) + " leads " + skWins.a + ", " + esc(B.name) + " leads " + skWins.b + "</span></div><div class='skills'>" + skillRows + "</div></article>";
+  const left = petCmp + dryCompare(A, B) + "<article class='card'><div class='ch'><h3>Bosses and raids</h3><span class='muted' style='font-size:13px'>" + bn.length + " bosses</span></div>" + (bn.length ? "<div>" + bossRows + "</div>" : "<p class='empty-note'>No boss kills yet.</p>") + "</article>";
+  const chartCard = "<article class='card'><div class='ch'><h3>Over time</h3>" + metricSelect("cmpMetric") + "</div>" + rangeSeg("cmpRange") + "<div class='chartbox'><canvas id='cmpChart' role='img' aria-label='Both players over time'></canvas></div></article>";
+  const right = skillsCard + chartCard;
   html += "<div class='pgrid'><div class='col'>" + left + "</div><div class='col'>" + right + "</div></div>";
   $("pageIn").innerHTML = html;
   // the score is only known after the skills were counted, so fill it in now
@@ -2254,8 +2269,8 @@ function renderComparePage(a, b) {
   const draw = () => { pageCharts.forEach(c => c.destroy()); pageCharts = [];
     const days = inRange(H.days.filter(d => hasData(d, A.slug) || hasData(d, B.slug))), m = msel.value;
     pageChart($("cmpChart"), days.map(d => niceDate(d.date)), [
-      { label: A.name, data: days.map(d => hasData(d, A.slug) ? progressValue(d, A.slug, m) : null), color: "#b8f25c" },
-      { label: B.name, data: days.map(d => hasData(d, B.slug) ? progressValue(d, B.slug, m) : null), color: "#36d3c2" }]); };
+      { label: A.name, data: days.map(d => hasData(d, A.slug) ? progressValue(d, A.slug, m) : null), color: "#f0a07a" },
+      { label: B.name, data: days.map(d => hasData(d, B.slug) ? progressValue(d, B.slug, m) : null), color: "#a99bf0" }]); };
   msel.addEventListener("change", draw); wireRange("cmpRange", draw); draw();
 }
 
