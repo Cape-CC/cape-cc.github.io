@@ -2163,7 +2163,7 @@ const DRY_TABLE = [
   ["Zulrah", ["Zulrah"], [["Tanzanite fang", 512], ["Magic fang", 512], ["Serpentine visage", 512], ["Tanzanite mutagen", 6554], ["Magma mutagen", 6554], ["Jar of swamp", 3000], ["Pet snakeling", 4000]]],
   ["Cerberus", ["Cerberus"], [["Primordial crystal", 520], ["Pegasian crystal", 520], ["Eternal crystal", 520], ["Smouldering stone", 520], ["Jar of souls", 2000], ["Hellpuppy", 3000]]],
   ["Alchemical Hydra", ["Alchemical Hydra"], [["Hydra's eye", 181], ["Hydra's fang", 181], ["Hydra's heart", 181], ["Hydra tail", 513], ["Hydra leather", 514], ["Hydra's claw", 1001], ["Jar of chemicals", 2000], ["Ikkle hydra", 3000]]],
-  ["Araxxor", ["Araxxor"], [["Noxious point", 600], ["Noxious blade", 600], ["Noxious pommel", 600], ["Araxyte fang", 600], ["Jar of venom", 1500], ["Nid", 3000]]],  // 1/200 is for any halberd piece, so 1/600 each
+  ["Araxxor", ["Araxxor"], [["Any halberd piece", 200], ["Araxyte fang", 600], ["Jar of venom", 1500], ["Nid", 3000]]],  // 1/200 for any halberd piece (no duplicate until the set is done)
   // Sire uniques come from the Unsired (1/100 per kill), then its Font of Consumption table: a bludgeon piece 62/128 (always one you don't have
   // yet, so the first piece counts as "any piece"), dagger 26/128, jar 13/128, orphan 5/128. Whip and head also drop from abyssal demons: left out.
   ["Abyssal Sire", ["Abyssal Sire"], [["Unsired", 100], ["Any bludgeon piece", 206], ["Abyssal dagger", 492], ["Jar of miasma", 985], ["Abyssal orphan", 2560]]],
@@ -2181,7 +2181,6 @@ const DRY_TABLE = [
   ["Giant Mole", ["Giant Mole"], [["Immaculate mole skin", 50], ["Baby mole", 3000]]],
   ["Skotizo", ["Skotizo"], [["Dark claw", 25], ["Skotos", 65], ["Jar of darkness", 200]]],
   ["Scurrius", ["Scurrius"], [["Scurrius' spine", 33], ["Scurry", 3000]]],
-  ["The Hueycoatl", ["The Hueycoatl"], [["Tome of earth", 90], ["Dragon hunter wand", 105], ["Huberte", 400]]],
   ["Amoxliatl", ["Amoxliatl"], [["Pendant of ates", 25], ["Glacial temotli", 100], ["Moxi", 3000]]],
   ["Brutus", ["Brutus"], [["Mooleta", 30], ["Bottomless milk bucket", 38], ["Cow slippers", 150], ["Beef", 1000]]],
   ["Shellbane Gryphon", ["Shellbane Gryphon"], [["Belle's folly", 75], ["Jar of feathers", 2000], ["Gull", 3000]]],
@@ -2218,7 +2217,7 @@ const DRY_TABLE = [
     ["Masori chaps", 300], ["Tumeken's shadow", 600], ["Tumeken's guardian", 3500]]],
 ];
 // A table item that stands for a group of log items: you "have" it once you have any of them (its count is their total).
-const DRY_ANY = { "any bludgeon piece": ["bludgeon claw", "bludgeon spine", "bludgeon axon"] };
+const DRY_ANY = { "any bludgeon piece": ["bludgeon claw", "bludgeon spine", "bludgeon axon"], "any halberd piece": ["noxious point", "noxious blade", "noxious pommel"] };
 const logKeys = slug => { const s = new Set(Object.keys(H.clogs[slug].items || {}).map(id => dryKey(itemName(id))));
   Object.entries(DRY_ANY).forEach(([k, parts]) => { if (parts.some(x => s.has(x))) s.add(k); }); return s; };
 const dryKey = n => String(n).toLowerCase().replace(/\s*\([^)]*\)\s*$/, "").trim();  // "Scythe of vitur (uncharged)" -> "scythe of vitur"
@@ -2299,7 +2298,7 @@ const rateTxt = n => "1/" + fmt(n);
 function dryInfo(slug, extra) {
   const have = slug && (H.clogs || {})[slug] ? logKeys(slug) : null;
   return "<details class='dryinfo'><summary>Which items count?</summary><p class='note'>Boss uniques and pets, with the drop rate per kill from the OSRS Wiki (at group bosses your own share for the assumed team size)" + (have ? ". ✓ = already in your log" : "") +
-    ". Items that also drop from ordinary monsters without a kill count (Occult necklace, Kraken tentacle, Granite maul, Dragon chainbody, Draconic visage), Nex (the team size differs per kill) and non-boss logs (skilling, minigames, clues) are left out.</p><div class='dinfo'>" +
+    ". Items that also drop from ordinary monsters without a kill count (Occult necklace, Kraken tentacle, Granite maul, Dragon chainbody, Draconic visage), Nex and the Hueycoatl (group bosses: the team size differs per kill) and non-boss logs (skilling, minigames, clues) are left out.</p><div class='dinfo'>" +
     DRY_TABLE.map(t => "<div><b>" + topicIcon(t[1][0], "xs") + esc(t[0]) + (isRaidTable(t) ? " <span class='muted' style='font-weight:500'>(estimate)</span>" : DRY_GROUP[t[0]] ? " <span class='muted' style='font-weight:500'>(" + groupTxt(t[0]) + ")</span>" : "") + "</b><span>" +
       t[2].map(([n, r]) => "<span class='" + (have && have.has(dryKey(n)) ? "got" : "") + "'>" + (have && have.has(dryKey(n)) ? "✓ " : "") + esc(n) + " <small>" +
         (Array.isArray(r) ? r.map((x, i) => rateTxt(x) + " " + esc(t[1][i].replace(/^The /, ""))).join(", ") : rateTxt(groupRate(t[0], n, r))) + "</small></span>").join("") + "</span></div>").join("") +
