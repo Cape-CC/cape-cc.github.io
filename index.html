@@ -1578,8 +1578,8 @@ const TL_FILTERS = [["all", "All"], ["levels", "Levels"], ["bosses", "Bosses"], 
 const TL_SHORT = 8;
 let tlFilter = "all", tlMine = false, tlOpen = false;
 
-// 1, 10, 50, 100, 250, 500, 1000, then every 500
-const bossSteps = v => [1, 10, 50, 100, 250, 500, 1000].filter(x => x <= v).concat(v >= 1500 ? Array.from({ length: Math.floor(v / 500) - 2 }, (_, i) => 1500 + i * 500) : []);
+// 1, 10, 50, 100, then every 100
+const bossSteps = v => [1, 10, 50].filter(x => x <= v).concat(Array.from({ length: Math.floor(v / 100) }, (_, i) => (i + 1) * 100));
 const highestCrossed = (steps, a, b) => steps(b).filter(x => x > a && x <= b).pop();
 const listText = a => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
 const TOTAL_STEPS = [500, 750, 1000, 1250, 1500, 1750, 2000, 2100, 2200, 2300];
@@ -1632,7 +1632,7 @@ function timelineEvents() {
           if (t > va && t >= 10) add(when, p, "clog", "logged <b>" + fmt(t) + " collection log slots</b>", t % 100 === 0);
         } else if (isBoss(n)) {
           if (!va) add(when, p, "boss", "showed up on the hiscores for " + topicIcon(n) + "<b>" + esc(n) + "</b> <span class='muted'>(" + fmt(vb) + (vb === 1 ? " kill" : " kills") + ")</span>");
-          else { const t = highestCrossed(bossSteps, va, vb); if (t) add(when, p, "boss", "reached " + topicIcon(n) + "<b>" + fmt(t) + " " + esc(n) + "</b> kills", t >= 1000); }
+          else { const t = highestCrossed(bossSteps, va, vb); if (t) add(when, p, "boss", "reached " + topicIcon(n) + "<b>" + fmt(t) + " " + esc(n) + "</b> kills", t % 1000 === 0); }
         }
       });
     });
