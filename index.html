@@ -1193,8 +1193,7 @@ async function renderCompetition() {
   const unit = metricUnit(c.metric);
   const top3 = [0, 1, 2].map(i => rows && rows[i] && rows[i].v > 0 ? rows[i] : null);
   const step = (x, cls, n) => "<div class='step " + cls + (x ? "" : " empty") + "'>" +
-    "<span class='avatar' aria-hidden='true'>" + (x ? esc(initials(x.p.name)) : "?") + "</span>" +
-    "<b>" + (x ? nameLink(x.p) : "Open spot") + "</b><span class='v num'>" + (x ? "+" + short(x.v) + " " + unit : "&nbsp;") + "</span>" +
+    (x ? "<b>" + nameLink(x.p) + "</b><span class='v num'>+" + short(x.v) + " " + unit + "</span>" : "") +
     "<div class='block' aria-label='Place " + n + "'>" + n + "</div></div>";
   $("podium").innerHTML = step(top3[1], "p2", 2) + step(top3[0], "p1", 1) + step(top3[2], "p3", 3);
 
