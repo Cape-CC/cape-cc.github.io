@@ -60,6 +60,11 @@ or did not sync for 30+ days (`SYNC_STALE_DAYS`), using `checked` from TempleOSR
 - Player pages have a Collection log card: slots over time from TempleOSRS item dates (exact dates from the recent list; the first sync and bulk re-syncs are marked as syncs), with the items per day in the tooltip and the latest additions.
 - Images come from the OSRS Wiki, on the owner's request (December 2026), credited in the footer: items "<Item name>.png", skills "<Skill> icon.png", bosses "<Boss>.png" (56px thumbnail). They are hotlinked from oldschool.runescape.wiki; an image that does not exist is simply left out.
 
+## What's new
+An (i) button next to the My settings gear opens "What's new": short lines from `updates.json` (newest first, grouped by day). With every PR that
+changes something visitors notice, add one line at the top: `{ "date": "YYYY-MM-DD", "text": "...", "pr": N }` (English, one sentence, no jargon).
+Lines added since your last look give the button a small lime dot and are highlighted (`clanNewsSeen` in localStorage; the first visit shows nothing as new).
+
 ## The five leaderboards
 Queen of Raids (raid completions, with a breakdown per raid), King of Clogs (collection log slots), Princess of XP (xp, breakdown per skill),
 Prince of Levels (levels gained; total level in All time), Boss of Bosses (boss kills, raids included, breakdown per boss).
