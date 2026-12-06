@@ -1,0 +1,32 @@
+name: tmp image check (remove before merge)
+on:
+  push:
+    branches: [claude/clog-pictures-1796557330]
+    paths: [".github/workflows/tmp-image-check.yml", "fetch_stats.py"]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Resolve every clog picture
+        run: |
+          python - <<'PY'
+          import json, fetch_stats as fs
+          fs.IMAGE_LOOKUPS_PER_RUN = 1000
+          names = json.load(open("data/history.json"))["clogNames"]
+          img = fs.clog_images(names)
+          cache = json.load(open("data/images.json"))
+          print("items", len(names), "cached", len(cache), "different", len(img), "none", sum(1 for v in img.values() if v == ""))
+          for i, f in sorted(img.items(), key=lambda x: names[x[0]]):
+              print(f"MAP {names[i]!r} -> {f!r}")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: images
+          path: data/images.json
