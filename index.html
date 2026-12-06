@@ -14,7 +14,7 @@
     color-scheme: dark;
     --bg: #06181b; --surface: #0c2328; --surface-2: #112d33; --line: #17363c; --line-2: #23474e;
     --text: #e8f4f2; --text-2: #c9dedb; --muted: #9db8b5; --faint: #7f9c99;
-    --lime: #b8f25c; --lime-hi: #d6ff8f; --teal: #36d3c2;
+    --lime: #b8f25c; --lime-hi: #d6ff8f; --teal: #36d3c2; --pa: #f0a07a; --pb: #a99bf0;
     --gold: #f2c94c; --silver: #c9d3da; --bronze: #d08a52;
     --display: "Space Grotesk", "Inter", system-ui, sans-serif;
     --radius: 22px;
@@ -563,17 +563,20 @@
   .cmp-mid { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
   .cmp-mid .vs-badge { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-2); border: 1px solid var(--line-2); font: 700 16px var(--display); color: var(--text-2); }
   .cmp-mid button { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line-2); background: transparent; color: var(--text-2); cursor: pointer; font-size: 18px; }
-  .cmp-mid button:hover { color: var(--lime); border-color: var(--lime); }
+  .cmp-mid button:hover { color: var(--text); border-color: var(--text-2); }
   @media (max-width: 640px) { .cmp-pick { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .cmp-mid { grid-column: 1 / -1; grid-row: 2; flex-direction: row; } .cmp-side .score { font-size: 38px; } }
-  /* compare: tiles and skills with both values (A lime, B teal) */
+  /* compare: tiles and skills with both values (player A coral, player B lavender; owner found lime and teal too much) */
   .cstats2 { margin-top: 16px; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
   @media (max-width: 640px) { .cstats2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cstat .ic { display: none; } .vv b { font-size: 16px; } }
   .cstat .tx { flex: 1; }
+  .stat.cstat .ic { background: var(--surface-2); color: var(--text-2); }
   .vv { display: flex; justify-content: space-between; gap: 8px; }
   .vv b { font: 700 19px var(--display); letter-spacing: -.02em; color: var(--text-2); }
-  .vv b.win.a { color: var(--lime); } .vv b.win.b { color: var(--teal); }
-  .cstat .tb, .csk .tb { display: block; height: 5px; border-radius: 3px; background: var(--teal); overflow: hidden; margin-top: 4px; }
-  .cstat .tb i, .csk .tb i { display: block; height: 100%; background: var(--lime); }
+  .vv b.win { color: var(--text); }
+  .vv b.win::before { content: "▲"; font-size: .55em; margin-right: 4px; vertical-align: .2em; }
+  .vv b.win.a::before { color: var(--pa); } .vv b.win.b::before { color: var(--pb); }
+  .cstat .tb, .csk .tb { display: block; height: 5px; border-radius: 3px; background: var(--pb); overflow: hidden; margin-top: 4px; }
+  .cstat .tb i, .csk .tb i { display: block; height: 100%; background: var(--pa); }
   .cstat .tb.zero, .csk .tb.zero { background: var(--line); }
   .csk .vv b { font-size: 18px; }
   .sk.tot.csk .vv { gap: 14px; }
@@ -582,13 +585,14 @@
   .tug:first-child { border-top: 0; }
   .tug .a, .tug .b { font-weight: 600; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .tug .b { text-align: right; }
-  .tug .a.win { color: var(--lime); } .tug .b.win { color: var(--teal); }
+  .tug .win { color: var(--text); }
+  .tug .a.win::before { color: var(--pa); } .tug .b.win::before { color: var(--pb); }
   /* a small arrow at the better value of each row */
   .tug .win::before, .h2h td.w::before { content: "▲"; font-size: .7em; margin-right: 5px; vertical-align: .12em; }
   .tug .mid { display: flex; flex-direction: column; gap: 5px; align-items: center; min-width: 0; }
   .tug .mid span { font-size: 12px; color: var(--muted); font-weight: 600; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
-  .tug .tb { width: 100%; height: 8px; border-radius: 4px; background: var(--teal); overflow: hidden; display: flex; }
-  .tug .tb i { display: block; height: 100%; background: var(--lime); }
+  .tug .tb { width: 100%; height: 8px; border-radius: 4px; background: var(--pb); overflow: hidden; display: flex; }
+  .tug .tb i { display: block; height: 100%; background: var(--pa); }
   .tug .tb.zero { background: var(--line); }
   .tug .a small, .tug .b small { display: block; font-weight: 500; font-size: 12px; color: var(--muted); }
   .h2h { width: 100%; border-collapse: collapse; font-size: 14px; }
@@ -597,9 +601,9 @@
   .h2h td.n { text-align: right; white-space: nowrap; }
   .h2h th.n { text-align: right; }
   .h2h .w { font-weight: 700; }
-  .h2h .w.a { color: var(--lime); } .h2h .w.b { color: var(--teal); }
+  .h2h .w.a { color: var(--pa); } .h2h .w.b { color: var(--pb); }
   .bigscore { display: flex; align-items: baseline; gap: 12px; font: 700 40px var(--display); letter-spacing: -.03em; }
-  .bigscore .a { color: var(--lime); } .bigscore .b { color: var(--teal); } .bigscore .dash { color: var(--muted); font-size: 28px; }
+  .bigscore .a { color: var(--pa); } .bigscore .b { color: var(--pb); } .bigscore .dash { color: var(--muted); font-size: 28px; }
 
   /* archive */
   .months { display: flex; flex-direction: column; gap: 16px; }
@@ -2250,11 +2254,11 @@ function renderComparePage(a, b) {
   const petCmp = "<article class='card'><div class='ch'><h3>Pet log</h3><span class='muted' style='font-size:13px'>" + (pa ? pa.length : "–") + " vs " + (pb ? pb.length : "–") + " of " + PET_TOTAL + "</span></div>" +
     (!pa || !pb ? "<p class='empty-note'>" + esc([!pa && A.name, !pb && B.name].filter(Boolean).join(" and ")) + " did not sync with TempleOSRS, so their pets are unknown.</p>" : "") +
     (petList.length ? "<div class='pets'>" + petList.map(o => "<div class='petc' title='" + esc(o.x.name) + "'><span class='pic'>" + (wikiIcon(o.x.id) || PAW) + "</span><span><b>" + esc(o.x.name) + "</b><small>" +
-        (o.a && o.b ? "both" : "<span style='color:var(--" + (o.a ? "lime" : "teal") + ")'>" + esc(o.a ? A.name : B.name) + "</span>") + "</small></span></div>").join("") + "</div>"
+        (o.a && o.b ? "both" : "<span style='color:var(--" + (o.a ? "pa" : "pb") + ")'>" + esc(o.a ? A.name : B.name) + "</span>") + "</small></span></div>").join("") + "</div>"
       : (pa && pb ? "<p class='empty-note'>No pets yet for either of them.</p>" : "")) + "</article>";
 
   const opts = sel => H.players.map(q => "<option value='" + esc(q.slug) + "'" + (q === sel ? " selected" : "") + ">" + esc(q.name) + "</option>").join("");
-  const side = (P, cls, n, extra) => "<div class='cmp-side " + cls + "' style='--ca:var(--" + (cls === "a" ? "lime" : "teal") + ")'><select id='cmp" + cls.toUpperCase() + "' aria-label='Player " + cls.toUpperCase() + "'>" + opts(P) + "</select>" +
+  const side = (P, cls, n, extra) => "<div class='cmp-side " + cls + "' style='--ca:var(--" + (cls === "a" ? "pa" : "pb") + ")'><select id='cmp" + cls.toUpperCase() + "' aria-label='Player " + cls.toUpperCase() + "'>" + opts(P) + "</select>" +
     "<span class='score num'>" + n + "</span><span class='s2'>stats won</span><span style='display:flex;gap:8px;flex-wrap:wrap'>" + nameLink(P, "Player page ›") + "</span>" + extra + syncBadge(P.slug) + "</div>";
   const cabinet = P => { const c = trophyCounts(trophies()[P.slug]); return "<span class='s2'>" + ([[c.g1, "gold"], [c.g2, "silver"], [c.g3, "bronze"], [c.gd, "drop win"]].filter(x => x[0]).map(x => x[0] + " " + x[1] + (x[0] > 1 && x[1] === "drop win" ? "s" : "")).join(" · ") || "no trophies yet") + "</span>"; };
   let html = backLink + "<div><h1 style='font-size:clamp(34px,5vw,52px);letter-spacing:-.03em'>Head to head</h1><p class='lead muted' style='margin:8px 0 0'>Two clan members side by side, from the latest snapshot.</p></div>" +
@@ -2281,8 +2285,8 @@ function renderComparePage(a, b) {
   const draw = () => { pageCharts.forEach(c => c.destroy()); pageCharts = [];
     const days = inRange(H.days.filter(d => hasData(d, A.slug) || hasData(d, B.slug))), m = msel.value;
     pageChart($("cmpChart"), days.map(d => niceDate(d.date)), [
-      { label: A.name, data: days.map(d => hasData(d, A.slug) ? progressValue(d, A.slug, m) : null), color: "#b8f25c" },
-      { label: B.name, data: days.map(d => hasData(d, B.slug) ? progressValue(d, B.slug, m) : null), color: "#36d3c2" }]); };
+      { label: A.name, data: days.map(d => hasData(d, A.slug) ? progressValue(d, A.slug, m) : null), color: "#f0a07a" },
+      { label: B.name, data: days.map(d => hasData(d, B.slug) ? progressValue(d, B.slug, m) : null), color: "#a99bf0" }]); };
   msel.addEventListener("change", draw); wireRange("cmpRange", draw); draw();
 }
 
