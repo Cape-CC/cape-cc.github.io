@@ -1,4 +1,5 @@
 [
+  { "date": "2026-12-06", "text": "Clan progress now starts at 0 and shows how much each member added, in their own colour.", "pr": 31 },
   { "date": "2026-12-06", "text": "Driest and Luckiest now name every item on a row when the names fit, instead of \"+2 more\".", "pr": 28 },
   { "date": "2026-12-06", "text": "Feedback: tap the speech bubble at the top to send an idea or a bug, no account needed.", "pr": 25 },
   { "date": "2026-12-06", "text": "What's new: this list, behind the (i) button next to My settings." },
