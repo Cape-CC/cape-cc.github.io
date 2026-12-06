@@ -19,14 +19,14 @@ It is hosted on GitHub Pages and updated every hour by a GitHub Action. Not affi
 - `competition.json` holds the current competition, one per calendar month (`name`, `metric`, `month` as `YYYY-MM`; old `start`/`end` files still work). Metrics: `xp`, `skill:<Skill>`, `activity:<Name>`, `raids`, `bosses`, `clogs`, `level`.
 
 ## Drop of the month
-Two small podiums (top 3, best drop per player) in a panel next to the competition podium, for for the Dutch calendar month: the rarest drop and the most valuable drop. A drop is a new item or a higher count
+Two cards side by side under the competition podium (top 3 each, best drop per player, as a ranked list; the podium spans the full width; owner's choice, December 2026), for the Dutch calendar month: the rarest drop and the most valuable drop. A drop is a new item or a higher count
 between two TempleOSRS snapshots of a player (so only synced players, and never items from a first sync or from a catch-up sync after 14+ quiet days, `CATCHUP_DAYS`). `fetch_stats.py` (`find_drops`) works these out;
 `history.json` has `drops` (this and last month: `p`, `id`, `d` date, `q`, `n` = 1 in n, `src`, `gp`). Rates come from the OSRS Wiki drop tables
 (`dropsline` bucket), chosen by the item's collection log category: clue items use the casket of that tier, raid purples are the Wiki's per-purple rate
 times an assumed personal purple chance (`RAID_PURPLE`: CoX 1/29, ToB 1/36, ToA 1/25). Prices come from prices.runescape.wiki, taken when the drop is
 first seen (untradeables are 0 and only compete for rarest). Both are cached in `data/drops.json`, so the Wiki is only asked about new drops.
 Until someone gets a drop this month, last month's winners are shown.
-Below the podiums, Latest pet shows the clan's newest pet whatever the month (`latestPet` in `history.json`, kept in `data/drops.json`; it moves on a new
+Below them, a Latest pet bar shows the clan's newest pet whatever the month (`latestPet` in `history.json`, kept in `data/drops.json`; it moves on a new
 drop in the `all_pets` or `skilling_pets` category). It was seeded by hand with iron poedie's Skotos, 15 Nov 2026.
 Every drop in a month's top 3 (rarest or most valuable) also gets a gold "Drop of the month" timeline line (`dotmEvents`), so extra copies of an item show up too; the place is the current standing.
 
@@ -85,7 +85,8 @@ The timeline puts a change on the day of the snapshot that first shows it. A mon
 ## Home page layout (December 2026, owner's choice: calmer and shorter)
 - Header menu: Home, Timeline, Players, Compare, Hall of fame (pages only, no section links). Feedback is a speech-bubble button next to My settings (owner's choice, December 2026), plus a footer link. On 901–1199px the "I am" word is hidden so the header stays on one row.
 - Order: competition hero (an empty Drop of the month is one short line), Leaderboards, What have members been training?, Coming up, Luck, Clan progress. Clan pulse was dropped (Clan progress shows the same XP).
-- Competition setup lives at the bottom of the Hall of fame (`#archive`). Under the podium there is no text or buttons any more (no "Keep it up", "Counted from", "Follow my progress" or "Next month"; owner's choice, December 2026), only places 4+.
+- Competition setup lives at the bottom of the Hall of fame (`#archive`). Under the podium there is no text or buttons any more (no "Keep it up", "Counted from", "Follow my progress" or "Next month"; owner's choice, December 2026), only places 4+. The hero has no subtitle and the pill reads "Live · <Month> · N days left" (no word "competition"; owner's choice, December 2026). The Hall of fame keeps text to a minimum: no lead or section explanations, each month shows the competition name with its skill or boss picture (`compIcon`) and the month small underneath.
+- Explanations are not shown as subtitles: they sit in a hover tooltip on the heading (`title`, class `tip`); only short, relevant facts stay visible (e.g. the leaderboard period as "4 Dec – 6 Dec"). Owner's choice, December 2026.
 - Section headings are 26px (24px on phones) with 44px between sections. Prefer folding new things into an existing block over adding a new section.
 
 ## Choices made so far
