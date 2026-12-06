@@ -118,12 +118,15 @@
   .drank li { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-top: 1px solid rgba(255,255,255,.06); min-width: 0; }
   .drank li:first-child { border-top: 0; }
   .drank .md { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font: 700 12px var(--display); color: var(--bg); }
+  .drank .md:not(.m1):not(.m2):not(.m3) { background: rgba(255,255,255,.1); color: var(--text-2); }
+  .drank li[hidden] { display: none; }
+  .dmore { margin: 8px 0 0; font-size: 14px; }
   .drank .md.m1 { background: var(--gold); } .drank .md.m2 { background: var(--silver); } .drank .md.m3 { background: var(--bronze); }
   .drank .w { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.3; }
   .drank .w b { font-size: 15px; color: var(--text); overflow-wrap: anywhere; }
   .drank .w small { font-size: 13px; color: var(--text); overflow-wrap: anywhere; }
   .drank .v { flex: none; white-space: nowrap; font-size: 14px; font-weight: 700; color: var(--gold); }
-  .dstrip { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .dstrip { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
   .dstrip[hidden] { display: none; }
   .dstrip .wide { grid-column: 1 / -1; }
   .dstrip .petbar { padding: 0; border: 0; background: none; }
@@ -2946,7 +2949,6 @@ function renderDropOfMonth() {
   if (!list.length && drops.some(d => d.d.slice(0, 7) === prevYm)) { month = prevYm; list = drops.filter(d => d.d.slice(0, 7) === prevYm); }
   const player = slug => H.players.find(q => q.slug === slug) || { slug, name: slug };
   const item = d => (H.clogNames || {})[d.id] || ("Item " + d.id);
-  const top3 = key => dropBest(list, key).slice(0, 3);
   // Latest pet: the clan's newest pet whatever the month, with the date it dropped.
   const lp = H.latestPet;
   const petHtml = lp ? (() => {
@@ -2959,8 +2961,10 @@ function renderDropOfMonth() {
   const head = (t, small, id) => "<div class='dotm-h'><span" + (id ? " id='" + id + "'" : "") + ">" + t + "</span><small>" + (small || "") + "</small></div>";
   const none = "<p class='none'>No rare or valuable drops yet this month. The first one lands here.</p>";
   // Under the podium: the two Drop of the month lists side by side, then the Latest pet as a bar.
-  const rank = (key, value) => { const t = top3(key);
-    return t.length ? "<ol class='drank'>" + t.map((d, i) => "<li><span class='md m" + (i + 1) + "'>" + (i + 1) + "</span><span class='w'><b>" + nameLink(player(d.p)) + "</b><small>" + wikiIcon(d.id, "xs") + esc(item(d)) + (d.q > 1 ? " <span class='muted'>×" + d.q + "</span>" : "") + "</small></span><span class='v num'>" + value(d) + "</span></li>").join("") + "</ol>"
+  // Top 3 per list; "View top 25" folds out the rest of the month (places 4+ get a plain number).
+  const rank = (key, value) => { const t = dropBest(list, key).slice(0, 25);
+    return t.length ? "<ol class='drank'>" + t.map((d, i) => "<li" + (i >= 3 ? " class='more' hidden" : "") + "><span class='md m" + (i + 1) + "'>" + (i + 1) + "</span><span class='w'><b>" + nameLink(player(d.p)) + "</b><small>" + wikiIcon(d.id, "xs") + esc(item(d)) + (d.q > 1 ? " <span class='muted'>×" + d.q + "</span>" : "") + "</small></span><span class='v num'>" + value(d) + "</span></li>").join("") + "</ol>" +
+      (t.length > 3 ? "<p class='dmore'><button type='button' class='linkbtn' aria-expanded='false' data-n='" + t.length + "'>View top " + t.length + "</button></p>" : "")
       : "<p class='none'>No drops yet.</p>"; };
   box.hidden = true; box.innerHTML = "";
   $("stage").classList.add("solo");
@@ -2969,6 +2973,11 @@ function renderDropOfMonth() {
         "<div class='dpanel'>" + head("Most valuable drop", mName) + rank("gp", d => gpShort(d.gp) + " gp") + "</div>"
       : "<div class='dpanel wide'>" + head("Drop of the month", mName) + none + "</div>") +
     (petHtml ? "<div class='dpanel wide petbar'>" + petHtml.replace("<h3>Latest pet</h3>", "").replace("<div class='t'>", "<div class='t'><small class='lbl'>Latest pet</small>") + "</div>" : "");
+  $("dstrip").querySelectorAll(".dmore button").forEach(b => b.addEventListener("click", () => {
+    const open = b.getAttribute("aria-expanded") !== "true";
+    b.closest(".dpanel").querySelectorAll(".drank li.more").forEach(li => li.hidden = !open);
+    b.setAttribute("aria-expanded", String(open)); b.textContent = open ? "Show top 3" : "View top " + b.dataset.n;
+  }));
   $("dstrip").hidden = false;
   $("stage").hidden = false;
 }
