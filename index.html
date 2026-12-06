@@ -235,27 +235,22 @@
   .clegend .cl b { font-weight: 600; }
   .clegend .cl small { color: var(--muted); font-size: 12px; }
   .clegend .cl.off { color: var(--muted); white-space: normal; flex-basis: 100%; font-size: 13px; }
-  /* your corner: one calm card */
-  .ccard { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; display: flex; flex-direction: column; gap: 14px; }
-  .ctop { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
-  .ctop .avatar { width: 48px; height: 48px; font-size: 17px; background: var(--lime); border-width: 2px; flex: none; }
-  .cwho { flex: 1 1 260px; min-width: 0; }
-  .cwho h2 { font-size: 24px; }
-  .cwho p { margin: 2px 0 0; color: var(--text-2); }
-  .cacts { display: flex; gap: 8px; align-items: center; }
-  .cbottom { display: flex; flex-wrap: wrap; gap: 10px 28px; align-items: center; border-top: 1px solid var(--line); padding-top: 12px; font-size: 14px; }
-  .cms { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-  .cbottom .t { color: var(--muted); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; }
+  /* what have members been training: one small card per member */
+  .trgrid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+  .trcard { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit; min-width: 0; }
+  .trcard:hover { border-color: rgba(184,242,92,.45); color: inherit; }
+  .trcard.you { border-color: rgba(184,242,92,.45); }
+  .trcard .wicon, .trcard .avatar { width: 36px; height: 36px; flex: none; }
+  .trcard .avatar { font-size: 13px; border-width: 2px; background: var(--surface-2); color: var(--text-2); }
+  .trw { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+  .trw b { font: 700 16px var(--display); letter-spacing: -.01em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .trw small { color: var(--muted); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .trv { flex: none; color: var(--lime); font-weight: 700; font-size: 15px; text-align: right; }
+  .trv small { display: block; color: var(--muted); font-weight: 500; font-size: 12px; }
+  .trnone { margin: 10px 0 0; color: var(--muted); font-size: 13px; }
+  @media (max-width: 640px) { .trgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .trcard { flex-wrap: wrap; gap: 4px 10px; padding: 10px 12px; } .trv { text-align: left; width: 100%; } .trv small { display: inline; margin-left: 4px; } }
   .cbar { width: 120px; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; display: inline-block; }
   .cbar i { display: block; height: 100%; background: var(--lime); border-radius: 3px; }
-  @media (max-width: 640px) {
-    .ccard { padding: 16px; }
-    .cwho { flex: 1 1 0; }
-    .cacts { width: 100%; }
-    .cacts .btn { flex: 1; }
-  }
-  /* your corner */
-  .corner .grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
   .tile { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
   .tile.lead-tile { border-color: rgba(184,242,92,.45); background: linear-gradient(180deg, rgba(184,242,92,.08), var(--surface)); }
   .tile .t { color: var(--muted); font-size: 13px; font-weight: 600; }
@@ -718,8 +713,6 @@
 <main>
   <div class="latest" id="latest" hidden></div>
 
-  <section class="corner" id="corner" aria-labelledby="cornerTitle" hidden></section>
-
   <section id="boards" aria-labelledby="boardsTitle">
     <div class="head">
       <div><h2 id="boardsTitle">Leaderboards</h2><p id="sub">Loading data…</p></div>
@@ -727,6 +720,8 @@
     </div>
     <div class="boards" id="boardGrid"></div>
   </section>
+
+  <section id="training" aria-labelledby="trTitle" hidden></section>
 
   <section class="msec" id="milestones" aria-labelledby="msTitle" hidden></section>
 
@@ -952,8 +947,8 @@ function renderBoards() {
   const hid = BOARDS.filter(b => prefs.hidden.includes(b.id));
   note.hidden = !hid.length;
   note.innerHTML = hid.length ? "Hidden by you: " + hid.map(b => esc(b.title)).join(", ") + ". <button type='button' class='linkbtn' id='showAll'>Show all</button>" : "";
-  if (hid.length) $("showAll").addEventListener("click", () => { prefs.hidden = []; savePrefs(); renderBoards(); renderCorner(); renderPrefs(); });
-  renderCorner();
+  if (hid.length) $("showAll").addEventListener("click", () => { prefs.hidden = []; savePrefs(); renderBoards(); renderTraining(); renderPrefs(); });
+  renderTraining();
 }
 
 function renderBoard(b, r) {
@@ -1078,7 +1073,7 @@ async function renderCompetition() {
   const pill = $("compPill"), pillText = $("compPillText");
   comp = c && c.metric ? c : null;
   if (!c || !c.metric) {
-    renderCorner();
+    renderTraining();
     pill.classList.add("off"); pillText.textContent = "No competition this month";
     $("compTitle").textContent = (H && H.clan) || "Cape CC";
     $("compLead").innerHTML = "Set one up in the <a href='#archive'>Hall of fame</a>, under Competition setup.";
@@ -1118,54 +1113,40 @@ async function renderCompetition() {
   }
   $("rest").innerHTML = rest; $("rest").hidden = !rest;
   renderSetup(c);
-  renderCorner();
+  renderTraining();
   renderTimeline();
 }
 
-/* ---------- your corner (personal view) ---------- */
+/* ---------- personal settings helpers ---------- */
 function togglePref(key, id) {
   const a = prefs[key], i = a.indexOf(id);
   if (i >= 0) a.splice(i, 1); else a.push(id);
   savePrefs();
 }
-function renderCorner() {
-  const host = $("corner");
-  const p = H && H.days.length && H.players.find(x => x.slug === me);
-  if (!p) { host.hidden = true; host.innerHTML = ""; return; }
+/* ---------- what have members been training ---------- */
+// One card per member: the skill with the most XP gained (or the most levels gained) in the period of the leaderboards.
+// Members without any gain are left out. "All time" uses the last 30 days.
+function renderTraining() {
+  const host = $("training");
+  if (!H || !H.days.length) { host.hidden = true; return; }
+  const mode = prefs.trainMode === "lv" ? "lv" : "xp", per = state.view === "total" ? 30 : state.period, r = pickRange(per);
+  const rows = H.players.map(p => {
+    if (!hasData(r.e, p.slug)) return null;
+    const best = Object.keys(pd(r.e, p.slug).xp || {}).filter(k => k !== "Overall").map(k => ({ k,
+      x: Math.max(0, xp(r.e, p.slug, k) - xp(r.s, p.slug, k)), l: Math.max(0, lv(r.e, p.slug, k) - lv(r.s, p.slug, k)) }))
+      .sort((a, b) => mode === "lv" ? b.l - a.l || b.x - a.x : b.x - a.x)[0];
+    return best && (mode === "lv" ? best.l : best.x) > 0 ? Object.assign({ p, now: lv(r.e, p.slug, best.k) }, best) : null;
+  }).filter(Boolean).sort((a, b) => mode === "lv" ? b.l - a.l || b.x - a.x : b.x - a.x);
   host.hidden = false;
-  // One calm card: a summary line and your next milestone. Everything else lives on your own player page.
-  const r = pickRange(state.period), e = H.days[H.days.length - 1], total = state.view === "total";
-  const label = total ? "All time" : state.period === 1 ? "Today" : state.period === 7 ? "This week" : "Last 30 days";
-  const quiet = state.period === 1 ? "Quiet day so far." : state.period === 7 ? "Quiet week so far." : "Quiet month so far.";
-
-  // summary sentence
-  const g = (get) => Math.max(0, get(r.e, me) - get(r.s, me));
-  let line;
-  if (total) line = "All time: " + short(xp(e, me, "Overall")) + " XP, total level " + fmt(lv(e, me, "Overall")) + ".";
-  else {
-    const parts = [], gx = g((d, s) => xp(d, s, "Overall")), gl = g((d, s) => lv(d, s, "Overall")), gk = g((d, s) => sumAct(d, s, isBossKill)), gc = g((d, s) => act(d, s, "Collections Logged"));
-    if (gx) parts.push("+" + short(gx) + " XP");
-    if (gl) parts.push("+" + gl + (gl === 1 ? " level" : " levels"));
-    if (gk) parts.push("+" + fmt(gk) + (gk === 1 ? " kill" : " kills"));
-    if (gc) parts.push("+" + gc + (gc === 1 ? " log slot" : " log slots"));
-    line = parts.length ? label + ": " + listText(parts) + "." : quiet;
-  }
-
-  // next milestone with a progress bar
-  let msHtml = "";
-  const ms = hasData(e, me) ? playerMilestones(p, e)[0] : null;
-  if (ms) {
-    const skill = ms.label.replace(/^\d+ /, ""), lvNow = lv(e, me, skill), target = Number(ms.label.split(" ")[0]);
-    const from = XP_FOR[Math.min(lvNow, target - 1)] || 0, to = XP_FOR[target], pct = to > from ? Math.min(100, Math.max(2, (xp(e, me, skill) - from) / (to - from) * 100)) : 0;
-    const eta = etaText(ms.days);
-    msHtml = "<div class='cms'><span class='t'>Next up</span><b>" + esc(ms.label) + "</b><span class='cbar' role='img' aria-label='" + pct.toFixed(0) + "% of the way'><i style='width:" + pct.toFixed(1) + "%'></i></span>" +
-      "<span class='muted'>" + short(ms.need) + " to go" + (eta ? " · " + eta : "") + "</span></div>";
-  }
-
-  host.innerHTML = "<div class='ccard'><div class='ctop'><span class='avatar' aria-hidden='true'>" + esc(initials(p.name)) + "</span>" +
-    "<div class='cwho'><h2 id='cornerTitle'>Hi " + esc(p.name) + "</h2><p>" + esc(line) + "</p></div>" +
-    "<div class='cacts'><a class='btn primary slim' href='#player/" + esc(p.slug) + "'>View my page</a></div></div>" +
-    (msHtml ? "<div class='cbottom'>" + msHtml + "</div>" : "") + "</div>";
+  const span = per === 1 ? "last 24 hours" : "last " + per + " days";
+  host.innerHTML = "<div class='head'><div><h2 id='trTitle'>What have members been training?</h2><p>Top skill per member, " + span + ".</p></div>" +
+    "<div class='seg small' role='group' aria-label='Show' id='trSeg'><button type='button' data-m='xp' aria-pressed='" + (mode === "xp") + "'>XP</button><button type='button' data-m='lv' aria-pressed='" + (mode === "lv") + "'>Levels</button></div></div>" +
+    (rows.length ? "<div class='trgrid'>" + rows.map(x => "<a class='trcard" + rowMark(x.p.slug) + "' href='#player/" + esc(x.p.slug) + "'>" +
+        (topicIcon(x.k, "md") || "<span class='avatar' aria-hidden='true'>" + esc(initials(x.p.name)) + "</span>") +
+        "<span class='trw'><b>" + esc(x.k) + "</b><small>" + nameHtml(x.p) + "</small></span>" +
+        "<span class='trv num'>" + (mode === "lv" ? "+" + x.l + (x.l === 1 ? " lvl" : " lvls") + "<small>now " + x.now + "</small>" : "+" + short(x.x) + "<small>XP</small>") + "</span></a>").join("") + "</div>"
+      : "<p class='trnone'>Nobody trained anything yet in this period.</p>");
+  host.querySelectorAll("#trSeg button").forEach(b => b.addEventListener("click", () => { prefs.trainMode = b.dataset.m; savePrefs(); renderTraining(); }));
 }
 
 /* ---------- feedback ---------- */
@@ -1230,7 +1211,7 @@ function renderPrefs() {
   const periodName = state.view === "total" ? "All time" : state.period === 1 ? "24 hours" : state.period + " days";
   el.innerHTML = "<div style='display:flex;justify-content:space-between;align-items:center;gap:12px'><h3>My settings</h3><button type='button' class='star' id='prefsClose' aria-label='Close' style='font-size:18px'>✕</button></div>" +
     "<p class='note' style='margin-top:-8px'>No account needed. Each device remembers its own settings.</p>" +
-    (me ? "" : "<p class='note' style='margin:0;color:var(--text-2)'>Tip: pick yourself under <b>I am</b> to get <b>Your corner</b> at the top of the page.</p>") +
+    (me ? "" : "<p class='note' style='margin:0;color:var(--text-2)'>Tip: pick yourself under <b>I am</b> to highlight your name everywhere.</p>") +
     "<div><span class='subhead'>Friends to follow (up to 3)</span><div class='chips' style='margin-top:8px'>" +
       others.map(p => { const on = prefs.friends.includes(p.slug); return chip("friends", p.slug, nameHtml(p), on, !on && full); }).join("") + "</div></div>" +
     "<div><span class='subhead'>Pin to the top</span><div class='chips' style='margin-top:8px'>" +
