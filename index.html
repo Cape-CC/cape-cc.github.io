@@ -654,6 +654,25 @@
   .sk.pick:hover, .sk.pick:focus-visible { background: rgba(255,255,255,.05); outline: none; }
   .sk.pick.on { box-shadow: inset 0 0 0 1px var(--lime); background: rgba(184,242,92,.06); }
   .kv > .clk.on > span:first-child { color: var(--lime); }
+  /* compare: the picked skill or boss gets a light outline (lime is player A there) */
+  .sk.csk.pick.on { box-shadow: inset 0 0 0 1px var(--text-2); background: rgba(255,255,255,.06); }
+  .tug.clk.pick.on { box-shadow: inset 0 0 0 1px var(--text-2); }
+  .tug.clk.pick.on .mid > span:first-child { color: var(--text); }
+  /* collection log: groups (Bosses, Raids, Clues, Minigames, Other) with their counts, each opens its bosses or categories */
+  .cgroups { display: flex; flex-direction: column; }
+  .cgrp > span:first-child, .tug.cgrp .mid > span:first-child { font: 600 15px var(--display); color: var(--text) !important; }
+  .tug.cgrp .a, .tug.cgrp .b { font-size: 16px; }
+  .cgrp .gi { display: inline-grid; place-items: center; width: 22px; height: 22px; margin-right: 8px; border-radius: 6px; background: rgba(184,242,92,.1); color: var(--lime); font-size: 12px; vertical-align: 1px; }
+  .cgrp::after { content: "▸"; color: var(--muted); font-size: 12px; transition: transform .15s; }
+  .kv > .cgrp::after { order: 3; } .kv > .cgrp > b { margin-left: auto; }
+  .tug.cgrp { grid-template-columns: minmax(0, 1fr) minmax(90px, 1.3fr) minmax(0, 1fr) 12px; }
+  .cgrp.open::after { transform: rotate(90deg); }
+  .blog.cgbox { background: none; padding: 2px 0 8px 10px; margin: 0 0 4px 10px; border-left: 2px solid var(--line); border-radius: 0; }
+  .kv > .blog.cgbox { padding: 0 0 6px 8px; font-size: 14px; }
+  .cgbox > .tug:first-child, .cgbox.kv > div:first-child { border-top: 0; }
+  small.kc { font-size: 12px; color: var(--muted); font-weight: 500; }
+  .tug .mid small.kc { font-size: 11px; margin-top: -3px; }
+  @media (max-width: 640px) { .tug.cgrp .gi { display: none; } .tug.cgrp .mid > span:first-child { font-size: 14px; } }
   .kv > .blog { border-radius: 0 0 8px 8px; border-top: 0; padding: 10px 12px 12px; font-size: 12px; }
   .kv > .blog:not([hidden]) { display: block; }
   .kv .blog b { white-space: normal; }
@@ -2007,14 +2026,16 @@ function renderPlayerPage(slug) {
     pv = pageChart($("pvChart"), pts.map(d => niceDate(d.date)), [{ label: ms0.selectedOptions[0].text, data: pts.map(d => progressValue(d, slug, ms0.value)), color: "#b8f25c", fill: "rgba(184,242,92,.12)" }]); };
   const mark = () => host.querySelectorAll(".pick").forEach(el => el.classList.toggle("on", el.dataset.m === ms0.value));
   ms0.addEventListener("change", () => { prefs.metric = ms0.value; savePrefs(); draw(); mark(); }); wireRange("pvRange", draw); draw(); mark();
-  // clicking a skill or a boss switches the progress chart to it
-  const pick = el => { if (![...ms0.options].some(o => o.value === el.dataset.m)) return;
-    ms0.value = el.dataset.m; ms0.dispatchEvent(new Event("change"));
-    };
-  // one handler pair on the page host, replaced on every render so they never pile up
+  wirePick(host, ms0);
+}
+// Clicking a skill or a boss (anything with class pick) switches the page's chart to it (player and compare page).
+// One handler pair on the page host, replaced on every render so they never pile up.
+function wirePick(host, sel) {
+  const pick = el => { if (![...sel.options].some(o => o.value === el.dataset.m)) return;
+    sel.value = el.dataset.m; sel.dispatchEvent(new Event("change")); };
   if (host._pk) { host.removeEventListener("click", host._pk[0]); host.removeEventListener("keydown", host._pk[1]); }
-  host._pk = [ev => { const el = ev.target.closest(".pick"); if (el && !ev.target.closest("a") && host.contains(ms0)) pick(el); },
-    ev => { const el = ev.target.closest && ev.target.closest(".sk.pick"); if (el && (ev.key === "Enter" || ev.key === " ") && host.contains(ms0)) { ev.preventDefault(); pick(el); } }];
+  host._pk = [ev => { const el = ev.target.closest(".pick"); if (el && !ev.target.closest("a") && host.contains(sel)) pick(el); },
+    ev => { const el = ev.target.closest && ev.target.closest(".sk.pick"); if (el && (ev.key === "Enter" || ev.key === " ") && host.contains(sel)) { ev.preventDefault(); pick(el); } }];
   host.addEventListener("click", host._pk[0]); host.addEventListener("keydown", host._pk[1]);
 }
 function wirePlayer(p) {
@@ -2324,14 +2345,14 @@ function renderComparePage(a, b) {
   const skillRows = skills.map(k => { const xa = get(ea, A.slug, (d, s) => xp(d, s, k)), xb = get(eb, B.slug, (d, s) => xp(d, s, k)), w = won(xa, xb);
     if (w) skWins[w]++;
     const la = get(ea, A.slug, (d, s) => lv(d, s, k)), lb = get(eb, B.slug, (d, s) => lv(d, s, k));
-    return "<div class='sk csk' title='" + esc(k + ": " + fmt(xa) + " vs " + fmt(xb) + " XP") + "'><span>" + topicIcon(k) + esc(k) + "</span><span class='vv num'><b class='a" + (w === "a" ? " win" : "") + "'>" + la + "</b>" +
+    return "<div class='sk csk pick' data-m='" + esc("skill:" + k) + "' role='button' tabindex='0' title='" + esc(k + ": " + fmt(xa) + " vs " + fmt(xb) + " XP") + "'><span>" + topicIcon(k) + esc(k) + "</span><span class='vv num'><b class='a" + (w === "a" ? " win" : "") + "'>" + la + "</b>" +
       "<b class='b" + (w === "b" ? " win" : "") + "'>" + lb + "</b></span>" + split(xa, xb) + "</div>"; }).join("") +
-    "<div class='sk tot csk'><span>Total level</span><span class='vv num'><b class='a'>" + fmt(get(ea, A.slug, (d, s) => lv(d, s, "Overall"))) + "</b><b class='b'>" + fmt(get(eb, B.slug, (d, s) => lv(d, s, "Overall"))) + "</b></span></div>";
+    "<div class='sk tot csk pick' data-m='xp' role='button' tabindex='0'><span>Total level</span><span class='vv num'><b class='a'>" + fmt(get(ea, A.slug, (d, s) => lv(d, s, "Overall"))) + "</b><b class='b'>" + fmt(get(eb, B.slug, (d, s) => lv(d, s, "Overall"))) + "</b></span></div>";
   // bosses either of them has killed
   const bn = [...new Set([...Object.keys(pd(ea || {}, A.slug).act || {}), ...Object.keys(pd(eb || {}, B.slug).act || {})])].filter(isBoss)
     .map(n => ({ n, a: get(ea, A.slug, (d, s) => act(d, s, n)), b: get(eb, B.slug, (d, s) => act(d, s, n)) })).filter(x => x.a + x.b > 0).sort((x, y) => (y.a + y.b) - (x.a + x.b));
-  const bossRows = bn.map((x, i) => { const r = tug(x.n, x.a, x.b, fmt, null, null, false).replace("<div class='tug'>", "<div class='tug clk' role='button' tabindex='0' aria-expanded='false'>") + bossLogHtml(x.n, A, B);
-    return i < 10 ? r : r.replace("<div class='tug clk'", "<div class='tug clk dextra' hidden"); }).join("") +
+  const bossRows = bn.map((x, i) => { const r = tug(x.n, x.a, x.b, fmt, null, null, false).replace("<div class='tug'>", "<div class='tug clk pick' data-m='" + esc("activity:" + x.n) + "' role='button' tabindex='0' aria-expanded='false'>") + bossLogHtml(x.n, A, B);
+    return i < 10 ? r : r.replace("<div class='tug clk pick'", "<div class='tug clk pick dextra' hidden"); }).join("") +
     (bn.length > 10 ? "<p class='bfoot' style='margin-top:6px'><button type='button' class='linkbtn dryall' aria-expanded='false' data-label='Show all " + bn.length + "'>Show all " + bn.length + "</button></p>" : "");
   // pets: every pet either of them has, with who has it
   const pets = {}; [[pa, "a"], [pb, "b"]].forEach(([l, k]) => (l || []).forEach(x => { (pets[x.key] = pets[x.key] || { x, a: 0, b: 0 })[k] = x.count; }));
@@ -2352,7 +2373,7 @@ function renderComparePage(a, b) {
   const skillsCard = "<article class='card'><div class='ch'><h3 class='tip' title='" + esc(A.name + " leads " + skWins.a + ", " + B.name + " leads " + skWins.b) + "'>Skills</h3></div><div class='skills'>" + skillRows + "</div></article>";
   const left = petCmp + dryCompare(A, B) + "<article class='card'><div class='ch'><h3>Bosses and raids</h3><span class='muted' style='font-size:13px'>" + bn.length + " bosses</span></div>" + (bn.length ? "<div>" + bossRows + "</div>" : "<p class='empty-note'>No boss kills yet.</p>") + "</article>";
   const cla = (H.clogs || {})[A.slug], clb = (H.clogs || {})[B.slug], clAll = clogAllHtml(A, B);
-  const clogCmp = clAll ? "<article class='card'><div class='ch'><h3>Collection log</h3><span class='muted' style='font-size:13px'>" + (cla ? fmt(cla.total) : "–") + " vs " + (clb ? fmt(clb.total) : "–") + " slots</span></div>" + clAll.replace("margin-top:10px", "margin-top:0") + "</article>" : "";
+  const clogCmp = clAll ? "<article class='card'><div class='ch'><h3>Collection log</h3><span class='muted' style='font-size:13px'>" + (cla ? fmt(cla.total) : "–") + " vs " + (clb ? fmt(clb.total) : "–") + " slots</span></div>" + clAll + "</article>" : "";
   const chartCard = "<article class='card'><div class='ch'><h3>Over time</h3>" + metricSelect("cmpMetric") + "</div>" + rangeSeg("cmpRange") + "<div class='chartbox'><canvas id='cmpChart' role='img' aria-label='Both players over time'></canvas></div></article>";
   const right = skillsCard + chartCard;
   html += "<div class='pgrid'><div class='col'>" + left + clogCmp + "</div><div class='col'>" + right + "</div></div>";
@@ -2370,7 +2391,9 @@ function renderComparePage(a, b) {
     pageChart($("cmpChart"), days.map(d => niceDate(d.date)), [
       { label: A.name, data: days.map(d => hasData(d, A.slug) ? progressValue(d, A.slug, m) : null), color: cssVar("--pa") },
       { label: B.name, data: days.map(d => hasData(d, B.slug) ? progressValue(d, B.slug, m) : null), color: cssVar("--pb") }]); };
-  msel.addEventListener("change", draw); wireRange("cmpRange", draw); draw();
+  const host = $("pageIn"), mark = () => host.querySelectorAll(".pick").forEach(el => el.classList.toggle("on", el.dataset.m === msel.value));
+  msel.addEventListener("change", () => { prefs.metric = msel.value; savePrefs(); draw(); mark(); }); wireRange("cmpRange", draw); draw(); mark();
+  wirePick(host, msel);
 }
 
 /* ---------- archive page ---------- */
@@ -2579,10 +2602,11 @@ function bossCat(name) {
   const tries = [sl, sl2, sl.replace(/^the_/, ""), "the_" + sl];
   return tries.find(t => clogCats.has(t)) || [...clogCats].find(c => c.startsWith(sl + "_and_")) || tries[1];
 }
-function bossLogHtml(name, A, B) {
-  const cat = bossCat(name), ia = (H.clogs || {})[A.slug], ib = B ? (H.clogs || {})[B.slug] : null, items = {};
+function bossLogHtml(name, A, B) { return catLogHtml(bossCat(name), [name], A, B); }
+function catLogHtml(cat, names, A, B) {
+  const ia = (H.clogs || {})[A.slug], ib = B ? (H.clogs || {})[B.slug] : null, items = {};
   if (!clogIds) itemImg("");
-  DRY_TABLE.filter(r => r[1].includes(name)).forEach(r => r[2].forEach(([n]) => { const id = clogIds[n.toLowerCase()]; items[id || n] = { id, n }; }));
+  DRY_TABLE.filter(r => r[1].some(n => names.includes(n))).forEach(r => r[2].forEach(([n]) => { const id = clogIds[n.toLowerCase()]; items[id || n] = { id, n }; }));
   [ia, ib].forEach(c => c && Object.entries(c.items || {}).forEach(([id, x]) => { if (x[2] === cat) items[id] = { id, n: itemName(id) }; }));
   const list = Object.values(items);
   const cnt = (c, it) => !c ? null : it.id && c.items[it.id] ? c.items[it.id][0] : 0;
@@ -2651,47 +2675,72 @@ function clogCard(slug) {
     (latest.length ? "<span class='subhead'>Latest additions</span><div class='clogs'>" + latest.map(x => { const pet = isPetId(slug, x.id);
       return "<div class='clog" + (pet ? " pet" : "") + "' title='" + esc(itemName(x.id) + (pet ? " (pet)" : "")) + "'>" + wikiIcon(x.id) +
       "<span><b>" + esc(itemName(x.id)) + "</b><small>" + (pet ? "<span class='pettag'>Pet</span> · " : "") + esc(niceDate(x.date)) + "</small></span></div>"; }).join("") + "</div>" : "") +
-    clogAllHtml(H.players.find(q => q.slug === slug) || { slug, name: slug }) + "</article>";
+    (() => { const all = clogAllHtml(H.players.find(q => q.slug === slug) || { slug, name: slug }); return all ? "<span class='subhead' style='display:block;margin:14px 0 4px'>By category</span>" + all : ""; })() + "</article>";
 }
-// "View all": every log item the player has, grouped like the in-game log (Clues, Minigames, Other) and per TempleOSRS
-// category. Boss and raid categories are left out (they open under Bosses and raids), and so are pets (Pet log).
+// The whole log, grouped like the in-game log: Bosses, Raids, Clues, Minigames, Other. The groups show right away with their
+// counts (items obtained; no totals, as TempleOSRS only lists obtained items) and open on click; inside, each boss or category opens its items.
+// Boss and raid rows also show the kill count from the hiscores, and a boss row with one hiscores name switches the chart to it
+// (like the Bosses and raids list). Pets are left out: they have the Pet log.
 const CLOG_MINIGAMES = new Set(["barbarian_assault", "brimhaven_agility_arena", "castle_wars", "fishing_trawler", "giants_foundry", "gnome_restaurant",
   "guardians_of_the_rift", "hallowed_sepulchre", "last_man_standing", "magic_training_arena", "mahogany_homes", "mastering_mixology", "pest_control",
   "rogues_den", "shades_of_mortton", "soul_wars", "temple_trekking", "tithe_farm", "trouble_brewing", "volcanic_mine", "vale_totems", "barracuda_trials"]);
 const CLOG_NAME = { rogues_den: "Rogues' Den", gloughs_experiments: "Glough's Experiments", tzhaar: "TzHaar", my_notes: "My Notes", gilded: "Gilded",
   shared_treasure_trail_rewards: "Shared Treasure Trail Rewards", the_fractured_archive: "The Fractured Archive" };
 const clogCatName = c => CLOG_NAME[c] || c.split("_").map((w, i) => i && /^(of|the|and)$/.test(w) ? w : w[0].toUpperCase() + w.slice(1)).join(" ");
+const CLOG_GROUPS = ["Bosses", "Raids", "Clues", "Minigames", "Other"];
+let catBosses = null;
+// TempleOSRS category -> the hiscores boss names that belong to it (Dagannoth Kings: Rex, Prime, Supreme)
+function bossCats() {
+  if (catBosses) return catBosses;
+  catBosses = {};
+  H.days.forEach(d => Object.values(d.p).forEach(x => Object.keys(x.act || {}).forEach(n => { if (isBoss(n)) { const c = bossCat(n); (catBosses[c] = catBosses[c] || new Set()).add(n); } })));
+  Object.keys(catBosses).forEach(c => catBosses[c] = [...catBosses[c]].sort());
+  return catBosses;
+}
 function clogAllHtml(A, B) {
   const ca = (H.clogs || {})[A.slug], cb = B ? (H.clogs || {})[B.slug] : null;
   if (!(ca && ca.items) && !(cb && cb.items)) return "";
-  const bossC = new Set(); H.days.forEach(d => Object.values(d.p).forEach(x => Object.keys(x.act || {}).forEach(n => isBoss(n) && bossC.add(bossCat(n)))));
+  const ea = lastDay(A.slug), eb = B ? lastDay(B.slug) : null, bc = bossCats();
+  const kcOf = (e, s, names) => e ? names.reduce((t, n) => t + (act(e, s, n) || 0), 0) : 0;
   const groups = {};
   [[ca, "a"], [cb, "b"]].forEach(([c, k]) => c && Object.entries(c.items || {}).forEach(([id, v]) => { const cat = v[2] || "miscellaneous";
-    if (bossC.has(cat) || /pets$/.test(cat)) return; const g = groups[cat] = groups[cat] || {}; (g[id] = g[id] || { id, a: 0, b: 0 })[k] = v[0] || 1; }));
-  const tabOf = cat => /treasure_trail|scroll_cases|^gilded$/.test(cat) ? "Clues" : CLOG_MINIGAMES.has(cat) ? "Minigames" : "Other";
-  const tabs = { Clues: [], Minigames: [], Other: [] };
-  Object.keys(groups).sort((x, y) => clogCatName(x).localeCompare(clogCatName(y))).forEach(cat => tabs[tabOf(cat)].push(cat));
+    if (/pets$/.test(cat)) return; const g = groups[cat] = groups[cat] || {}; (g[id] = g[id] || { id, a: 0, b: 0 })[k] = v[0] || 1; }));
+  // bosses either of them has killed show up even without log items
+  Object.entries(bc).forEach(([cat, names]) => { if (!groups[cat] && kcOf(ea, A.slug, names) + kcOf(eb, B && B.slug, names) > 0) groups[cat] = {}; });
+  const groupOf = cat => bc[cat] ? (bc[cat].some(isRaid) ? "Raids" : "Bosses") : /treasure_trail|scroll_cases|^gilded$/.test(cat) ? "Clues" : CLOG_MINIGAMES.has(cat) ? "Minigames" : "Other";
+  const nameOf = cat => bc[cat] && bc[cat].length === 1 ? bc[cat][0] : clogCatName(cat);
+  const tabs = {}; CLOG_GROUPS.forEach(g => tabs[g] = []);
+  Object.keys(groups).sort((x, y) => nameOf(x).localeCompare(nameOf(y))).forEach(cat => tabs[groupOf(cat)].push(cat));
+  if (!Object.keys(groups).length) return "";
   const has = (g, k) => Object.values(g).filter(it => it[k]).length;
-  const n = Object.keys(groups).length; if (!n) return "";
   const who = { a: A.name, b: B && B.name, s: A.name };
   const tag = (v, k, c) => "<span class='bl-" + k + (v ? "" : " no") + "' title='" + esc(who[k] + ": " + (c ? fmt(v || 0) : "no sync")) + "'>" + (!c ? "?" : v ? fmt(v) : "–") + "</span>";
   const leg = B ? "<div class='bl-leg'><span class='k a'><i></i>" + esc(A.name) + (ca ? "" : " <small>no sync</small>") + "</span><span class='k b'><i></i>" + esc(B.name) + (cb ? "" : " <small>no sync</small>") + "</span></div>" : "";
-  const row = cat => { const g = groups[cat], list = Object.values(g).sort((x, y) => itemName(x.id).localeCompare(itemName(y.id)));
-    const icon = "<span class='cico'>" + wikiIcon(list[0].id, "sm") + "</span>", a = has(g, "a"), b = has(g, "b"), name = esc(clogCatName(cat));
-    const head = B ? (() => { const t = a + b, w = a > b ? "a" : b > a ? "b" : "";
-        return "<div class='tug clk' role='button' tabindex='0' aria-expanded='false'><span class='a num" + (w === "a" ? " win" : "") + "'>" + (ca ? fmt(a) : "–") + "</span>" +
-          "<span class='mid'><span>" + icon + name + "</span><span class='tb'><i style='width:" + (t ? (a / t * 100).toFixed(1) : 50) + "%'></i></span></span>" +
-          "<span class='b num" + (w === "b" ? " win" : "") + "'>" + (cb ? fmt(b) : "–") + "</span></div>"; })()
-      : "<div class='clk' role='button' tabindex='0' aria-expanded='false'><span>" + icon + name + "</span><b class='num'>" + fmt(a) + "</b></div>";
-    return head + "<div class='blog' hidden>" + leg + "<div class='bl-grid'>" + list.map(it => "<div class='bl-it' title='" + esc(itemName(it.id)) + "'><span class='pic'>" + wikiIcon(it.id, "sm") +
+  const nn = (c, v) => c ? fmt(v) : "–";
+  // one row: a split bar on compare, name and count on the player page
+  const head = (cls, extra, icon, name, sub, a, b) => {
+    if (B) { const t = a + b, w = a > b ? "a" : b > a ? "b" : "";
+      return "<div class='tug clk " + cls + "'" + extra + " role='button' tabindex='0' aria-expanded='false'><span class='a num" + (w === "a" ? " win" : "") + "'>" + nn(ca, a) + "</span>" +
+        "<span class='mid'><span>" + icon + name + "</span>" + (sub ? "<small class='kc'>" + sub + "</small>" : "") + "<span class='tb" + (t ? "" : " zero") + "'><i style='width:" + (t ? (a / t * 100).toFixed(1) : 0) + "%'></i></span></span>" +
+        "<span class='b num" + (w === "b" ? " win" : "") + "'>" + nn(cb, b) + "</span></div>"; }
+    return "<div class='clk " + cls + "'" + extra + " role='button' tabindex='0' aria-expanded='false'><span>" + icon + name + (sub ? " <small class='kc'>" + sub + "</small>" : "") + "</span><b class='num'>" + nn(ca, a) + "</b></div>";
+  };
+  const row = cat => { const g = groups[cat], list = Object.values(g).sort((x, y) => itemName(x.id).localeCompare(itemName(y.id))), names = bc[cat];
+    const a = has(g, "a"), b = has(g, "b");
+    if (names) { const ka = kcOf(ea, A.slug, names), kb = kcOf(eb, B && B.slug, names);
+      const sub = B ? fmt(ka) + " vs " + fmt(kb) + " kc" : fmt(ka) + " kc";
+      const one = names.length === 1;
+      return head(one ? "crow pick" : "crow", one ? " data-m='" + esc("activity:" + names[0]) + "'" : "", topicIcon(names[0], "sm"), esc(nameOf(cat)), sub, a, b) + catLogHtml(cat, names, A, B); }
+    const icon = list.length ? "<span class='cico'>" + wikiIcon(list[0].id, "sm") + "</span>" : "";
+    return head("crow", "", icon, esc(clogCatName(cat)), "", a, b) + "<div class='blog' hidden>" + leg + "<div class='bl-grid'>" + list.map(it => "<div class='bl-it' title='" + esc(itemName(it.id)) + "'><span class='pic'>" + wikiIcon(it.id, "sm") +
       "</span><b>" + esc(itemName(it.id)) + "</b>" + (B ? tag(it.a, "a", ca) + tag(it.b, "b", cb) : tag(it.a, "s", ca)) + "</div>").join("") + "</div></div>"; };
-  const body = "<div class='catlist" + (B ? "" : " kv") + "'>" + Object.entries(tabs).filter(([, l]) => l.length).map(([t, l]) => "<h4>" + t + "</h4>" + l.map(row).join("")).join("") + "</div>";
-  const label = B ? "View all " + fmt(n) + " categories" : "View all " + fmt(Object.values(groups).reduce((t, g) => t + has(g, "a"), 0));
-  return "<p class='bfoot' style='margin-top:10px'><button type='button' class='linkbtn clogall' aria-expanded='false' data-label='" + label + "'>" + label + "</button></p><div class='clogbox' hidden>" + body + "</div>";
+  const gsum = (l, k) => l.reduce((t, cat) => t + has(groups[cat], k), 0);
+  const ico = { Bosses: "⚔", Raids: "⛨", Clues: "✉", Minigames: "♜", Other: "✦" };
+  return "<div class='cgroups" + (B ? "" : " kv") + "'>" + CLOG_GROUPS.filter(t => tabs[t].length).map(t => { const l = tabs[t];
+    const sub = fmt(l.length) + " " + (t === "Bosses" ? (l.length === 1 ? "boss" : "bosses") : t === "Raids" ? (l.length === 1 ? "raid" : "raids") : (l.length === 1 ? "category" : "categories"));
+    return head("cgrp", "", "<span class='gi' aria-hidden='true'>" + ico[t] + "</span>", t, sub, gsum(l, "a"), gsum(l, "b")) +
+      "<div class='blog cgbox" + (B ? "" : " kv") + "' hidden>" + l.map(row).join("") + "</div>"; }).join("") + "</div>";
 }
-document.addEventListener("click", ev => { const b = ev.target.closest(".clogall"); if (!b) return;
-  const box = b.parentElement.nextElementSibling, open = box.hidden; box.hidden = !open; b.setAttribute("aria-expanded", String(open));
-  b.textContent = open ? "Show less" : b.dataset.label; });
 
 /* ---------- pet log ---------- */
 // Every pet in the game, from the OSRS Wiki "Pet" page (December 2026), in three groups. A player's pets are found by
