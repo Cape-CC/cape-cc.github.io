@@ -1,4 +1,5 @@
 [
+  { "date": "2026-12-06", "text": "Player pages have a new Pet log with every pet a member has (and the ones still missing), calmer stat tiles with icons, nicer next milestones, and the progress chart at the bottom.", "pr": 50 },
   { "date": "2026-12-06", "text": "Drop of the month now ends with Latest pet: the clan's newest pet with its date, whatever the month. It starts with iron poedie's Skotos from 15 November.", "pr": 49 },
   { "date": "2026-12-06", "text": "What have members been training? now shows each member's full name at the top of their card.", "pr": 48 },
   { "date": "2026-12-06", "text": "The feedback button is back at the top, next to My settings.", "pr": 47 },
