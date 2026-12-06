@@ -24,7 +24,7 @@ jobs:
           json.dump(h, open("data/history.json", "w"))
           print("IMAGESJSON " + open("data/images.json").read().replace("\n", ""))
           n = h["clogNames"]
-          rows = "".join(f"<div class='r'><img src='https://oldschool.runescape.wiki/images/{f.replace(' ', '_')}'><span>{n[i]}</span></div>" for i, f in sorted(h["clogImg"].items(), key=lambda x: n[x[0]]))
+          rows = "".join(f"<div class='r'><img src='https://oldschool.runescape.wiki/images/{f.replace(' ', '_').replace(chr(39), '%27')}'><span>{n[i]}</span></div>" for i, f in sorted(h["clogImg"].items(), key=lambda x: n[x[0]]))
           open("preview.html", "w").write("<html><body style='margin:0;background:#0d2226;color:#e6f0ee;font:13px sans-serif'><div style='padding:16px;columns:4;width:1100px'>" + rows +
             "</div><style>.r{display:flex;align-items:center;gap:8px;padding:5px 0;break-inside:avoid}.r img{width:28px;height:28px;object-fit:contain}</style></body></html>")
           PY
