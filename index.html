@@ -410,10 +410,10 @@
   .ev.big .dot { width: 11px; height: 11px; left: 14.5px; top: 13px; background: var(--gold); box-shadow: 0 0 0 3px var(--surface), 0 0 0 4px rgba(242,201,76,.35); }
   .ev.big .k { font-size: 10.5px; margin-bottom: 2px; }
   .ev .tags { display: inline; margin-left: 6px; }
-  .ev .tag { background: none; padding: 0; color: var(--muted); font-weight: 500; font-size: 12.5px; }
+  .ev .tag { background: none; border: 0; box-shadow: none; border-radius: 0; padding: 0; color: var(--muted); font-weight: 500; font-size: 12.5px; }
   .ev .tag + .tag::before { content: "·"; margin: 0 5px; opacity: .6; }
   .ev .tag.gp, .ev .tag.slot { color: var(--muted); background: none; }
-  .ev .tag.top { color: var(--gold); background: none; font-weight: 600; }
+  .ev .tag.top { color: var(--gold); background: none; font-weight: 600; white-space: normal; }
   .ev.new::after { content: "New"; position: absolute; right: 6px; top: 9px; font-size: 10.5px; font-weight: 700; color: var(--lime); }
   .ev.new { padding-right: 40px; }
   .ev.new:not(.big) .dot { background: var(--lime); }
@@ -1784,7 +1784,10 @@ function dotmEvents(add) {
     if (pl.length) {
       const m = MONTHS[Number(pl[0].ym.slice(5)) - 1];
       const same = pl.length === 2 && pl[0].i === pl[1].i;
-      tags.push("<span class='tag top'>#" + (same ? pl[0].i + " of " + m : pl.map(x => "#" + x.i + " " + (x.what === "rarest" ? "rarest" : "valuable")).join(" · ").slice(1) + " · " + m) + "</span>");
+      // "3rd rarest of December", "1st most valuable of December", or both
+      const nth = i => i + (i % 100 >= 11 && i % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][i % 10] || "th");
+      const what = x => x.what === "rarest" ? "rarest" : "most valuable";
+      tags.push("<span class='tag top'>" + (same ? nth(pl[0].i) + " rarest and most valuable" : pl.map(x => nth(x.i) + " " + what(x)).join(" and ")) + " of " + m + "</span>");
     }
     add(d.d, p, "dotm", wikiIcon(d.id, "xs") + "<b>" + (d.q > 1 ? d.q + " × " : "") + esc(itemName(d.id)) + "</b><span class='tags'>" + tags.join("") + "</span>",
       pl.length > 0 || d.gp * d.q >= 1e7);
