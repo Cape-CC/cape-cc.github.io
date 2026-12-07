@@ -376,8 +376,6 @@
   .ev .k { display: block; color: var(--c, var(--teal)); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 1px; }
   .ev.big { background: linear-gradient(90deg, rgba(242,201,76,.13), rgba(242,201,76,.02)); }
   .ev.big .dot { box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px rgba(242,201,76,.55); }
-  .ev.you > span > a:first-of-type b { color: var(--lime); }
-  .ev.friend > span > a:first-of-type b { color: var(--teal); }
   .tl-empty { padding: 16px 8px; color: var(--muted); font-size: 14px; margin: 0; }
   .tl-more { margin: 0 12px 14px; }
   .tl-more[hidden] { display: none; }
@@ -401,6 +399,24 @@
     body.sub .tl { display: none; }
     body.sub footer { margin-left: 0; }
   }
+  /* calm timeline: plain lines, only big ones stand out (owner's choice, December 2026) */
+  .tl-list > li.tl-day::before, .tl-list > li.ev::before { background: rgba(255,255,255,.08); width: 1px; left: 19.5px; }
+  .tl-day::after { width: 6px; height: 6px; left: 17px; top: 17px; border: 0; border-radius: 50%; transform: none; background: var(--muted); }
+  .tl-day { text-transform: none; letter-spacing: 0; font-size: 13px; font-weight: 600; color: var(--text-2); }
+  .ev { line-height: 1.45; padding-top: 8px; padding-bottom: 8px; }
+  .ev:not(.big) .k { color: var(--muted); }
+  .ev:not(.big) .dot { width: 7px; height: 7px; left: 16.5px; top: 15px; background: rgba(255,255,255,.28); box-shadow: 0 0 0 3px var(--surface); }
+  .ev.big { --c: var(--gold) !important; background: linear-gradient(90deg, rgba(242,201,76,.10), rgba(242,201,76,0) 85%); padding-top: 10px; padding-bottom: 10px; margin: 4px 0; }
+  .ev.big .dot { width: 11px; height: 11px; left: 14.5px; top: 13px; background: var(--gold); box-shadow: 0 0 0 3px var(--surface), 0 0 0 4px rgba(242,201,76,.35); }
+  .ev.big .k { font-size: 10.5px; margin-bottom: 2px; }
+  .ev .tags { display: inline; margin-left: 6px; }
+  .ev .tag { background: none; padding: 0; color: var(--muted); font-weight: 500; font-size: 12.5px; }
+  .ev .tag + .tag::before { content: "·"; margin: 0 5px; opacity: .6; }
+  .ev .tag.gp, .ev .tag.slot { color: var(--muted); background: none; }
+  .ev .tag.top { color: var(--gold); background: none; font-weight: 600; }
+  .ev.new::after { content: "New"; position: absolute; right: 6px; top: 9px; font-size: 10.5px; font-weight: 700; color: var(--lime); }
+  .ev.new { padding-right: 40px; }
+  .ev.new:not(.big) .dot { background: var(--lime); }
   @media (max-width: 1179px) { .tl-list.short .ev.extra, .tl-list.short .tl-day.extra { display: none; } }
 
   @media (max-width: 640px) {
@@ -782,8 +798,6 @@
   .newpill { display: inline-flex; align-items: center; padding: 2px 9px; margin-left: 8px; border-radius: 999px; background: var(--lime); color: var(--bg); font: 700 12px "Inter", sans-serif; letter-spacing: 0; vertical-align: 4px; }
   .newpill[hidden] { display: none; }
   .ev.new { animation: newglow 1.6s ease-out 2; }
-  .ev.new .dot { box-shadow: 0 0 0 3px var(--surface), 0 0 0 6px rgba(184,242,92,.45); }
-  .ev.new .k::after { content: "New"; margin-left: 8px; padding: 0 6px; border-radius: 6px; background: var(--lime); color: var(--bg); font-size: 10px; }
   @keyframes newglow { 0% { background-color: rgba(184,242,92,.28); } 100% { background-color: transparent; } }
 
   /* what's new (info button next to My settings); the lines live in updates.json */
