@@ -1578,6 +1578,8 @@ function recentAchievements() {
   for (let i = 1; i < H.days.length; i++) {
     const a = H.days[i - 1], b = H.days[i];
     if (b.date < from) continue;
+    // a new clan member: the first day we have their stats (not the first day of tracking)
+    H.players.forEach(p => { if (hasData(b, p.slug) && !H.days.slice(0, i).some(d => hasData(d, p.slug))) add(b.date, p, "join", "joined <b>" + esc(H.clan || "Cape CC") + "</b>", "gold"); });
     H.players.forEach(p => {
       if (!hasData(a, p.slug) || !hasData(b, p.slug)) return;
       Object.keys(pd(b, p.slug).lv || {}).forEach(s => {
@@ -1609,6 +1611,9 @@ const TL_TYPES = {
   clue:    { label: "Clue scrolls",   c: "#d8c08a",       f: "bosses" },
   combat:  { label: "Combat level",   c: "var(--teal)",   f: "levels" },
   xpday:   { label: "Big XP day",     c: "var(--lime)",   f: "levels" },
+  pet:     { label: "New pet",        c: "var(--gold)",   f: "clog" },
+  join:    { label: "New member",     c: "var(--gold)",   f: "clan" },
+  record:  { label: "Personal record", c: "var(--gold)",  f: "levels" },
   mvp:     { label: "Week MVP",       c: "#8fa8ff",   f: "clan" },
   bosspass:{ label: "Overtake",       c: "var(--silver)", f: "bosses" },
   pass:    { label: "Overtake",       c: "var(--silver)", f: "clan" },
@@ -1718,6 +1723,7 @@ function timelineEvents() {
     if (comp) compEvents(i, when, add);
   }
   mvpEvents(add);
+  recordEvents(add);
   dotmEvents(add);
   templeEvents(add);
   dryEvents(add);
@@ -1727,6 +1733,25 @@ function timelineEvents() {
 }
 // Week MVP: every Monday one line per winner of last week (Monday to Sunday): most XP, boss kills, raids and drop value.
 // The first week may be shorter when tracking started during it.
+// Personal record (owner's request): on Monday, a gold line for a member whose XP last week (Monday to Sunday) beat
+// every earlier full week we have for them.
+function recordEvents(add) {
+  if (!H.days.length) return;
+  const today = todayNL(), best = new Map();
+  let mon = addDays(H.days[0].date, 1);
+  while (new Date(mon + "T00:00:00Z").getUTCDay() !== 1) mon = addDays(mon, 1);
+  const upto = d => H.days.filter(x => x.date <= d).pop();
+  for (; mon <= today; mon = addDays(mon, 7)) {
+    const sun = addDays(mon, -1), start = upto(addDays(mon, -8)), end = upto(sun);
+    if (!start || !end || start.date >= end.date) continue;  // only full weeks
+    H.players.forEach(p => {
+      if (!hasData(start, p.slug) || !hasData(end, p.slug)) return;
+      const g = Math.max(0, xp(end, p.slug, "Overall") - xp(start, p.slug, "Overall"));
+      if (best.has(p.slug) && g > best.get(p.slug) && g > 0) add(mon, p, "record", "had their <b>best XP week ever</b>: " + short(g) + " XP", "gold");
+      best.set(p.slug, Math.max(best.get(p.slug) || 0, g));
+    });
+  }
+}
 function mvpEvents(add) {
   if (!H.days.length) return;
   const today = todayNL();
@@ -1795,6 +1820,11 @@ function compEvents(i, when, add) {
 const DROP_LINE_GP = 250000;
 let dotmShown = new Set();
 const TIERS = ["gold", "silver", "bronze"];
+// A pet, by its TempleOSRS category or by name
+function isPetItem(slug, id) {
+  const it = ((H.clogs || {})[slug] || {}).items, cat = it && it[id] && it[id][2], name = (H.clogNames || {})[id] || "";
+  return /pet/i.test(String(cat || "")) || PETS.some(n => petKey(n) === petKey(name));
+}
 function dotmEvents(add) {
   dotmShown = new Set();
   const drops = H.drops || [], places = new Map();
@@ -1817,6 +1847,7 @@ function dotmEvents(add) {
     if (fresh) tags.push("<span class='tag slot'>New slot</span>");
     // place in the month's top 3 (rarest or most valuable) shows as the line's colour, not as text; the best colour wins
     const best = Math.min(d.gp * d.q >= 1e7 ? 1 : 9, ...pl.map(x => x.i));
+    if (isPetItem(d.p, d.id)) { add(d.d, p, "pet", "got a new pet: " + wikiIcon(d.id, "xs") + "<b>" + esc(itemName(d.id)) + "</b><span class='tags'>" + tags.join("") + "</span>", "gold"); return; }
     add(d.d, p, "dotm", wikiIcon(d.id, "xs") + "<b>" + (d.q > 1 ? d.q + " × " : "") + esc(itemName(d.id)) + "</b><span class='tags'>" + tags.join("") + "</span>",
       TIERS[best - 1]);
   });
@@ -1839,13 +1870,16 @@ function templeEvents(add) {
     Object.entries(byDate).forEach(([date, ids]) => {
       if (date === first || ids.length >= 60 || skip(date) || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return;
       const left = ids.filter(id => !dotmShown.has(slug + "|" + date + "|" + id));
+      left.filter(id => isPetItem(slug, id)).forEach(id => add(date, p, "pet", "got a new pet: " + wikiIcon(id, "xs") + "<b>" + esc(names[id] || ("item " + id)) + "</b>", "gold"));
+      left.splice(0, left.length, ...left.filter(id => !isPetItem(slug, id)));
       if (left.length) perDay[date] = left.map(id => wikiIcon(id, "xs") + "<b>" + esc(names[id] || ("item " + id)) + "</b>");
     });
     c.recent.forEach(r => {
       const date = String(r.date || "").slice(0, 10), item = esc(names[r.id] || ("item " + r.id));
       if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || skip(date)) return;
       if (dotmShown.has(slug + "|" + date + "|" + r.id)) return;  // already a Drop of the month line
-      if (r.notable) { add(date, p, "drop", wikiIcon(r.id, "xs") + "<b>" + item + "</b>"); }
+      if (isPetItem(slug, r.id)) add(date, p, "pet", "got a new pet: " + wikiIcon(r.id, "xs") + "<b>" + item + "</b>", "gold");
+      else if (r.notable) { add(date, p, "drop", wikiIcon(r.id, "xs") + "<b>" + item + "</b>"); }
       else (perDay[date] = perDay[date] || []).push(wikiIcon(r.id, "xs") + "<b>" + item + "</b>");
     });
     Object.entries(perDay).forEach(([date, items]) =>
