@@ -1,4 +1,5 @@
 [
+  { "date": "2026-12-07", "text": "The timeline is calmer: every line shows the player's picture, only 1st, 2nd and 3rd places and the biggest moments light up in gold, silver or bronze, and there are new lines for every 5 combat levels and for passing someone's boss kill count.", "pr": 75 },
   { "date": "2026-12-06", "text": "Araxxor luck is fixed: the 1 in 200 halberd rate is for any piece, so the pieces now count as one \"Any halberd piece\" row, the Jar of venom counts too, and the Hueycoatl is left out like Nex.", "pr": 73 },
   { "date": "2026-12-06", "text": "Luck per boss now weighs every unique the same, so one rare drop counts as much as many common ones; Royal Titans and Yama count as a duo, and Nex is left out because team sizes differ.", "pr": 72 },
   { "date": "2026-12-06", "text": "Luck can now be counted per boss: switch between Items and Bosses to see who got more or fewer uniques than their kill count gives, on the main page, player pages and Compare.", "pr": 71 },
