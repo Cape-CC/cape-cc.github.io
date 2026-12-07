@@ -1847,14 +1847,14 @@ function dotmEvents(add) {
     if (d.n) tags.push("<span class='tag' title='Drop rate" + (d.src ? " from " + esc(d.src) : "") + "'>1/" + fmt(d.n) + "</span>");
     if (fresh) tags.push("<span class='tag slot'>New slot</span>");
     // place in the month's top 3 (rarest or most valuable): the line's colour (the best colour wins) and a short sentence
-    // in the style of the competition lines: "3rd rarest drop this month", "1st rarest and 2nd most valuable drop in November"
+    // in the style of the competition lines: "3rd rarest drop", "1st rarest and 2nd most valuable drop in November"
     const best = Math.min(d.gp * d.q >= 1e7 ? 1 : 9, ...pl.map(x => x.i));
     let place = "";
     if (pl.length) {
       const nth = i => i + (["th", "st", "nd", "rd"][i] || "th");
-      const ym = pl[0].ym, when = ym === todayNL().slice(0, 7) ? "this month" : "in " + MONTHS[Number(ym.slice(5)) - 1];
+      const ym = pl[0].ym, when = ym === todayNL().slice(0, 7) ? "" : " in " + MONTHS[Number(ym.slice(5)) - 1];
       const what = pl.length === 2 && pl[0].i === pl[1].i ? nth(pl[0].i) + " rarest and most valuable" : pl.map(x => nth(x.i) + " " + x.what).join(" and ");
-      place = "<span class='dplace'><b>" + what + " drop</b> " + when + "</span>";
+      place = "<span class='dplace'><b>" + what + " drop</b>" + when + "</span>";
     }
     if (isPetItem(d.p, d.id)) { add(d.d, p, "pet", "got a new pet: " + wikiIcon(d.id, "xs") + "<b>" + esc(itemName(d.id)) + "</b><span class='tags'>" + tags.join("") + "</span>", "gold"); return; }
     add(d.d, p, "dotm", wikiIcon(d.id, "xs") + "<b>" + (d.q > 1 ? d.q + " × " : "") + esc(itemName(d.id)) + "</b><span class='tags'>" + tags.join("") + "</span>" + place,
