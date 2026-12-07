@@ -1605,6 +1605,7 @@ const TL_TYPES = {
   combat:  { label: "Combat level",   c: "var(--teal)",   f: "levels" },
   xpday:   { label: "Big XP day",     c: "var(--lime)",   f: "levels" },
   mvp:     { label: "Week MVP",       c: "#8fa8ff",   f: "clan" },
+  skillpass:{ label: "Overtake",      c: "var(--silver)", f: "levels" },
   bosspass:{ label: "Overtake",       c: "var(--silver)", f: "bosses" },
   pass:    { label: "Overtake",       c: "var(--silver)", f: "clan" },
   comp:    { label: "Competition",    c: "#ff9f40",   f: "clan" },
@@ -1708,6 +1709,15 @@ function timelineEvents() {
       ps.forEach(x => ps.forEach(y => {
         if (x !== y && kc(a, y) >= 10 && kc(a, x) < kc(a, y) && kc(b, x) > kc(b, y))
           add(when, x, "bosspass", "passed <b>" + esc(y.name) + "</b> in " + topicIcon(n) + "<b>" + esc(n) + "</b> kills");
+      }));
+    });
+    // overtakes in skill XP: someone passes another member who had at least 1M XP in that skill
+    SKILL_TAB.forEach(n => {
+      const ps = H.players.filter(p => hasData(a, p.slug) && hasData(b, p.slug));
+      const xp = (d, p) => (pd(d, p.slug).xp || {})[n] || 0;
+      ps.forEach(x => ps.forEach(y => {
+        if (x !== y && xp(a, y) >= 1e6 && xp(a, x) < xp(a, y) && xp(b, x) > xp(b, y))
+          add(when, x, "skillpass", "passed <b>" + esc(y.name) + "</b> in " + topicIcon(n) + "<b>" + esc(n) + "</b> XP");
       }));
     });
     if (comp) compEvents(i, when, add);
