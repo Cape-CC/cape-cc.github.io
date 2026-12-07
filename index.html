@@ -1773,7 +1773,16 @@ function compEvents(i, when, add) {
       const r = rows[k];
       if (now && r && r.v > 0 && r.v < rows[k - 1].v && (!rows[k + 1] || rows[k + 1].v < r.v)) add(when, r.p, "comp", "finished <b>" + txt + " in " + name + "</b>", tier);
     });
-  } else if (now && now !== before) add(when, now, "comp", "took the lead in <b>" + name + "</b>", "gold");
+  } else {
+    if (now && now !== before) add(when, now, "comp", "took the lead in <b>" + name + "</b>", "gold");
+    // moving up to 2nd or 3rd place during the month (silver, bronze); dropping down gets no line
+    const rows = compRowsAt(i), prev = compRowsAt(i - 1);
+    [[1, "2nd", "silver"], [2, "3rd", "bronze"]].forEach(([k, txt, tier]) => {
+      const r = rows[k]; if (!r || !(r.v > 0) || r.v >= rows[k - 1].v || (rows[k + 1] && rows[k + 1].v >= r.v)) return;
+      const was = prev.findIndex(x => x.p === r.p);
+      if (was === -1 || !(prev[was].v > 0) || was > k) add(when, r.p, "comp", "moved up to <b>" + txt + " place in " + name + "</b>", tier);
+    });
+  }
 }
 // Drops: one line per drop worth DROP_LINE_GP or more, also an extra copy of an item the player already had
 // (those never show up as a new log slot), plus every drop in a month's top 3 (rarest or most valuable).
