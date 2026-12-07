@@ -1,4 +1,5 @@
 [
+  { "date": "2026-12-07", "text": "Drop lines in the timeline say their place again, like \"3rd rarest drop this month\".", "pr": 80 },
   { "date": "2026-12-07", "text": "Coming up cards now show the player's name on top, so long names are no longer cut off.", "pr": 77 },
   { "date": "2026-12-07", "text": "The timeline now celebrates new pets, new clan members and personal records (your best XP week ever) in gold.", "pr": 79 },
   { "date": "2026-12-07", "text": "The timeline now also shows when someone moves up to 2nd or 3rd place in the monthly competition.", "pr": 76 },
