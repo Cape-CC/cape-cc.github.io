@@ -240,6 +240,11 @@
   .mst .avatar { width: 36px; height: 36px; font-size: 13px; border-width: 2px; background: var(--surface-2); color: var(--text-2); box-shadow: 0 0 0 1px var(--line-2); flex: none; }
   .msw { display: flex; flex-direction: column; min-width: 0; flex: 1; }
   .msw b { font: 700 16px var(--display); line-height: 1.25; letter-spacing: -.01em; }
+  .mscard .msw b { font: 600 15px var(--display); line-height: 1.25; color: var(--text-2); }
+  .msname { font: 700 16px var(--display); letter-spacing: -.01em; overflow-wrap: anywhere; }
+  .mscard.you { border-color: rgba(184,242,92,.45); }
+  .mst .wicon { width: 28px; height: 28px; flex: none; margin: 0; }
+  .mst .msic { width: 28px; height: 28px; border-radius: 8px; } .mst .msic svg { width: 16px; height: 16px; }
   .msw small { color: var(--muted); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .mseta { flex: none; color: var(--lime); font-weight: 700; font-size: 14px; }
   .mseta.dim { color: var(--muted); font-weight: 500; }
@@ -3127,8 +3132,9 @@ function msProgress(x) {
 const msNeed = x => (x.unit === "XP" ? short(x.need) : fmt(x.need)) + " " + x.unit + " to go";
 function msCard(x) {
   const eta = etaText(x.days);
-  return "<a class='mscard" + (x.big ? " big" : "") + "' href='#player/" + esc(x.p.slug) + "'><span class='mst'>" + (topicIcon(x.icon, "md") || pAvatar(x.p, undefined, "sm") + "</span>") +
-    "<span class='msw'><b>" + esc(x.label) + "</b><small>" + nameHtml(x.p) + "</small></span><span class='mseta" + (eta ? "" : " dim") + "'>" + (eta || "soon") + "</span></span>" +
+  const ic = topicIcon(x.icon, "md") || "<span class='msic' aria-hidden='true'>" + (x.kind === "clog" ? KPI_ICON.clogs : KPI_ICON.levels) + "</span>";
+  return "<a class='mscard" + (x.big ? " big" : "") + rowMark(x.p.slug) + "' href='#player/" + esc(x.p.slug) + "'><b class='msname'>" + nameHtml(x.p) + "</b>" +
+    "<span class='mst'>" + ic + "<span class='msw'><b>" + esc(x.label) + "</b></span><span class='mseta" + (eta ? "" : " dim") + "'>" + (eta || "soon") + "</span></span>" +
     "<span class='cbar' role='img' aria-label='" + x.pct.toFixed(0) + "% of the way'><i style='width:" + x.pct.toFixed(1) + "%'></i></span>" +
     "<span class='msn'><span>" + msNeed(x) + "</span><span>" + x.pct.toFixed(0) + "%</span></span></a>";
 }
