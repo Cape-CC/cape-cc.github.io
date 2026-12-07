@@ -420,6 +420,7 @@
   .ev .tag { background: none; border: 0; box-shadow: none; border-radius: 0; padding: 0; color: var(--muted); font-weight: 500; font-size: 12.5px; }
   .ev .tag + .tag::before { content: "·"; margin: 0 5px; opacity: .6; }
   .ev .tag.gp, .ev .tag.slot { color: var(--muted); background: none; }
+  .ev .dplace { display: block; margin-top: 1px; }
   .ev.new::after { content: "New"; position: absolute; right: 6px; top: 10px; font-size: 10.5px; font-weight: 700; color: var(--lime); }
   .ev.new { padding-right: 40px; }
   @media (max-width: 1179px) { .tl-list.short .ev.extra, .tl-list.short .tl-day.extra { display: none; } }
@@ -1845,10 +1846,18 @@ function dotmEvents(add) {
     if (d.gp) tags.push("<span class='tag gp' title='" + (d.q > 1 ? d.q + " × " + fmt(d.gp) + " gp" : fmt(d.gp) + " gp") + "'>" + gpShort(d.gp * d.q) + "</span>");
     if (d.n) tags.push("<span class='tag' title='Drop rate" + (d.src ? " from " + esc(d.src) : "") + "'>1/" + fmt(d.n) + "</span>");
     if (fresh) tags.push("<span class='tag slot'>New slot</span>");
-    // place in the month's top 3 (rarest or most valuable) shows as the line's colour, not as text; the best colour wins
+    // place in the month's top 3 (rarest or most valuable): the line's colour (the best colour wins) and a short sentence
+    // in the style of the competition lines: "3rd rarest drop", "1st rarest and 2nd most valuable drop in November"
     const best = Math.min(d.gp * d.q >= 1e7 ? 1 : 9, ...pl.map(x => x.i));
+    let place = "";
+    if (pl.length) {
+      const nth = i => i + (["th", "st", "nd", "rd"][i] || "th");
+      const ym = pl[0].ym, when = ym === todayNL().slice(0, 7) ? "" : " in " + MONTHS[Number(ym.slice(5)) - 1];
+      const what = pl.length === 2 && pl[0].i === pl[1].i ? nth(pl[0].i) + " rarest and most valuable" : pl.map(x => nth(x.i) + " " + x.what).join(" and ");
+      place = "<span class='dplace'><b>" + what + " drop</b>" + when + "</span>";
+    }
     if (isPetItem(d.p, d.id)) { add(d.d, p, "pet", "got a new pet: " + wikiIcon(d.id, "xs") + "<b>" + esc(itemName(d.id)) + "</b><span class='tags'>" + tags.join("") + "</span>", "gold"); return; }
-    add(d.d, p, "dotm", wikiIcon(d.id, "xs") + "<b>" + (d.q > 1 ? d.q + " × " : "") + esc(itemName(d.id)) + "</b><span class='tags'>" + tags.join("") + "</span>",
+    add(d.d, p, "dotm", wikiIcon(d.id, "xs") + "<b>" + (d.q > 1 ? d.q + " × " : "") + esc(itemName(d.id)) + "</b><span class='tags'>" + tags.join("") + "</span>" + place,
       TIERS[best - 1]);
   });
 }
