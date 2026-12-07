@@ -1577,22 +1577,22 @@ function recentAchievements() {
 /* ---------- clan timeline ---------- */
 const TL_TYPES = {
   level:   { label: "Level up",       c: "var(--teal)",   f: "levels" },
-  skill99: { label: "Level 99",       c: "var(--gold)",   f: "levels" },
+  skill99: { label: "Level 99",       c: "var(--teal)",   f: "levels" },
   total:   { label: "Total level",    c: "var(--teal)",   f: "levels" },
   xp:      { label: "XP milestone",   c: "var(--lime)",   f: "levels" },
-  boss:    { label: "Boss kills",     c: "#e0795a",       f: "bosses" },
+  boss:    { label: "Boss kills",     c: "#ef6461",       f: "bosses" },
   raid:    { label: "Raids",          c: "#b18cf0",       f: "raids" },
   clog:    { label: "New log slot",   c: "#5fb7f0",       f: "clog" },
-  drop:    { label: "Notable drop",   c: "var(--gold)",   f: "clog" },
-  dry:     { label: "Finally!",       c: "#e0795a",       f: "clog" },
-  lucky:   { label: "Lucky!",         c: "var(--gold)",   f: "clog" },
-  dotm:    { label: "Drop",           c: "var(--gold)",   f: "clog" },
-  clue:    { label: "Clue scrolls",   c: "#e8b36a",       f: "bosses" },
+  drop:    { label: "Notable drop",   c: "#f08fc0",   f: "clog" },
+  dry:     { label: "Finally!",       c: "#5fd08a",       f: "clog" },
+  lucky:   { label: "Lucky!",         c: "#5fd08a",   f: "clog" },
+  dotm:    { label: "Drop",           c: "#f08fc0",   f: "clog" },
+  clue:    { label: "Clue scrolls",   c: "#d8c08a",       f: "bosses" },
   combat:  { label: "Combat level",   c: "var(--teal)",   f: "levels" },
   xpday:   { label: "Big XP day",     c: "var(--lime)",   f: "levels" },
-  mvp:     { label: "Week MVP",       c: "var(--gold)",   f: "clan" },
+  mvp:     { label: "Week MVP",       c: "#8fa8ff",   f: "clan" },
   pass:    { label: "Overtake",       c: "var(--silver)", f: "clan" },
-  comp:    { label: "Competition",    c: "var(--gold)",   f: "clan" },
+  comp:    { label: "Competition",    c: "#ff9f40",   f: "clan" },
 };
 const TL_FILTERS = [["all", "All"], ["levels", "Levels"], ["bosses", "Bosses"], ["raids", "Raids"], ["clog", "Collection log"], ["clan", "Clan"]];
 const TL_SHORT = 8;
@@ -1740,7 +1740,7 @@ function compEvents(i, when, add) {
   const next = H.days[i + 1], over = next ? next.date > w.end : todayNL() > w.end;
   if (H.days[i].date <= w.end && over) {
     if (now) add(when, now, "comp", "<b>won " + name + "</b>", true);
-  } else if (now && now !== before) add(when, now, "comp", "took the lead in <b>" + name + "</b>");
+  } else if (now && now !== before) add(when, now, "comp", "took the lead in <b>" + name + "</b>", true);
 }
 // Drops: one line per drop worth DROP_LINE_GP or more, also an extra copy of an item the player already had
 // (those never show up as a new log slot), plus every drop in a month's top 3 (rarest or most valuable).
@@ -1852,7 +1852,7 @@ function renderTimeline() {
   evs.slice(0, 250).forEach((e, i) => {
     const extra = i >= TL_SHORT ? " extra" : "", t = TL_TYPES[e.type];
     if (e.date !== last) { html += "<li class='tl-day" + extra + "'>" + tlLabel(e.date) + "</li>"; last = e.date; }
-    html += "<li class='ev" + (e.big ? " big" : "") + (newEv.has(evKey(e)) ? " new" : "") + rowMark(e.p.slug) + extra + "' style='--c:" + (e.big || t.c !== "var(--gold)" ? t.c : "var(--silver)") + "'><span class='dot' aria-hidden='true'></span>" +
+    html += "<li class='ev" + (e.big ? " big" : "") + (newEv.has(evKey(e)) ? " new" : "") + rowMark(e.p.slug) + extra + "' style='--c:" + t.c + "'><span class='dot' aria-hidden='true'></span>" +
       "<span><span class='k'>" + t.label + "</span>" + nameLink(e.p, "<b>" + nameHtml(e.p) + "</b>") + " " + e.html + "</span></li>";
   });
   list.innerHTML = html;
