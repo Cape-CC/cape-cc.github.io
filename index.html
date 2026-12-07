@@ -1773,7 +1773,16 @@ function compEvents(i, when, add) {
       const r = rows[k];
       if (now && r && r.v > 0 && r.v < rows[k - 1].v && (!rows[k + 1] || rows[k + 1].v < r.v)) add(when, r.p, "comp", "finished <b>" + txt + " in " + name + "</b>", tier);
     });
-  } else if (now && now !== before) add(when, now, "comp", "took the lead in <b>" + name + "</b>", "gold");
+  } else {
+    if (now && now !== before) add(when, now, "comp", "took the lead in <b>" + name + "</b>", "gold");
+    // moving up to 2nd or 3rd place during the month (silver, bronze); dropping down gets no line
+    const rows = compRowsAt(i), prev = compRowsAt(i - 1);
+    [[1, "2nd", "silver"], [2, "3rd", "bronze"]].forEach(([k, txt, tier]) => {
+      const r = rows[k]; if (!r || !(r.v > 0) || r.v >= rows[k - 1].v || (rows[k + 1] && rows[k + 1].v >= r.v)) return;
+      const was = prev.findIndex(x => x.p === r.p);
+      if (was === -1 || !(prev[was].v > 0) || was > k) add(when, r.p, "comp", "moved up to <b>" + txt + " place in " + name + "</b>", tier);
+    });
+  }
 }
 // Drops: one line per drop worth DROP_LINE_GP or more, also an extra copy of an item the player already had
 // (those never show up as a new log slot), plus every drop in a month's top 3 (rarest or most valuable).
@@ -2710,16 +2719,29 @@ function renderArchivePage() {
 // Avatar on the Players page (owner's choice, December 2026): the picture of the player's most-killed boss or raid (OSRS Wiki),
 // or their initials in their own colour (CLAN_COLORS) when they have no kills yet.
 // A member's picture: their most-killed boss, else their biggest skill; initials only when there is no data at all.
+// Every member gets their own picture (owner's choice, December 2026): the boss with the most kills, but when two members
+// share a top boss, the one with the higher kc keeps it and the other moves on to their next boss (then their biggest skills).
+let avatarCache = null;
+function avatarPicks() {
+  if (avatarCache && avatarCache.h === H) return avatarCache.map;
+  const map = new Map(), used = new Set(), cands = [];
+  H.players.forEach(p => {
+    const e = lastDay(p.slug); if (!e) return;
+    Object.entries(pd(e, p.slug).act || {}).filter(([n, v]) => isBoss(n) && v > 0 && topicIcon(n, "md")).forEach(([n, v]) => cands.push([0, v, p.slug, n, "Most kills: "]));
+    Object.entries(pd(e, p.slug).xp || {}).filter(([n, v]) => n !== "Overall" && v > 0).forEach(([n, v]) => cands.push([1, v, p.slug, n, "Top skill: "]));
+  });
+  // bosses before skills, then highest first, so the biggest claim on a picture wins
+  cands.sort((x, y) => x[0] - y[0] || y[1] - x[1]).forEach(([, , slug, n, why]) => {
+    if (map.has(slug) || used.has(n)) return;
+    map.set(slug, { n, why }); used.add(n);
+  });
+  avatarCache = { h: H, map };
+  return map;
+}
 function pAvatar(p, e, size) {
   const col = CLAN_COLORS[H.players.indexOf(p) % CLAN_COLORS.length], cls = "pav" + (size ? " " + size : "");
-  e = e === undefined ? lastDay(p.slug) : e;
-  if (e) {
-    const top = Object.entries(pd(e, p.slug).act || {}).filter(([n, v]) => isBoss(n) && v > 0).sort((a, b) => b[1] - a[1])[0];
-    const img = top ? topicIcon(top[0], "md") : "";
-    if (img) return "<span class='" + cls + " boss' title='" + esc("Most kills: " + top[0]) + "' aria-hidden='true'>" + img + "</span>";
-    const sk = Object.entries(pd(e, p.slug).xp || {}).filter(([n]) => n !== "Overall").sort((a, b) => b[1] - a[1])[0];
-    if (sk) return "<span class='" + cls + " boss' title='" + esc("Top skill: " + sk[0]) + "' aria-hidden='true'>" + topicIcon(sk[0], "md") + "</span>";
-  }
+  const pick = avatarPicks().get(p.slug);
+  if (pick) return "<span class='" + cls + " boss' title='" + esc(pick.why + pick.n) + "' aria-hidden='true'>" + topicIcon(pick.n, "md") + "</span>";
   return "<span class='" + cls + "' style='--pc:" + col + "' aria-hidden='true'>" + esc(initials(p.name)) + "</span>";
 }
 function renderPlayersPage() {
