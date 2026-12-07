@@ -374,8 +374,6 @@
   .ev .dot { position: absolute; z-index: 1; left: 13px; top: 10px; width: 14px; height: 14px; border-radius: 50%; background: var(--c, var(--teal)); box-shadow: 0 0 0 3px var(--surface); }
   .ev b { color: var(--text); font-weight: 600; }
   .ev .k { display: block; color: var(--c, var(--teal)); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 1px; }
-  .ev.big { background: linear-gradient(90deg, rgba(242,201,76,.13), rgba(242,201,76,.02)); }
-  .ev.big .dot { box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px rgba(242,201,76,.55); }
   .tl-empty { padding: 16px 8px; color: var(--muted); font-size: 14px; margin: 0; }
   .tl-more { margin: 0 12px 14px; }
   .tl-more[hidden] { display: none; }
@@ -399,24 +397,26 @@
     body.sub .tl { display: none; }
     body.sub footer { margin-left: 0; }
   }
-  /* calm timeline: plain lines, only big ones stand out (owner's choice, December 2026) */
+  /* calm timeline (owner's choice, December 2026): grey lines with the player's picture on the line;
+     gold, silver or bronze only for the lines that earn it (t-gold, t-silver, t-bronze) */
+  .tl-list > li.tl-day, .tl-list > li.ev { padding-left: 46px; }
   .tl-list > li.tl-day::before, .tl-list > li.ev::before { background: rgba(255,255,255,.08); width: 1px; left: 19.5px; }
   .tl-day::after { width: 6px; height: 6px; left: 17px; top: 17px; border: 0; border-radius: 50%; transform: none; background: var(--muted); }
   .tl-day { text-transform: none; letter-spacing: 0; font-size: 13px; font-weight: 600; color: var(--text-2); }
-  .ev { line-height: 1.45; padding-top: 8px; padding-bottom: 8px; }
-  .ev:not(.big) .k { color: var(--muted); }
-  .ev:not(.big) .dot { width: 7px; height: 7px; left: 16.5px; top: 15px; background: rgba(255,255,255,.28); box-shadow: 0 0 0 3px var(--surface); }
-  .ev.big { --c: var(--gold) !important; background: linear-gradient(90deg, rgba(242,201,76,.10), rgba(242,201,76,0) 85%); padding-top: 10px; padding-bottom: 10px; margin: 4px 0; }
-  .ev.big .dot { width: 11px; height: 11px; left: 14.5px; top: 13px; background: var(--gold); box-shadow: 0 0 0 3px var(--surface), 0 0 0 4px rgba(242,201,76,.35); }
-  .ev.big .k { font-size: 10.5px; margin-bottom: 2px; }
+  .ev { line-height: 1.45; padding-top: 9px; padding-bottom: 9px; background: none; }
+  .ev .k { color: var(--muted); }
+  .ev .dot.pav { width: 28px; height: 28px; left: 6px; top: 9px; background: #0f2b31; box-shadow: 0 0 0 3px var(--surface), inset 0 0 0 1px rgba(255,255,255,.1); color: var(--pc); }
+  .ev .dot.pav .wicon { width: 20px; height: 20px; margin: 0; vertical-align: 0; }
+  .ev.t-gold { --tc: var(--gold); } .ev.t-silver { --tc: var(--silver); } .ev.t-bronze { --tc: var(--bronze); }
+  .ev[class*="t-"] { background: linear-gradient(90deg, color-mix(in srgb, var(--tc) 12%, transparent), transparent 85%); margin: 4px 0; }
+  .ev[class*="t-"] .k { color: var(--tc); }
+  .ev[class*="t-"] .dot.pav { box-shadow: 0 0 0 3px var(--surface), inset 0 0 0 2px var(--tc); }
   .ev .tags { display: inline; margin-left: 6px; }
   .ev .tag { background: none; border: 0; box-shadow: none; border-radius: 0; padding: 0; color: var(--muted); font-weight: 500; font-size: 12.5px; }
   .ev .tag + .tag::before { content: "·"; margin: 0 5px; opacity: .6; }
   .ev .tag.gp, .ev .tag.slot { color: var(--muted); background: none; }
-  .ev .tag.top { color: var(--gold); background: none; font-weight: 600; white-space: normal; }
-  .ev.new::after { content: "New"; position: absolute; right: 6px; top: 9px; font-size: 10.5px; font-weight: 700; color: var(--lime); }
+  .ev.new::after { content: "New"; position: absolute; right: 6px; top: 10px; font-size: 10.5px; font-weight: 700; color: var(--lime); }
   .ev.new { padding-right: 40px; }
-  .ev.new:not(.big) .dot { background: var(--lime); }
   @media (max-width: 1179px) { .tl-list.short .ev.extra, .tl-list.short .tl-day.extra { display: none; } }
 
   @media (max-width: 640px) {
@@ -1605,6 +1605,7 @@ const TL_TYPES = {
   combat:  { label: "Combat level",   c: "var(--teal)",   f: "levels" },
   xpday:   { label: "Big XP day",     c: "var(--lime)",   f: "levels" },
   mvp:     { label: "Week MVP",       c: "#8fa8ff",   f: "clan" },
+  bosspass:{ label: "Overtake",       c: "var(--silver)", f: "bosses" },
   pass:    { label: "Overtake",       c: "var(--silver)", f: "clan" },
   comp:    { label: "Competition",    c: "#ff9f40",   f: "clan" },
 };
@@ -1622,7 +1623,7 @@ function combatLevel(day, s) {
   const base = 0.25 * (l("Defence") + (lv(day, s, "Hitpoints") || 10) + Math.floor(l("Prayer") / 2));
   return Math.floor(base + 0.325 * Math.max(l("Attack") + l("Strength"), Math.floor(l("Ranged") * 1.5), Math.floor(l("Magic") * 1.5)));
 }
-const COMBAT_STEPS = [100, 110, 120, 126];
+const COMBAT_STEPS = Array.from({ length: 25 }, (_, i) => (i + 1) * 5).concat(126); // every 5 levels, then max (gold)
 const BIG_XP_DAY = 1e6, HUGE_XP_DAY = 5e6;
 // Clue milestones per tier: the rarer the tier, the smaller the step.
 const CLUE_STEP = { beginner: 100, easy: 100, medium: 100, hard: 100, elite: 50, master: 25 };
@@ -1630,7 +1631,8 @@ const TOTAL_STEPS = [500, 750, 1000, 1250, 1500, 1750, 2000, 2100, 2200, 2300];
 
 function timelineEvents() {
   const out = [];
-  const add = (date, p, type, html, big) => out.push({ date, p, type, html, big: !!big });
+  // tier: "gold" (also a big moment), "silver", "bronze" or none (grey)
+  const add = (date, p, type, html, tier) => { tier = tier === true ? "gold" : tier || ""; out.push({ date, p, type, html, tier, big: tier === "gold" }); };
   for (let i = 1; i < H.days.length; i++) {
     const a = H.days[i - 1], b = H.days[i];
     // Each day holds that day's last state, so the difference with the day before happened on that day.
@@ -1658,35 +1660,35 @@ function timelineEvents() {
       if (big2m.length) add(when, p, "xp", "passed " + listText(big2m) + " XP");
       const ta = lv(a, s, "Overall"), tb = lv(b, s, "Overall"), skills = Object.keys(pd(b, s).lv || {}).filter(k => k !== "Overall").length;
       if (skills && tb >= skills * 99 && ta < skills * 99) add(when, p, "total", "<b>maxed their account</b>, total level " + fmt(tb), true);
-      else { const t = TOTAL_STEPS.filter(x => x > ta && x <= tb).pop(); if (t) add(when, p, "total", "passed <b>" + fmt(t) + " total level</b>", t >= 2000); }
+      else { const t = TOTAL_STEPS.filter(x => x > ta && x <= tb).pop(); if (t) add(when, p, "total", "passed <b>" + fmt(t) + " total level</b>"); }
       const ca = combatLevel(a, s), cb = combatLevel(b, s), ct = COMBAT_STEPS.filter(x => x > ca && x <= cb).pop();
       if (ct && lv(a, s, "Attack")) add(when, p, "combat", ct === 126 ? "<b>reached max combat</b>, level 126" : "reached <b>combat level " + ct + "</b>", ct === 126);
       const xa = xp(a, s, "Overall"), xb = xp(b, s, "Overall");
       // A big day: only when the two snapshots are one day apart, so a gap of days never looks like one day.
       if (xb - xa >= BIG_XP_DAY && daysBetween(a.date, b.date) === 1) {
         const top = Object.keys(pd(b, s).xp || {}).filter(k => k !== "Overall").map(k => [k, xp(b, s, k) - xp(a, s, k)]).sort((x, y) => y[1] - x[1])[0];
-        add(when, p, "xpday", "gained <b>" + short(xb - xa) + " XP</b> in one day" + (top && top[1] > 0 ? ", mostly " + topicIcon(top[0]) + "<b>" + esc(top[0]) + "</b>" : ""), xb - xa >= HUGE_XP_DAY);
+        add(when, p, "xpday", "gained <b>" + short(xb - xa) + " XP</b> in one day" + (top && top[1] > 0 ? ", mostly " + topicIcon(top[0]) + "<b>" + esc(top[0]) + "</b>" : ""));
       }
-      if (Math.floor(xb / 1e7) > Math.floor(xa / 1e7)) add(when, p, "xp", "passed <b>" + Math.floor(xb / 1e7) * 10 + "M total XP</b>", xb >= 1e8 && Math.floor(xb / 1e8) > Math.floor(xa / 1e8));
+      if (Math.floor(xb / 1e7) > Math.floor(xa / 1e7)) add(when, p, "xp", "passed <b>" + Math.floor(xb / 1e7) * 10 + "M total XP</b>");
       // bosses and raids
       actNames(s, a, b).forEach(n => {
         const va = act(a, s, n), vb = act(b, s, n);
         if (vb <= va) return;
         if (isRaid(n)) {
           const t = Math.floor(vb / 10) * 10;
-          if (t > va && t >= 10) add(when, p, "raid", "completed " + topicIcon(n) + "<b>" + fmt(t) + " " + esc(n) + "</b>", t % 100 === 0);
+          if (t > va && t >= 10) add(when, p, "raid", "completed " + topicIcon(n) + "<b>" + fmt(t) + " " + esc(n) + "</b>");
         } else if (/^clue scrolls/i.test(n)) {
           const tier = (n.match(/\((\w+)\)/) || [])[1], step = CLUE_STEP[(tier || "").toLowerCase()];
           if (!step) return;  // the "(all)" total has no lines of its own any more
           const what = tier.toLowerCase() + (vb === 1 ? " clue" : " clues");
           if (!va) add(when, p, "clue", vb === 1 ? "completed their <b>first " + what + "</b>" : "showed up on the hiscores for <b>" + what + "</b> <span class='muted'>(" + fmt(vb) + ")</span>");
-          else { const t = Math.floor(vb / step) * step; if (t > va && t >= step) add(when, p, "clue", "completed <b>" + fmt(t) + " " + what + "</b>", tier.toLowerCase() === "master" && t % 100 === 0); }
+          else { const t = Math.floor(vb / step) * step; if (t > va && t >= step) add(when, p, "clue", "completed <b>" + fmt(t) + " " + what + "</b>"); }
         } else if (/^collections logged$/i.test(n)) {
           const t = Math.floor(vb / 10) * 10;
-          if (t > va && t >= 10) add(when, p, "clog", "logged <b>" + fmt(t) + " collection log slots</b>", t % 100 === 0);
+          if (t > va && t >= 10) add(when, p, "clog", "logged <b>" + fmt(t) + " collection log slots</b>");
         } else if (isBoss(n)) {
           if (!va) add(when, p, "boss", "showed up on the hiscores for " + topicIcon(n) + "<b>" + esc(n) + "</b> <span class='muted'>(" + fmt(vb) + (vb === 1 ? " kill" : " kills") + ")</span>");
-          else { const t = highestCrossed(bossSteps, va, vb); if (t) add(when, p, "boss", "reached " + topicIcon(n) + "<b>" + fmt(t) + " " + esc(n) + "</b> kills", t % 1000 === 0); }
+          else { const t = highestCrossed(bossSteps, va, vb); if (t) add(when, p, "boss", "reached " + topicIcon(n) + "<b>" + fmt(t) + " " + esc(n) + "</b> kills"); }
         }
       });
     });
@@ -1697,6 +1699,15 @@ function timelineEvents() {
         if (x === y) return;
         const xa = m.get(a, x.slug), ya = m.get(a, y.slug), xb = m.get(b, x.slug), yb = m.get(b, y.slug);
         if (ya > 0 && xa < ya && xb > yb) add(when, x, "pass", "passed <b>" + esc(y.name) + "</b> on " + esc(m.board));
+      }));
+    });
+    // overtakes in boss kc: someone passes another member who had at least 10 kills at that boss
+    Object.keys(Object.assign({}, ...H.players.map(p => pd(b, p.slug).act || {}))).filter(n => isBoss(n)).forEach(n => {
+      const ps = H.players.filter(p => hasData(a, p.slug) && hasData(b, p.slug));
+      const kc = (d, p) => (pd(d, p.slug).act || {})[n] || 0;
+      ps.forEach(x => ps.forEach(y => {
+        if (x !== y && kc(a, y) >= 10 && kc(a, x) < kc(a, y) && kc(b, x) > kc(b, y))
+          add(when, x, "bosspass", "passed <b>" + esc(y.name) + "</b> in " + topicIcon(n) + "<b>" + esc(n) + "</b> kills");
       }));
     });
     if (comp) compEvents(i, when, add);
@@ -1738,29 +1749,38 @@ function mvpEvents(add) {
     wins.forEach((parts, p) => add(mon, p, "mvp", "was MVP of the week with " + listText(parts)));
   }
 }
-function compLeaderAt(idx) {
+function compRowsAt(idx) {
   const w = compWindow(comp), fin = H.days[idx], base = compBase(w);
-  if (fin.date < w.start || fin.date > w.end) return null;
-  const rows = H.players.map(p => {
+  if (!fin || fin.date < w.start || fin.date > w.end) return [];
+  return H.players.map(p => {
     const b = H.days.find(d => d.date >= base.date && d.date <= fin.date && hasData(d, p.slug));
     return { p, v: b ? Math.max(0, metricValue(fin, p.slug, comp.metric) - metricValue(b, p.slug, comp.metric)) : 0 };
   }).sort((a, b) => b.v - a.v);
+}
+function compLeaderAt(idx) {
+  const rows = compRowsAt(idx);
   return rows[0] && rows[0].v > 0 && (!rows[1] || rows[1].v < rows[0].v) ? rows[0].p : null;
 }
 function compEvents(i, when, add) {
   const w = compWindow(comp), name = esc(comp.name || "the competition");
   const now = compLeaderAt(i), before = compLeaderAt(i - 1);
-  // The winner is known once the last day of the competition is over.
+  // The final standing is known once the last day of the competition is over: 1st gold, 2nd silver, 3rd bronze.
   const next = H.days[i + 1], over = next ? next.date > w.end : todayNL() > w.end;
   if (H.days[i].date <= w.end && over) {
-    if (now) add(when, now, "comp", "<b>won " + name + "</b>", true);
-  } else if (now && now !== before) add(when, now, "comp", "took the lead in <b>" + name + "</b>", true);
+    const rows = compRowsAt(i);
+    if (now) add(when, now, "comp", "<b>won " + name + "</b>", "gold");
+    [[1, "2nd", "silver"], [2, "3rd", "bronze"]].forEach(([k, txt, tier]) => {
+      const r = rows[k];
+      if (now && r && r.v > 0 && r.v < rows[k - 1].v && (!rows[k + 1] || rows[k + 1].v < r.v)) add(when, r.p, "comp", "finished <b>" + txt + " in " + name + "</b>", tier);
+    });
+  } else if (now && now !== before) add(when, now, "comp", "took the lead in <b>" + name + "</b>", "gold");
 }
 // Drops: one line per drop worth DROP_LINE_GP or more, also an extra copy of an item the player already had
 // (those never show up as a new log slot), plus every drop in a month's top 3 (rarest or most valuable).
 // Value and rarity sit in small tags behind the item; the place is today's standing.
 const DROP_LINE_GP = 250000;
 let dotmShown = new Set();
+const TIERS = ["gold", "silver", "bronze"];
 function dotmEvents(add) {
   dotmShown = new Set();
   const drops = H.drops || [], places = new Map();
@@ -1781,16 +1801,10 @@ function dotmEvents(add) {
     if (d.gp) tags.push("<span class='tag gp' title='" + (d.q > 1 ? d.q + " × " + fmt(d.gp) + " gp" : fmt(d.gp) + " gp") + "'>" + gpShort(d.gp * d.q) + "</span>");
     if (d.n) tags.push("<span class='tag' title='Drop rate" + (d.src ? " from " + esc(d.src) : "") + "'>1/" + fmt(d.n) + "</span>");
     if (fresh) tags.push("<span class='tag slot'>New slot</span>");
-    if (pl.length) {
-      const m = MONTHS[Number(pl[0].ym.slice(5)) - 1];
-      const same = pl.length === 2 && pl[0].i === pl[1].i;
-      // "3rd rarest of December", "1st most valuable of December", or both
-      const nth = i => i + (i % 100 >= 11 && i % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][i % 10] || "th");
-      const what = x => x.what === "rarest" ? "rarest" : "most valuable";
-      tags.push("<span class='tag top'>" + (same ? nth(pl[0].i) + " rarest and most valuable" : pl.map(x => nth(x.i) + " " + what(x)).join(" and ")) + " of " + m + "</span>");
-    }
+    // place in the month's top 3 (rarest or most valuable) shows as the line's colour, not as text; the best colour wins
+    const best = Math.min(d.gp * d.q >= 1e7 ? 1 : 9, ...pl.map(x => x.i));
     add(d.d, p, "dotm", wikiIcon(d.id, "xs") + "<b>" + (d.q > 1 ? d.q + " × " : "") + esc(itemName(d.id)) + "</b><span class='tags'>" + tags.join("") + "</span>",
-      pl.length > 0 || d.gp * d.q >= 1e7);
+      TIERS[best - 1]);
   });
 }
 // TempleOSRS collection log: real drop dates. Notable drops (pets, rare items) get their own line.
@@ -1817,7 +1831,7 @@ function templeEvents(add) {
       const date = String(r.date || "").slice(0, 10), item = esc(names[r.id] || ("item " + r.id));
       if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || skip(date)) return;
       if (dotmShown.has(slug + "|" + date + "|" + r.id)) return;  // already a Drop of the month line
-      if (r.notable) { add(date, p, "drop", wikiIcon(r.id, "xs") + "<b>" + item + "</b>", true); }
+      if (r.notable) { add(date, p, "drop", wikiIcon(r.id, "xs") + "<b>" + item + "</b>"); }
       else (perDay[date] = perDay[date] || []).push(wikiIcon(r.id, "xs") + "<b>" + item + "</b>");
     });
     Object.entries(perDay).forEach(([date, items]) =>
@@ -1869,7 +1883,7 @@ function renderTimeline() {
   evs.slice(0, 250).forEach((e, i) => {
     const extra = i >= TL_SHORT ? " extra" : "", t = TL_TYPES[e.type];
     if (e.date !== last) { html += "<li class='tl-day" + extra + "'>" + tlLabel(e.date) + "</li>"; last = e.date; }
-    html += "<li class='ev" + (e.big ? " big" : "") + (newEv.has(evKey(e)) ? " new" : "") + rowMark(e.p.slug) + extra + "' style='--c:" + t.c + "'><span class='dot' aria-hidden='true'></span>" +
+    html += "<li class='ev" + (e.big ? " big" : "") + (e.tier ? " t-" + e.tier : "") + (newEv.has(evKey(e)) ? " new" : "") + rowMark(e.p.slug) + extra + "' style='--c:" + t.c + "'>" + pAvatar(e.p, undefined, "sm").replace("class='pav", "class='dot pav") +
       "<span><span class='k'>" + t.label + "</span>" + nameLink(e.p, "<b>" + nameHtml(e.p) + "</b>") + " " + e.html + "</span></li>";
   });
   list.innerHTML = html;
@@ -2371,7 +2385,7 @@ function dryEvents(add) {
     const p = H.players.find(q => q.slug === dr.p); if (!p) return;
     let day = null; for (let i = H.days.length - 1; i >= 0; i--) if (H.days[i].date <= dr.d && hasData(H.days[i], dr.p)) { day = H.days[i]; break; }
     const d = day && dryness(day, dr.p, key);
-    if (d && d.x >= 1) add(dr.d, p, "dry", "finally got " + wikiIcon(dr.id, "xs") + "<b>" + esc(itemName(dr.id)) + "</b> after " + fmt(d.kc) + " kc <span class='muted'>(" + dryX(d.x) + " the drop rate)</span>", true);
+    if (d && d.x >= 1) add(dr.d, p, "dry", "finally got " + wikiIcon(dr.id, "xs") + "<b>" + esc(itemName(dr.id)) + "</b> after " + fmt(d.kc) + " kc <span class='muted'>(" + dryX(d.x) + " the drop rate)</span>");
   });
 }
 
@@ -2442,7 +2456,7 @@ function luckEvents(add) {
     if (!p || !c[dr.id] || c[dr.id][0] !== dr.q) return;  // only the first copy says how fast it came
     let day = null; for (let i = H.days.length - 1; i >= 0; i--) if (H.days[i].date <= dr.d && hasData(H.days[i], dr.p)) { day = H.days[i]; break; }
     const d = day && dryness(day, dr.p, key);
-    if (d && d.x <= 0.1) add(dr.d, p, "lucky", "got " + wikiIcon(dr.id, "xs") + "<b>" + esc(itemName(dr.id)) + "</b> at only " + fmt(d.kc) + " kc <span class='muted'>(only " + dryPct(d.pct) + " of players get it that fast)</span>", true);
+    if (d && d.x <= 0.1) add(dr.d, p, "lucky", "got " + wikiIcon(dr.id, "xs") + "<b>" + esc(itemName(dr.id)) + "</b> at only " + fmt(d.kc) + " kc <span class='muted'>(only " + dryPct(d.pct) + " of players get it that fast)</span>");
   });
 }
 // Compare: the driest item of each on the bosses both have killed.
