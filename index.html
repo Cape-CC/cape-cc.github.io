@@ -654,11 +654,11 @@
   @media (min-width: 1000px) { .drypair { grid-template-columns: 1fr 1fr; } }
   .drypair > [hidden] { display: none; }
   .dry.luck .dbar i { background: linear-gradient(90deg, hsl(84 55% 38%), var(--dc)); box-shadow: 0 0 8px -2px var(--dc); }
-  .dryboard .drys { padding: 4px 6px 8px; }
-  .dry.dclk { cursor: pointer; border-radius: 10px; margin: 0 -8px; padding-left: 10px; padding-right: 10px; transition: background .15s; }
+  .dryboard .drys { padding: 4px 6px 8px; max-height: none; overflow: visible; }  /* no scrollbar on the home page: the list grows with "Show top 25" and open rows */
+  .dry.dclk { cursor: pointer; border-radius: 10px; margin: 0 -6px; padding-left: 8px; padding-right: 8px; transition: background .15s; }
   .dry.dclk:hover, .dry.dclk[aria-expanded="true"] { background: rgba(255,255,255,.04); }
   .dry.dclk:focus-visible { outline: 2px solid var(--lime); outline-offset: -2px; }
-  .dryboard .dry.you { background: linear-gradient(90deg, rgba(242,201,76,.10), rgba(242,201,76,.03)); box-shadow: inset 0 0 0 1px rgba(242,201,76,.35); border-radius: 10px; margin: 0 -8px; padding-left: 10px; padding-right: 10px; }
+  .dryboard .dry.you { background: linear-gradient(90deg, rgba(242,201,76,.10), rgba(242,201,76,.03)); box-shadow: inset 0 0 0 1px rgba(242,201,76,.35); border-radius: 10px; margin: 0 -6px; padding-left: 8px; padding-right: 8px; }
   .dryboard .dry.you:hover, .dryboard .dry.you[aria-expanded="true"] { background: linear-gradient(90deg, rgba(242,201,76,.15), rgba(242,201,76,.06)); }
   .dryboard .dry.you, .dryboard .dry.you + .dry { border-top-color: transparent; }
   .dryboard .dry.you + .dry.you { margin-top: 4px; }
