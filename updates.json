@@ -1,5 +1,5 @@
 [
-  { "date": "2026-12-08", "text": "The timeline now shows the time of a level-up, kill milestone or drop where it is known, and puts the lines of a day in that order.", "pr": 92 },
+  { "date": "2026-12-08", "text": "The timeline now puts the lines of a day in the order they happened, where that is known.", "pr": 92 },
   { "date": "2026-12-08", "text": "Drop rates of clue rewards now count per casket instead of per roll, so clue drops are no longer shown as rarer than they are.", "pr": 90 },
   { "date": "2026-12-08", "text": "On a phone, tap a heading with a dotted line to read what it means; new visitors are asked once which member they are; and the page loads faster on a return visit.", "pr": 89 },
   { "date": "2026-12-08", "text": "Dry streaks and lucky drops show the halberd and bludgeon pieces by name again, together because they share one drop rate.", "pr": 87 },
