@@ -55,6 +55,7 @@ RAID_PURPLE = {
         "masori chaps", "tumeken's shadow"}),
 }
 RATE_OVERRIDES = {"tumeken's guardian": (3500, "Tombs of Amascut")}  # the Wiki says "Varies"
+RATE_RETRY_DAYS, RATE_GIVE_UP_DAYS = 3, 30  # a drop rate the Wiki did not have yet is asked again every 3 days, for at most a month
 CATCHUP_DAYS = 14  # a sync after this many quiet days is a catch-up: the new items fell somewhere in between, not today
 LEGACY_SLUG = "iron-poedie"  # snapshots from the first version had no player name in the file name
 
@@ -403,13 +404,32 @@ def update_drop_info(drops):
             if r and r[0] and CASKET_RE.fullmatch(r[1] or ""):
                 r[0] = round(per_casket(r[0], r[1], dr["name"]))
         info["perCasket"] = changed = True
+    for r in rates.values():  # unknown from before retries existed: their month starts now
+        if not r[0] and len(r) < 4:
+            r[2:] = [TODAY, TODAY]
+            changed = True
+
+    def days_since(day):
+        return (datetime.fromisoformat(TODAY) - datetime.fromisoformat(day)).days
+
+    def due(key):
+        """New items, and items without a rate yet (new in the game, the Wiki not filled in): those every
+        RATE_RETRY_DAYS days, until RATE_GIVE_UP_DAYS after the first try. Saved as [n, src, first try, last try]."""
+        r = rates.get(key)
+        if r is None:
+            return True
+        if r[0]:
+            return False
+        return days_since(r[3]) >= RATE_RETRY_DAYS and days_since(r[2]) < RATE_GIVE_UP_DAYS
+
     for dr in drops:
         key = str(dr["id"])
-        if key in rates or asked >= 40:
+        if asked >= 40 or not due(key):
             continue
         try:
             n, src = wiki_rate(dr["name"], dr["cats"])
-            rates[key] = [n, src]
+            first = rates[key][2] if key in rates and len(rates[key]) > 2 else TODAY
+            rates[key] = [n, src] if n else [n, src, first, TODAY]
             changed = True
         except Exception as e:
             print(f"Wiki drop rate for {dr['name']} failed ({e})", file=sys.stderr)
@@ -524,7 +544,7 @@ def drops_for_history(drops, info):
     rates, prices = info.get("rates", {}), info.get("prices", {})
     out = []
     for dr in drops:
-        n, src = (rates.get(str(dr["id"])) or [None, ""])
+        n, src = (rates.get(str(dr["id"])) or [None, ""])[:2]
         out.append({"p": dr["p"], "id": dr["id"], "d": dr["d"], "q": dr["q"], "n": n, "src": src,
                     "gp": prices.get(f"{dr['p']}|{dr['id']}|{dr['d']}")})
     return out
