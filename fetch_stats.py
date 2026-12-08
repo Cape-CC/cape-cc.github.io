@@ -38,6 +38,11 @@ WIKI_DROPS_URL = "https://oldschool.runescape.wiki/api.php?action=bucket&format=
 WIKI_PRICES_URL = "https://prices.runescape.wiki/api/v1/osrs/latest"
 DROPS_FILE = DATA / "drops.json"
 CLUE_TIERS = ("beginner", "easy", "medium", "hard", "elite", "master")
+# The Wiki's casket tables give the chance per reward roll, and a casket has several rolls (the same number of
+# rolls is equally likely: beginner 1-3, easy 2-4, medium 3-5, hard 4-6, elite 4-6, master 5-7; OSRS Wiki
+# "Reward casket (<tier>)" pages). We count a clue drop per casket. The Bloodhound is rolled once per master casket.
+CASKET_ROLLS = {"beginner": (1, 3), "easy": (2, 4), "medium": (3, 5), "hard": (4, 6), "elite": (4, 6), "master": (5, 7)}
+CASKET_RE = re.compile(r"reward casket \((\w+)\)", re.I)
 # Raid chest tables on the Wiki give the chance *given a purple*. For the purples we multiply by an
 # assumed personal purple chance per raid (CoX ~30k points, ToB normal 4-man, ToA ~300 invocations).
 RAID_PURPLE = {
@@ -332,6 +337,17 @@ def wiki_rows(name):
     return rows
 
 
+def per_casket(n, page, name=""):
+    """A per-roll '1 in n' from a casket table as '1 in N' per casket: 1 - average of (1 - 1/n)^rolls."""
+    m = CASKET_RE.fullmatch((page or "").strip())
+    rolls = CASKET_ROLLS.get(m.group(1).lower()) if m else None
+    if not n or not rolls or name.lower() == "bloodhound":
+        return n
+    lo, hi = rolls
+    miss = sum((1 - 1 / n) ** r for r in range(lo, hi + 1)) / (hi - lo + 1)
+    return 1 / (1 - miss)
+
+
 def wiki_rate(name, cats):
     """'1 in N' for an item, from the source that fits its collection log category, or (None, '')."""
     low = name.lower()
@@ -367,6 +383,7 @@ def wiki_rate(name, cats):
     pick = pick or [r for r in rows if r["single"]] or rows
     if not pick:
         return None, ""
+    pick = [dict(r, n=per_casket(r["n"], r["page"], name)) for r in pick]
     best = min(pick, key=lambda r: r["n"])
     return round(best["n"]), best["page"]
 
@@ -380,6 +397,12 @@ def update_drop_info(drops):
         info = {}
     rates, prices = info.setdefault("rates", {}), info.setdefault("prices", {})
     changed, asked = False, 0
+    if not info.get("perCasket"):  # rates saved before December 2026 were per roll for clue items: convert once
+        for dr in drops:
+            r = rates.get(str(dr["id"]))
+            if r and r[0] and CASKET_RE.fullmatch(r[1] or ""):
+                r[0] = round(per_casket(r[0], r[1], dr["name"]))
+        info["perCasket"] = changed = True
     for dr in drops:
         key = str(dr["id"])
         if key in rates or asked >= 40:
