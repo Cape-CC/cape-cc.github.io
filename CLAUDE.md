@@ -22,7 +22,7 @@ It is hosted on GitHub Pages and updated every hour by a GitHub Action. Not affi
 Two cards side by side under the competition podium (top 3 each, as a ranked list; every drop counts, so a player can hold more than one place, but one item per player only once (`dropBest`); "View top 25" folds out the rest; the podium spans the full width; owner's choice, December 2026), for the Dutch calendar month: the rarest drop and the most valuable drop. A drop is a new item or a higher count
 between two TempleOSRS snapshots of a player (so only synced players, and never items from a first sync or from a catch-up sync after 14+ quiet days, `CATCHUP_DAYS`). `fetch_stats.py` (`find_drops`) works these out;
 `history.json` has `drops` (this and last month: `p`, `id`, `d` date, `q`, `n` = 1 in n, `src`, `gp`). Rates come from the OSRS Wiki drop tables
-(`dropsline` bucket), chosen by the item's collection log category: clue items use the casket of that tier, raid purples are the Wiki's per-purple rate
+(`dropsline` bucket), chosen by the item's collection log category: clue items use the casket of that tier, counted per casket (`per_casket`: the Wiki's rates are per roll, and a casket has `CASKET_ROLLS` rolls, beginner 1-3, easy 2-4, medium 3-5, hard 4-6, elite 4-6, master 5-7; the Bloodhound is once per casket; owner's request, December 2026), raid purples are the Wiki's per-purple rate
 times an assumed personal purple chance (`RAID_PURPLE`: CoX 1/29, ToB 1/36, ToA 1/25). Prices come from prices.runescape.wiki, taken when the drop is
 first seen (untradeables are 0 and only compete for rarest). Both are cached in `data/drops.json`, so the Wiki is only asked about new drops.
 Until someone gets a drop this month, last month's winners are shown.
