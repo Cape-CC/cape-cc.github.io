@@ -94,6 +94,13 @@ The timeline puts a change on the day of the snapshot that first shows it. Times
 - "I am" on the home page (owner's choice, December 2026): your own leaderboard rows, Drop of the month rows, places 4+, Coming up and Training cards get a soft gold glow with a light gold edge (`.you`); names stay white, and no other Coming up card is gold. Leaderboard rows look like the Drop of the month lists: no bars or backgrounds, thin lines between rows.
 - Section headings are 26px (24px on phones) with 44px between sections. Prefer folding new things into an existing block over adding a new section.
 
+## UX check (owner's request, December 2026)
+- Phones (up to 640px): the header stays on one row (the CC mark without the words "Cape CC", smaller round buttons); podium names wrap to two lines instead of being cut; the player page's stat tiles are one swipeable row (`.stats.prow`).
+- Time ranges (7D, 30D, ...) only show once we have more history than the range before (`shownRanges`); while tracking is under a year a short "Tracked since <date>" sits next to them. Clan progress names "Since <date>" instead of a 7/30-day figure that would be the same.
+- When `history.json` fails to load, the hero just says "The stats couldn't load right now. Try again in a minute."
+- Only player pages have a back link ("‹ Players"); Players, Compare and Hall of fame are in the menu. The player page has one picker, "Compare with…".
+- The player page timeline looks like the home timeline: grey labels, gold/silver/bronze only for lines that earn it, tags with dots between them.
+
 ## Choices made so far
 - The page is in English. The owner chats in Dutch.
 - RuneProfile was dropped in December 2026 (owner's choice), and with it the Baby of CA's board: combat achievements, quests and diaries are not in the hiscores or TempleOSRS. Old `*-runeprofile.json` snapshots are kept but no longer read.
