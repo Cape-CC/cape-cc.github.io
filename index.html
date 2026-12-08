@@ -653,6 +653,13 @@
   .drypair > [hidden] { display: none; }
   .dry.luck .dbar i { background: linear-gradient(90deg, hsl(84 55% 38%), var(--dc)); box-shadow: 0 0 8px -2px var(--dc); }
   .dryboard .drys { padding: 4px 6px 8px; }
+  .dry.dclk { cursor: pointer; border-radius: 10px; margin: 0 -8px; padding-left: 10px; padding-right: 10px; transition: background .15s; }
+  .dry.dclk:hover, .dry.dclk[aria-expanded="true"] { background: rgba(255,255,255,.04); }
+  .dry.dclk:focus-visible { outline: 2px solid var(--lime); outline-offset: -2px; }
+  .dryboard .dry.you { background: linear-gradient(90deg, rgba(242,201,76,.10), rgba(242,201,76,.03)); box-shadow: inset 0 0 0 1px rgba(242,201,76,.35); border-radius: 10px; margin: 0 -8px; padding-left: 10px; padding-right: 10px; }
+  .dryboard .dry.you:hover, .dryboard .dry.you[aria-expanded="true"] { background: linear-gradient(90deg, rgba(242,201,76,.15), rgba(242,201,76,.06)); }
+  .dryboard .dry.you, .dryboard .dry.you + .dry { border-top-color: transparent; }
+  .dryboard .dry.you + .dry.you { margin-top: 4px; }
   .medals { display: flex; flex-wrap: wrap; gap: 8px; }
   .medal { display: inline-flex; align-items: center; gap: 7px; padding: 5px 12px 5px 5px; border-radius: 999px; background: var(--bg); border: 1px solid var(--line); font-size: 13px; color: var(--text-2); }
   .medal i { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font: 700 12px var(--display); font-style: normal; color: var(--bg); }
@@ -1498,7 +1505,7 @@ function renderPrefs() {
 
 // "I am" changed: redraw everything on the home page that marks your own rows or cards (.you), so the gold glow moves along.
 function meChanged() {
-  renderBoards(); renderCompetition(); renderPrefs(); renderTimeline(); renderMilestones(); renderDropOfMonth();
+  renderBoards(); renderCompetition(); renderPrefs(); renderTimeline(); renderMilestones(); renderDropOfMonth(); renderDryBoard(); renderLuckBoard();
 }
 
 function metricOptions() {
@@ -2463,7 +2470,7 @@ function renderDryBoard() {
   all.sort(boss ? (a, b) => b.d.pct - a.d.pct || b.d.lam - a.d.lam : (a, b) => b.d.x - a.d.x);
   host.hidden = !all.length && !Object.keys(H.clogs || {}).length;
   host.innerHTML = "<div class='card-top'><div><h3 class='tip' title='Uniques still missing (or per boss: fewer uniques than expected), against the kill count'>Driest of " + esc(H.clan || "Cape CC") + "</h3></div></div>" +
-    (all.length ? clanTop(all.map(x => (boss ? bossRow : dryRow)(x.d, x.p))) : "<p class='empty-note'>No dry streaks yet.</p>") +
+    (all.length ? clanTop(all.map(x => clanRow((boss ? bossRow : dryRow)(x.d, x.p), x.d, x.p))) : "<p class='empty-note'>No dry streaks yet.</p>") +
     dryInfo(null, off.length ? "Not counted (no recent TempleOSRS sync): " + esc(listText(off)) + "." : "");
 }
 // Timeline: a tracked unique that finally dropped, with the kill count of that day.
@@ -2533,7 +2540,7 @@ function renderLuckBoard() {
     document.querySelector("#luck .drypair").dataset.show = b.dataset.l;
   });
   host.innerHTML = "<div class='card-top'><div><h3 class='tip' title='Uniques above the rate (or per boss: more uniques than expected), against the kill count'>Luckiest of " + esc(H.clan || "Cape CC") + "</h3></div></div>" +
-    (all.length ? clanTop(all.map(x => (boss ? bossRow : luckRow)(x.d, x.p))) : "<p class='empty-note'>No lucky drops yet.</p>");
+    (all.length ? clanTop(all.map(x => clanRow((boss ? bossRow : luckRow)(x.d, x.p), x.d, x.p))) : "<p class='empty-note'>No lucky drops yet.</p>");
   $("luckViewSeg").innerHTML = lvSeg();
 }
 // Timeline: a tracked unique that dropped very early, at most a tenth of the rate (only 1 in 10 players gets it that fast).
@@ -2615,9 +2622,29 @@ function bossRow(b, p) {
     "<small>" + (p ? nameLink(p) + " · " : "") + fmt(b.kc) + " kc" + (b.est ? " · " + (groupTxt(b.boss) || "estimate") : "") + "</small></span></span>" +
     "<span class='dv num'><b>" + what[0].toUpperCase() + what.slice(1) + "</b><small>" + fmt(b.n) + " of " + (b.lam < 0.1 ? "<0.1" : b.lam.toFixed(1)) + " expected</small></span>" +
     "<span class='dbar' role='img' aria-label='" + esc(what[0].toUpperCase() + what.slice(1) + " of players") + "'><i style='width:" + (pc * 100).toFixed(1) + "%'></i></span>" +
-    "<div class='dmore' hidden><small>" + got + " of " + b.items.length + " uniques in the log:</small>" +
-    b.items.slice().sort((x, y) => y[1] - x[1]).map(([n, c]) => "<span" + (c ? "" : " class='dmiss'") + ">" + dryImg(n) + (c > 1 ? "<span class='dcnt'>" + c + "×</span>" : "") + esc(n) + "</span>").join("") + "</div></div>";
+    bossItemsPanel(b) + "</div>";
 }
+// The boss's tracked uniques for one player, missing ones greyed (folds out under a boss row, or under any row on the main page).
+const bossItemsPanel = b => { const got = b.items.filter(x => x[1] > 0).length;
+  return "<div class='dmore' hidden><small>" + got + " of " + b.items.length + " uniques in the log:</small>" +
+    b.items.slice().sort((x, y) => y[1] - x[1]).map(([n, c]) => "<span" + (c ? "" : " class='dmiss'") + ">" + dryImg(n) + (c > 1 ? "<span class='dcnt'>" + c + "×</span>" : "") + esc(n) + "</span>").join("") + "</div>"; };
+// Main page Driest / Luckiest (owner's request, December 2026): no "items" or "+N more" button; a click on the row opens the
+// boss's uniques for that player, rows light up on hover, and your own row ("I am") gets the gold glow.
+function clanRow(html, d, p) {
+  const b = (bossLuck(p.slug) || []).find(x => x.boss === d.boss);
+  html = html.replace(/ ?<button type='button' class='linkbtn drymore'[^>]*>[^<]*<\/button>/, "").replace("<span class='dfull' hidden>", "<span class='dfull'>")
+    .replace(/<div class='dmore' hidden>[\s\S]*?<\/div>(?=<\/div>$)/, "");
+  if (!b) return html.replace(/^<div class='dry/, "<div class='dry" + rowMark(p.slug));
+  return html.replace(/^<div class='dry/, "<div class='dry dclk" + rowMark(p.slug)).replace("' style='", "' role='button' tabindex='0' aria-expanded='false' style='")
+    .replace(/<\/div>$/, bossItemsPanel(b) + "</div>");
+}
+document.addEventListener("click", ev => {
+  const r = ev.target.closest(".dry.dclk"); if (!r || ev.target.closest("a, button")) return;
+  const box = r.querySelector(".dmore"); if (!box) return;
+  const open = box.hidden;
+  r.closest(".card").querySelectorAll(".dry.dclk").forEach(x => { const m = x.querySelector(".dmore"); if (m) m.hidden = true; x.setAttribute("aria-expanded", "false"); });
+  box.hidden = !open; r.setAttribute("aria-expanded", String(open));
+});
 const BOSS_NOTE = "Per boss, every tracked unique counts the same, however rare: each item gets its own luck score against your kill count, and those are combined, so one very rare drop is not outweighed by many copies of a common one. “Luckier than 80%”: you did better than 80% of players with that kill count; “drier than 80%”: worse. “3 of 6.0 expected” is the plain count of all uniques. Items two bosses drop (Virtus) count at the boss you killed most.";
 function bossCard(slug, dry) {
   const list = dry ? bossDryList(slug) : bossLuckList(slug);
@@ -2649,7 +2676,7 @@ document.addEventListener("click", ev => {
   r.closest(".card").querySelectorAll(".bpanel").forEach(x => { x.hidden = true; if (x.previousElementSibling) x.previousElementSibling.setAttribute("aria-expanded", "false"); });
   panel.hidden = !open; r.setAttribute("aria-expanded", String(open));
 });
-document.addEventListener("keydown", ev => { if ((ev.key === "Enter" || ev.key === " ") && ev.target.classList && ev.target.classList.contains("lkclk")) { ev.preventDefault(); ev.target.click(); } });
+document.addEventListener("keydown", ev => { if ((ev.key === "Enter" || ev.key === " ") && ev.target.classList && (ev.target.classList.contains("lkclk") || ev.target.classList.contains("dclk"))) { ev.preventDefault(); ev.target.click(); } });
 function bossCompare(A, B) {
   const la = bossLuck(A.slug), lb = bossLuck(B.slug);
   const head = "<div class='ch'><h3>Luck per boss</h3>" + lvSeg() + "</div>";
