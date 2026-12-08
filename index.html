@@ -218,6 +218,17 @@
   .boards ol.list:empty + .bfoot { border-top: 0; padding-top: 0; }
   .boards .legend { font-size: 12px; }
   .boards .card .crown { display: none; }  /* the #1 row already shows who holds the crown */
+  /* calm rows in the style of the Drop of the month lists: no background or coloured edge, thin lines between rows */
+  .boards ol.list { gap: 0; }
+  .boards ol.list > li + li { border-top: 1px solid rgba(255,255,255,.06); }
+  .boards .row { min-height: 40px; padding: 4px 0; border-radius: 0; }
+  .boards .row:hover:not(.plain), .boards .row.you, .boards .row.friend { background: transparent; box-shadow: none; }
+  .boards .row:hover:not(.plain) .chev { color: var(--text); }
+  .boards .row.you .who a { color: var(--lime); }
+  .boards .rank { width: 24px; height: 24px; line-height: 24px; border-radius: 50%; font: 700 12px var(--display); background: rgba(255,255,255,.1); color: var(--text-2); }
+  .boards .rank.r1, .boards .rank.r2, .boards .rank.r3 { width: 24px; height: 24px; line-height: 24px; font-size: 12px; color: var(--bg); }
+  .boards .row .who { font-size: 15px; font-weight: 700; }
+  .boards .row .val { font-size: 14px; font-weight: 700; }
   .bfoot { margin: 0; display: flex; flex-wrap: wrap; gap: 6px 18px; color: var(--muted); font-size: 13px; padding: 4px 8px 0; border-top: 1px solid var(--line); padding-top: 10px; }
   .bfoot .linkbtn { font-size: 14px; }
   /* item images from the OSRS Wiki, collection log on player pages */
