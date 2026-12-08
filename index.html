@@ -1248,10 +1248,10 @@ function renderBoard(b, r) {
     const pct = top > 0 && !x.d.missing ? Math.max(2, v / top * 100) : 0;
     const sec = x.d.missing ? "" : (!useDelta && x.d.delta > 0 && state.view === "period" ? "+" + fmt(x.d.delta) : "");
     const canOpen = x.d.parts.length > 0;
-    // The name links to the player's page; the chevron (or a click on the rest of the row) opens the breakdown.
+    // A click anywhere on the row opens the breakdown; the name is not a link here (owner's choice, December 2026).
     const row = document.createElement("div");
     row.className = "row" + (canOpen ? "" : " plain") + rowMark(x.p.slug);
-    row.innerHTML = "<span class='rank num " + rc + "'>" + rank + "</span><span class='who'>" + nameLink(x.p) + (b.id === "clogs" ? syncIcon(x.p.slug) : "") + "</span><span class='bar'><i style='width:" + pct + "%'></i></span>" +
+    row.innerHTML = "<span class='rank num " + rc + "'>" + rank + "</span><span class='who'>" + nameHtml(x.p) + (b.id === "clogs" ? syncIcon(x.p.slug) : "") + "</span><span class='bar'><i style='width:" + pct + "%'></i></span>" +
       "<span class='val num'>" + (x.d.missing ? "<span class='none'>no profile</span>" : (useDelta && v > 0 ? "+" : "") + short(v)) +
       (sec ? "<em class='" + (x.d.missing ? "warn" : "") + "'>" + sec + "</em>" : "") + "</span>" +
       (canOpen ? "<button type='button' class='chev' aria-expanded='false' aria-label='Breakdown for " + esc(x.p.name) + "'>›</button>" : "<span class='chev' aria-hidden='true'></span>");
