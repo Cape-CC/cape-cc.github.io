@@ -5,6 +5,8 @@ Storage stays small:
 - data/snapshots/<day>-<player>-hiscores.json: one file per player per Dutch calendar day. Every run overwrites
   today's file, but only when the stats changed, so each day ends up holding that day's final state.
 - data/recent/<player>.json: change points of the last ~26 hours, only used to work out "the last 24 hours".
+- data/times/<player>.json: when levels, kill counts and whole millions of XP changed (hourly checks, last TIMES_DAYS
+  days, only what changed), so the timeline can put a level-up or a kill milestone at the time we first saw it.
 - data/history.json is only rewritten when something in it changed, so a quiet hour means no commit.
 """
 import json, os, re, sys, time, urllib.error, urllib.parse, urllib.request
@@ -16,6 +18,8 @@ ROOT = Path(__file__).parent
 DATA = ROOT / "data"
 SNAP = DATA / "snapshots"
 RECENT = DATA / "recent"
+TIMES = DATA / "times"
+TIMES_DAYS = 60  # the timeline knows the time of hiscores changes for this many days
 HEADERS = {"User-Agent": "cape-cc-progress-tracker (clan fan site, 1 request per player per hour)"}
 TZ = ZoneInfo("Europe/Amsterdam")  # the clan's day starts at midnight Dutch time
 NOW = datetime.now(timezone.utc).replace(microsecond=0)
@@ -155,6 +159,67 @@ def ago24(player_slug):
     return dict(stats, t=t)
 
 
+def timed_view(stats):
+    """What the timeline needs a time for: levels, kill counts and the whole millions of XP."""
+    return {"lv": dict(stats.get("lv", {})), "act": dict(stats.get("act", {})),
+            "xm": {k: v // 1_000_000 for k, v in stats.get("xp", {}).items()}}
+
+
+def times_diff(old, new):
+    out = {}
+    for part in ("lv", "act", "xm"):
+        ch = {k: v for k, v in new[part].items() if old.get(part, {}).get(k) != v}
+        if ch:
+            out[part] = ch
+    return out
+
+
+def add_times(player_slug, stats):
+    """Remember when the player's levels, kill counts or XP millions changed: per Dutch day a list of
+    [time (UTC), only what changed]. A new file starts from the change points in data/recent."""
+    f = TIMES / f"{player_slug}.json"
+    try:
+        data = json.loads(f.read_text(encoding="utf-8"))
+    except Exception:
+        data = None
+    if not isinstance(data, dict) or "last" not in data:
+        pts = load_recent(player_slug) or [[iso(NOW), stats]]
+        data = {"last": timed_view(pts[0][1]), "days": {}}
+        later = [(parse_iso(t), s) for t, s in pts[1:]]
+    else:
+        later = []
+    later.append((NOW, stats))
+    for when, st in later:
+        view = timed_view(st)
+        diff = times_diff(data["last"], view)
+        if diff:
+            day = when.astimezone(TZ).date().isoformat()
+            data["days"].setdefault(day, []).append([iso(when), diff])
+            data["last"] = view
+    edge = (datetime.fromisoformat(TODAY) - timedelta(days=TIMES_DAYS)).date().isoformat()
+    data["days"] = {d: v for d, v in sorted(data["days"].items()) if d > edge}
+    TIMES.mkdir(parents=True, exist_ok=True)
+    f.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+
+
+def all_times():
+    """Per Dutch day, per player slug: the change points of add_times (for history.json)."""
+    out = {}
+    for f in sorted(TIMES.glob("*.json")):
+        try:
+            days = json.loads(f.read_text(encoding="utf-8")).get("days", {})
+        except Exception:
+            continue
+        for day, pts in days.items():
+            out.setdefault(day, {})[f.stem] = pts
+    return {d: out[d] for d in sorted(out)}
+
+
+def temple_time(text):
+    """TempleOSRS times are UTC, 'YYYY-MM-DD HH:MM:SS' -> 'YYYY-MM-DDTHH:MM:SSZ' (None when there is none)."""
+    return text.replace(" ", "T") + "Z" if re.match(r"^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$", text or "") else None
+
+
 def parse_name(filename):
     """'2026-12-05-2-hit-timmy-hiscores.json' -> ('2026-12-05', '2-hit-timmy', 'hiscores')."""
     stem = filename[:-5]
@@ -220,13 +285,15 @@ def compact_temple(raw):
     item as id -> [count, 'YYYY-MM-DD', category], and recent drops. Items in the player's first
     sync all carry that sync date; only the recent list has real drop dates."""
     d = (raw.get("log") or {}).get("data") or {}
-    items, names = {}, {}
+    items, names, times = {}, {}, {}
     for cat, lst in (d.get("items") or {}).items():
         for it in lst or []:
             if not it.get("count"):
                 continue
             iid = str(it["id"])
             items.setdefault(iid, [it["count"], (it.get("date") or "")[:10], cat])
+            if iid not in times and temple_time(it.get("date")):
+                times[iid] = temple_time(it.get("date"))
             if it.get("name"):
                 names[iid] = it["name"]
     recent = []
@@ -236,7 +303,7 @@ def compact_temple(raw):
             names[str(it["id"])] = it["name"]
     out = {"total": d.get("total_collections_finished"), "of": d.get("total_collections_available"),
            "checked": d.get("last_checked"), "changed": d.get("last_changed"),
-           "items": items, "recent": recent}
+           "items": items, "recent": recent, "times": times}
     return out, names
 
 
@@ -251,7 +318,7 @@ def temple_items(raw):
             if not it.get("count"):
                 continue
             e = out.setdefault(str(it["id"]), {"count": it["count"], "date": (it.get("date") or "")[:10],
-                                               "cats": [], "name": it.get("name") or ""})
+                                               "t": temple_time(it.get("date")), "cats": [], "name": it.get("name") or ""})
             e["cats"].append(cat)
     return out, (d.get("last_changed") or "")[:10]
 
@@ -297,7 +364,8 @@ def find_drops():
             except Exception:
                 continue
             # The day of the sync: Temple's last_checked (last_changed only moves for new slots).
-            synced = (((raw.get("log") or {}).get("data") or {}).get("last_checked") or "")[:10] or changed or f.name[:10]
+            checked_t = temple_time(((raw.get("log") or {}).get("data") or {}).get("last_checked"))
+            synced = (checked_t or "")[:10] or changed or f.name[:10]
             catchup = bool(prev_synced and
                            (datetime.fromisoformat(synced) - datetime.fromisoformat(prev_synced)).days >= CATCHUP_DAYS)
             if prev is not None and not catchup:
@@ -305,8 +373,14 @@ def find_drops():
                     before = prev.get(iid, {}).get("count", 0)
                     if e["count"] > before:
                         date = e["date"] if before == 0 and e["date"] else synced
-                        drops.append({"p": pslug, "id": int(iid), "d": date, "q": e["count"] - before,
-                                      "name": e["name"], "cats": e["cats"]})
+                        dr = {"p": pslug, "id": int(iid), "d": date, "q": e["count"] - before,
+                              "name": e["name"], "cats": e["cats"]}
+                        # The time (UTC): Temple's own time of a new item, else the time of the sync that showed
+                        # the higher count (Temple's last_checked; with several syncs in between, the latest one).
+                        t = e["t"] if before == 0 else checked_t
+                        if t and t[:10] == date:
+                            dr["t"] = t
+                        drops.append(dr)
             prev, prev_synced = items, synced
     return drops
 
@@ -547,6 +621,8 @@ def drops_for_history(drops, info):
         n, src = (rates.get(str(dr["id"])) or [None, ""])[:2]
         out.append({"p": dr["p"], "id": dr["id"], "d": dr["d"], "q": dr["q"], "n": n, "src": src,
                     "gp": prices.get(f"{dr['p']}|{dr['id']}|{dr['d']}")})
+        if dr.get("t"):
+            out[-1]["t"] = dr["t"]
     return out
 
 
@@ -619,6 +695,13 @@ def build_history(config, drops=None, latest_pet=None):
         if pslug in clogs:
             clogs[pslug]["since"] = syncs[0][0]
             clogs[pslug]["catchup"] = [d for d, c in syncs if c]
+    # The time (UTC "HH:MM") of items that came in after tracking started, as a 4th value: [count, date, category, time].
+    for c in clogs.values():
+        times = c.pop("times", {})
+        for iid, v in c["items"].items():
+            t = times.get(iid)
+            if t and t[:10] == v[1] and v[1] > c.get("since", "9999"):
+                v.append(t[11:16])
     players = [{"name": p["name"], "type": p.get("type", "main"), "slug": slug(p["name"])}
                for p in config["players"]]
     out = {"clan": config.get("clan", ""), "players": players,
@@ -635,7 +718,9 @@ def build_history(config, drops=None, latest_pet=None):
            # The clan's newest pet, whatever the month (see update_latest_pet).
            "latestPet": latest_pet,
            # Every monthly competition seen in competition.json, oldest first (see record_competition).
-           "competitions": record_competition()}
+           "competitions": record_competition(),
+           # Per Dutch day, per player slug: when levels, kill counts and XP millions changed (see add_times).
+           "times": all_times()}
     DATA.mkdir(parents=True, exist_ok=True)
     f = DATA / "history.json"
     try:
@@ -666,6 +751,7 @@ def main():
             raw = get_json(HISCORE_URLS[ptype] + q)
             changed = save_hiscores(slug(name), raw)
             add_recent(slug(name), compact_hiscores(raw))
+            add_times(slug(name), compact_hiscores(raw))
             print(f"{name}: hiscores {'changed' if changed else 'unchanged'}")
         except Exception as e:
             print(f"{name}: hiscores failed ({e})", file=sys.stderr)
