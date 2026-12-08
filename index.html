@@ -105,7 +105,6 @@
   .rest .r .ini { width: 28px; height: 28px; flex: none; border-radius: 50%; background: var(--line); display: grid; place-items: center; font-size: 11px; font-weight: 600; }
   .rest .r .who { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; }
   .rest .r b { font-size: 14px; color: var(--text-2); }
-  .rest .r.you { background: rgba(184,242,92,.08); border-radius: 10px; }
   .rest .actions { display: flex; gap: 10px; flex-wrap: wrap; }
   .rest .small { color: var(--muted); font-size: 13px; margin: 0 4px; }
 
@@ -224,7 +223,8 @@
   .boards .row { min-height: 40px; padding: 4px 0; border-radius: 0; }
   .boards .row:hover:not(.plain), .boards .row.you, .boards .row.friend { background: transparent; box-shadow: none; }
   .boards .row:hover:not(.plain) .chev { color: var(--text); }
-  .boards .row.you .who a { color: var(--lime); }
+  .isme { color: var(--lime); }
+  #page .isme { color: inherit; }
   .boards .rank { width: 24px; height: 24px; line-height: 24px; border-radius: 50%; font: 700 12px var(--display); background: rgba(255,255,255,.1); color: var(--text-2); }
   .boards .rank.r1, .boards .rank.r2, .boards .rank.r3 { width: 24px; height: 24px; line-height: 24px; font-size: 12px; color: var(--bg); }
   .boards .row .who { font-size: 15px; font-weight: 700; }
@@ -244,7 +244,7 @@
   /* coming up: milestones as small cards */
   .mscards { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
   .mscard { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; text-decoration: none; color: inherit; min-width: 0; }
-  .mscard:hover { border-color: rgba(184,242,92,.45); color: inherit; }
+  .mscard:hover { border-color: var(--muted); color: inherit; }
   .mscard.big { border-color: rgba(242,201,76,.35); background: linear-gradient(180deg, rgba(242,201,76,.07), var(--surface)); }
   .mscard.big .cbar i { background: var(--gold); }
   .mst { display: flex; align-items: center; gap: 10px; min-width: 0; }
@@ -253,13 +253,13 @@
   .msw b { font: 700 16px var(--display); line-height: 1.25; letter-spacing: -.01em; }
   .mscard .msw b { font: 600 15px var(--display); line-height: 1.25; color: var(--text-2); }
   .msname { font: 700 16px var(--display); letter-spacing: -.01em; overflow-wrap: anywhere; }
-  .mscard.you { border-color: rgba(184,242,92,.45); }
   .mst .wicon { width: 28px; height: 28px; flex: none; margin: 0; }
   .mst .msic { width: 28px; height: 28px; border-radius: 8px; } .mst .msic svg { width: 16px; height: 16px; }
   .msw small { color: var(--muted); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .mseta { flex: none; color: var(--lime); font-weight: 700; font-size: 14px; }
+  .mseta { flex: none; color: var(--text); font-weight: 700; font-size: 14px; }
   .mseta.dim { color: var(--muted); font-weight: 500; }
   .mscard .cbar { width: 100%; height: 8px; border-radius: 4px; }
+  .mscard .cbar i { background: rgba(255,255,255,.45); }
   .msn { display: flex; justify-content: space-between; color: var(--text-2); font-size: 13px; }
   @media (max-width: 640px) { .mscards { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 78%; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 4px; } .mscard { scroll-snap-align: start; } }  /* swipe on phones */
   .msh { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; margin: 18px 0 10px; }
@@ -286,13 +286,12 @@
   /* what have members been training: one small card per member */
   .trgrid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
   .trcard { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; text-decoration: none; color: inherit; min-width: 0; }
-  .trcard:hover { border-color: rgba(184,242,92,.45); color: inherit; }
-  .trcard.you { border-color: rgba(184,242,92,.45); }
+  .trcard:hover { border-color: var(--muted); color: inherit; }
   .trn { font: 700 16px var(--display); letter-spacing: -.01em; overflow-wrap: anywhere; }
   .trs { display: flex; align-items: center; gap: 10px; min-width: 0; }
   .trs .wicon { width: 28px; height: 28px; flex: none; margin: 0; }
   .trs .trsk { flex: 1; min-width: 0; color: var(--text-2); font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .trv { flex: none; color: var(--lime); font-weight: 700; font-size: 15px; white-space: nowrap; }
+  .trv { flex: none; color: var(--text); font-weight: 700; font-size: 15px; white-space: nowrap; }
   .trv small { color: var(--muted); font-weight: 500; font-size: 12px; margin-left: 3px; }
   .trnone { margin: 10px 0 0; color: var(--muted); font-size: 13px; }
   @media (max-width: 640px) { .trgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .trcard { padding: 10px 12px; } .trs { flex-wrap: wrap; gap: 4px 8px; } .trv { width: 100%; } }
@@ -1030,7 +1029,8 @@ const helm = t => HELM_COLOR[t] ? "<svg class='helm' viewBox='0 0 16 16' role='i
   "<path d='M2.5 14V8.6C2.5 4.6 5 1.6 8 1.6s5.5 3 5.5 7V14H9.2v-3.4H6.8V14z' fill='" + HELM_COLOR[t] + "' stroke='#0b1f23' stroke-width='.9' stroke-linejoin='round'/>" +
   "<path d='M3.6 8.2h3.4M9 8.2h3.4' stroke='#0b1f23' stroke-width='1.4' stroke-linecap='round'/>" +
   "<path d='M8 2.2v5' stroke='#0b1f23' stroke-opacity='.35' stroke-width='.8'/></svg>" : "";
-const nameHtml = p => helm(p.type) + esc(p.name);
+// Your own name ("I am") is lime on the home page (owner's choice, December 2026); sub pages keep it plain (.isme in #page).
+const nameHtml = p => helm(p.type) + (p.slug && p.slug === me ? "<span class='isme'>" + esc(p.name) + "</span>" : esc(p.name));
 // A player's name as a link to their own page (#player/<slug>).
 const nameLink = (p, inner) => "<a class='plink' href='#player/" + esc(p.slug) + "'>" + (inner || nameHtml(p)) + "</a>";
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
