@@ -1570,7 +1570,7 @@ function otherMilestones(p, e) {
       pct: target > from ? Math.min(100, Math.max(1, (cur - from) / (target - from) * 100)) : 0 });
   };
   const tl = lv(e, s, "Overall"), max = Object.keys(pd(e, s).lv || {}).filter(k => k !== "Overall").length * 99;
-  if (tl) { const t = Math.min(max || Infinity, Math.floor(tl / 100) * 100 + 100); push("total", t === max ? "Max total level" : fmt(t) + " total level", tl, t - 100, t, "levels", (d, q) => lv(d, q, "Overall"), "", t >= 2000); }
+  if (tl) { const t = Math.min(max || Infinity, Math.floor(tl / 100) * 100 + 100); push("total", t === max ? "Max total level" : fmt(t) + " total level", tl, t - 100, t, "levels", (d, q) => lv(d, q, "Overall"), "Overall", t >= 2000); }
   const cl = act(e, s, "Collections Logged");
   if (cl) { const t = Math.floor(cl / 100) * 100 + 100; push("clog", fmt(t) + " log slots", cl, t - 100, t, "slots", (d, q) => act(d, q, "Collections Logged"), "", true); }
   Object.keys(pd(e, s).act || {}).filter(isBoss).forEach(n => {
@@ -1701,10 +1701,10 @@ function timelineEvents() {
       if (ups.length) add(when, p, "level", "levelled up " + listText(ups));
       if (big2m.length) add(when, p, "xp", "passed " + listText(big2m) + " XP");
       const ta = lv(a, s, "Overall"), tb = lv(b, s, "Overall"), skills = Object.keys(pd(b, s).lv || {}).filter(k => k !== "Overall").length;
-      if (skills && tb >= skills * 99 && ta < skills * 99) add(when, p, "total", "<b>maxed their account</b>, total level " + fmt(tb), true);
-      else { const t = TOTAL_STEPS.filter(x => x > ta && x <= tb).pop(); if (t) add(when, p, "total", "passed <b>" + fmt(t) + " total level</b>"); }
+      if (skills && tb >= skills * 99 && ta < skills * 99) add(when, p, "total", "<b>maxed their account</b>, " + topicIcon("Overall") + "total level " + fmt(tb), true);
+      else { const t = TOTAL_STEPS.filter(x => x > ta && x <= tb).pop(); if (t) add(when, p, "total", "passed " + topicIcon("Overall") + "<b>" + fmt(t) + " total level</b>"); }
       const ca = combatLevel(a, s), cb = combatLevel(b, s), ct = COMBAT_STEPS.filter(x => x > ca && x <= cb).pop();
-      if (ct && lv(a, s, "Attack")) add(when, p, "combat", ct === 126 ? "<b>reached max combat</b>, level 126" : "reached <b>combat level " + ct + "</b>", ct === 126);
+      if (ct && lv(a, s, "Attack")) add(when, p, "combat", ct === 126 ? "<b>reached max combat</b>, " + topicIcon("Combat") + "level 126" : "reached " + topicIcon("Combat") + "<b>combat level " + ct + "</b>", ct === 126);
       const xa = xp(a, s, "Overall"), xb = xp(b, s, "Overall");
       // A big day: only when the two snapshots are one day apart, so a gap of days never looks like one day.
       if (xb - xa >= BIG_XP_DAY && daysBetween(a.date, b.date) === 1) {
@@ -2208,7 +2208,7 @@ function renderPlayerPage(slug) {
   const skillsCard = "<article class='card'><div class='ch'><h3>Skills</h3><span class='muted' style='font-size:13px'>" + (r7 ? "Gains over the last " + r7.span + (r7.span === 1 ? " day" : " days") : "Gains show up after a second day") + "</span></div><div class='skills'>" +
     skills.map(k => { const l = lv(e, slug, k), x = xp(e, slug, k), g = r7 ? xp(r7.e, slug, k) - xp(r7.s, slug, k) : 0;
       return "<div class='sk pick' data-m='" + esc("skill:" + k) + "' role='button' tabindex='0' title='" + esc(k + ": " + fmt(x) + " XP") + "'><span>" + topicIcon(k) + esc(k) + "</span><b class='num" + (l >= 99 ? " max" : "") + "'>" + l + "</b><small class='num'>" + short(x) + (g > 0 ? " <span class='gain'>+" + short(g) + "</span>" : "") + "</small></div>"; }).join("") +
-    "<div class='sk tot pick' data-m='xp' role='button' tabindex='0'><span>Total level</span><b class='num'>" + fmt(lv(e, slug, "Overall")) + "</b><small class='num'>" + short(xp(e, slug, "Overall")) + " XP</small></div></div></article>";
+    "<div class='sk tot pick' data-m='xp' role='button' tabindex='0'><span>" + topicIcon("Overall") + "Total level</span><b class='num'>" + fmt(lv(e, slug, "Overall")) + "</b><small class='num'>" + short(xp(e, slug, "Overall")) + " XP</small></div></div></article>";
   const evs = timelineEvents().filter(x => x.p.slug === slug).slice(0, 60);
   const tlCard = "<article class='card'><h3>" + esc(p.name) + "'s timeline</h3>" + (evs.length
     ? "<ol class='ptl'>" + evs.map(x => { const t = TL_TYPES[x.type];
@@ -2725,7 +2725,7 @@ function renderComparePage(a, b) {
     const la = get(ea, A.slug, (d, s) => lv(d, s, k)), lb = get(eb, B.slug, (d, s) => lv(d, s, k));
     return "<div class='sk csk pick' data-m='" + esc("skill:" + k) + "' role='button' tabindex='0' title='" + esc(k + ": " + fmt(xa) + " vs " + fmt(xb) + " XP") + "'><span>" + topicIcon(k) + esc(k) + "</span><span class='vv num'><b class='a" + (w === "a" ? " win" : "") + "'>" + la + "</b>" +
       "<b class='b" + (w === "b" ? " win" : "") + "'>" + lb + "</b></span>" + split(xa, xb) + "</div>"; }).join("") +
-    "<div class='sk tot csk pick' data-m='xp' role='button' tabindex='0'><span>Total level</span><span class='vv num'><b class='a'>" + fmt(get(ea, A.slug, (d, s) => lv(d, s, "Overall"))) + "</b><b class='b'>" + fmt(get(eb, B.slug, (d, s) => lv(d, s, "Overall"))) + "</b></span></div>";
+    "<div class='sk tot csk pick' data-m='xp' role='button' tabindex='0'><span>" + topicIcon("Overall") + "Total level</span><span class='vv num'><b class='a'>" + fmt(get(ea, A.slug, (d, s) => lv(d, s, "Overall"))) + "</b><b class='b'>" + fmt(get(eb, B.slug, (d, s) => lv(d, s, "Overall"))) + "</b></span></div>";
   // bosses either of them has killed
   const bn = [...new Set([...Object.keys(pd(ea || {}, A.slug).act || {}), ...Object.keys(pd(eb || {}, B.slug).act || {})])].filter(isBoss)
     .map(n => ({ n, a: get(ea, A.slug, (d, s) => act(d, s, n)), b: get(eb, B.slug, (d, s) => act(d, s, n)) })).filter(x => x.a + x.b > 0).sort((x, y) => (y.a + y.b) - (x.a + x.b));
@@ -2778,7 +2778,7 @@ function renderComparePage(a, b) {
 // skill or boss picture for a competition metric (skill:Slayer, activity:Zulrah); nothing for totals
 function compIcon(metric) {
   const m = String(metric || ""), n = m.includes(":") ? m.split(":").slice(1).join(":") : "";
-  const i = n ? topicIcon(n, "md") : "";
+  const i = n ? topicIcon(n, "md") : m === "level" ? topicIcon("Overall", "md") : "";
   return i ? "<span class='mi'>" + i + "</span>" : "";
 }
 const cssVar = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
@@ -2964,7 +2964,10 @@ const SKILL_NAMES = new Set(["Attack", "Defence", "Strength", "Hitpoints", "Rang
   "Crafting", "Smithing", "Mining", "Herblore", "Agility", "Thieving", "Slayer", "Farming", "Runecraft", "Hunter", "Construction", "Sailing"]);
 let bossNames = null;
 const wikiFile = f => WIKI_IMG + esc(encodeURIComponent(f.replace(/ /g, "_"))) + ".png";
+// Total level and combat level use the in-game interface icons (OSRS Wiki "Stats icon" and "Combat icon", the crossed swords).
+const UI_ICON = { "Overall": "Stats icon", "Total level": "Stats icon", "Combat": "Combat icon", "Combat level": "Combat icon" };
 function topicIcon(name, cls) {
+  if (UI_ICON[name]) return "<img class='wicon " + (cls || "xs") + "' src='" + wikiFile(UI_ICON[name]) + "' alt='' loading='lazy' referrerpolicy='no-referrer' onerror='this.remove()'>";
   if (SKILL_NAMES.has(name)) return "<img class='wicon " + (cls || "xs") + "' src='" + wikiFile(name + " icon") + "' alt='' loading='lazy' referrerpolicy='no-referrer' onerror='this.remove()'>";
   if (!bossNames) { bossNames = new Set(); H.days.forEach(d => Object.values(d.p).forEach(x => Object.keys(x.act || {}).forEach(n => isBoss(n) && bossNames.add(n)))); }
   if (!bossNames.has(name)) return "";
