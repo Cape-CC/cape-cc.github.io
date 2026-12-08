@@ -2304,9 +2304,9 @@ const DRY_TABLE = [
   ["Commander Zilyana", ["Commander Zilyana"], [["Saradomin sword", 127], ["Saradomin's light", 254], ["Armadyl crossbow", 508], ["Saradomin hilt", 508], ["Pet zilyana", 5000]]],
   ["Kree'Arra", ["Kree'Arra"], [["Armadyl helmet", 381], ["Armadyl chestplate", 381], ["Armadyl chainskirt", 381], ["Armadyl hilt", 508], ["Pet kree'arra", 5000]]],
   ["K'ril Tsutsaroth", ["K'ril Tsutsaroth"], [["Zamorakian spear", 127], ["Steam battlestaff", 127], ["Staff of the dead", 508], ["Zamorak hilt", 508], ["Pet k'ril tsutsaroth", 5000]]],
-  ["Dagannoth Rex", ["Dagannoth Rex"], [["Berserker ring", 128], ["Warrior ring", 128], ["Pet dagannoth rex", 5000]]],
-  ["Dagannoth Prime", ["Dagannoth Prime"], [["Seers ring", 128], ["Pet dagannoth prime", 5000]]],
-  ["Dagannoth Supreme", ["Dagannoth Supreme"], [["Archers ring", 128], ["Pet dagannoth supreme", 5000]]],
+  ["Dagannoth Rex", ["Dagannoth Rex"], [["Berserker ring", 128], ["Warrior ring", 128], ["Dragon axe", 128], ["Pet dagannoth rex", 5000]]],
+  ["Dagannoth Prime", ["Dagannoth Prime"], [["Seers ring", 128], ["Mud battlestaff", 128], ["Dragon axe", 128], ["Pet dagannoth prime", 5000]]],
+  ["Dagannoth Supreme", ["Dagannoth Supreme"], [["Archers ring", 128], ["Seercull", 128], ["Dragon axe", 128], ["Pet dagannoth supreme", 5000]]],
   ["Kalphite Queen", ["Kalphite Queen"], [["Kq head", 128], ["Jar of sand", 2000], ["Kalphite princess", 3000]]],
   ["King Black Dragon", ["King Black Dragon"], [["Kbd heads", 128], ["Prince black dragon", 3000]]],
   ["Corporeal Beast", ["Corporeal Beast"], [["Spirit shield", 64], ["Holy elixir", 171], ["Spectral sigil", 1365], ["Arcane sigil", 1365], ["Elysian sigil", 4095], ["Pet dark core", 5000]]],
@@ -2966,6 +2966,8 @@ const BOSS_CAT = { "Dagannoth Rex": "dagannoth_kings", "Dagannoth Prime": "dagan
   "The Corrupted Gauntlet": "the_gauntlet", "TzTok-Jad": "the_fight_caves", "TzKal-Zuk": "the_inferno", "Sol Heredit": "fortis_colosseum",
   "Lunar Chests": "moons_of_peril", "Phosani's Nightmare": "the_nightmare", "Nightmare": "the_nightmare", "Calvar'ion": "vetion_and_calvarion",
   "Spindel": "venenatis_and_spindel", "Artio": "callisto_and_artio", "Crystalline Hunllef": "the_gauntlet", "Corrupted Hunllef": "the_gauntlet" };
+// TempleOSRS has one log for the three Dagannoth Kings; per king only that king's own drops are shown (OSRS Wiki, December 2026)
+const CAT_SPLIT = new Set(["dagannoth_kings"]);
 let clogCats = null;
 function bossCat(name) {
   if (!clogCats) { clogCats = new Set(); Object.values(H.clogs || {}).forEach(c => Object.values(c.items || {}).forEach(x => clogCats.add(x[2]))); }
@@ -2981,7 +2983,9 @@ function catLogHtml(cat, names, A, B) {
   const ia = (H.clogs || {})[A.slug], ib = B ? (H.clogs || {})[B.slug] : null, items = {};
   if (!clogIds) itemImg("");
   DRY_TABLE.filter(r => r[1].some(n => names.includes(n))).forEach(r => r[2].forEach(([n]) => { const id = clogIds[n.toLowerCase()]; items[id || n] = { id, n }; }));
-  [ia, ib].forEach(c => c && Object.entries(c.items || {}).forEach(([id, x]) => { if (x[2] === cat) items[id] = { id, n: itemName(id) }; }));
+  // a category shared by several bosses (Dagannoth Kings) shows, for one boss, only what that boss drops (its DRY_TABLE row)
+  const split = names.length === 1 && CAT_SPLIT.has(cat) && DRY_TABLE.some(r => r[1].includes(names[0]));
+  if (!split) [ia, ib].forEach(c => c && Object.entries(c.items || {}).forEach(([id, x]) => { if (x[2] === cat) items[id] = { id, n: itemName(id) }; }));
   const list = Object.values(items);
   const cnt = (c, it) => !c ? null : it.id && c.items[it.id] ? c.items[it.id][0] : 0;
   const who = { a: A.name, b: B && B.name, s: A.name };
