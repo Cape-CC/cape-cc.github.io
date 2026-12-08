@@ -1,4 +1,6 @@
 [
+  { "date": "2026-12-08", "text": "Dry streaks and lucky drops show the halberd and bludgeon pieces by name again, together because they share one drop rate.", "pr": 87 },
+  { "date": "2026-12-08", "text": "Under Luck, click a row to see that boss's uniques, rows light up when you hover them, and your own rows have the gold glow.", "pr": 87 },
   { "date": "2026-12-08", "text": "Total level now has the in-game skills icon everywhere, and combat level lines in the timeline show the crossed swords.", "pr": 85 },
   { "date": "2026-12-08", "text": "When you change \"I am\", the gold glow now moves to your new rows and cards everywhere on the home page right away.", "pr": 86 },
   { "date": "2026-12-08", "text": "Your own rows and cards (the name you picked under \"I am\") now have a soft gold glow on the home page, so you spot yourself at a glance.", "pr": 84 },
