@@ -1,0 +1,24 @@
+name: Smoke test
+
+# A quick check on every pull request: open the main pages on a desktop and a phone screen
+# and fail when there is a JavaScript error or a page stays empty (tests/smoke.js). Takes about a minute.
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install the browser driver (uses the Chrome already on the runner)
+        run: npm install --prefix /tmp/pw --no-audit --no-fund playwright-core@1.63.0
+      - name: Open the pages
+        run: |
+          python3 -m http.server 8000 >/dev/null 2>&1 &
+          sleep 1
+          NODE_PATH=/tmp/pw/node_modules node tests/smoke.js
