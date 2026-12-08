@@ -1492,8 +1492,13 @@ function renderPrefs() {
   $("prefsReset").addEventListener("click", () => {
     prefs = PREF_DEFAULT(); savePrefs(); me = ""; try { localStorage.removeItem("clanMe"); } catch (e) {}
     $("meSel").value = ""; state.period = 7; state.view = "period"; periodButtons();
-    renderBoards(); renderCompetition(); renderPrefs();
+    meChanged();
   });
+}
+
+// "I am" changed: redraw everything on the home page that marks your own rows or cards (.you), so the gold glow moves along.
+function meChanged() {
+  renderBoards(); renderCompetition(); renderPrefs(); renderTimeline(); renderMilestones(); renderDropOfMonth();
 }
 
 function metricOptions() {
@@ -3447,7 +3452,7 @@ fetch("data/history.json", { cache: "no-store" }).then(r => r.json()).then(h => 
   sel.value = me;
   prefs.friends = prefs.friends.filter(s => h.players.some(p => p.slug === s));
   sel.addEventListener("change", () => { me = sel.value; try { localStorage.setItem("clanMe", me); } catch (e) {}
-    renderBoards(); renderCompetition(); renderPrefs(); renderTimeline(); });
+    meChanged(); });
   $("prefsBtn").addEventListener("click", () => openPrefs($("prefs").hidden));
   document.addEventListener("keydown", ev => { if (ev.key === "Escape" && !$("prefs").hidden) { openPrefs(false); $("prefsBtn").focus(); } });
   document.addEventListener("click", ev => { if (ev.target.isConnected && !$("prefs").hidden && !$("prefs").contains(ev.target) && !ev.target.closest("#prefsBtn")) openPrefs(false); });

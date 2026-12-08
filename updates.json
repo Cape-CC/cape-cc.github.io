@@ -1,5 +1,6 @@
 [
   { "date": "2026-12-08", "text": "Total level now has the in-game skills icon everywhere, and combat level lines in the timeline show the crossed swords.", "pr": 85 },
+  { "date": "2026-12-08", "text": "When you change \"I am\", the gold glow now moves to your new rows and cards everywhere on the home page right away.", "pr": 86 },
   { "date": "2026-12-08", "text": "Your own rows and cards (the name you picked under \"I am\") now have a soft gold glow on the home page, so you spot yourself at a glance.", "pr": 84 },
   { "date": "2026-12-08", "text": "Leaderboard rows are calmer: no coloured bars any more, just place, name and number with thin lines between them.", "pr": 82 },
   { "date": "2026-12-08", "text": "Dagannoth Rex, Prime and Supreme each show only their own drops now, and Dragon axe, Mud battlestaff and Seercull count for luck and dry streaks.", "pr": 81 },
