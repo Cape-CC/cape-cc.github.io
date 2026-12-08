@@ -105,7 +105,6 @@
   .rest .r .ini { width: 28px; height: 28px; flex: none; border-radius: 50%; background: var(--line); display: grid; place-items: center; font-size: 11px; font-weight: 600; }
   .rest .r .who { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; }
   .rest .r b { font-size: 14px; color: var(--text-2); }
-  .rest .r.you { background: rgba(184,242,92,.08); border-radius: 10px; }
   .rest .actions { display: flex; gap: 10px; flex-wrap: wrap; }
   .rest .small { color: var(--muted); font-size: 13px; margin: 0 4px; }
 
@@ -224,7 +223,13 @@
   .boards .row { min-height: 40px; padding: 4px 0; border-radius: 0; }
   .boards .row:hover:not(.plain), .boards .row.you, .boards .row.friend { background: transparent; box-shadow: none; }
   .boards .row:hover:not(.plain) .chev { color: var(--text); }
-  .boards .row.you .who a { color: var(--lime); }
+  /* "I am": your own blocks on the home page get a soft gold glow with a light gold edge, like a gold Coming up card (owner's choice, December 2026) */
+  .boards .row.you, .rest .r.you, .drank li.you { background: linear-gradient(90deg, rgba(242,201,76,.10), rgba(242,201,76,.03)); box-shadow: inset 0 0 0 1px rgba(242,201,76,.35); border-radius: 10px; }
+  .boards .row.you { padding: 4px 8px; margin: 0 -8px; width: calc(100% + 16px); }
+  .drank li.you { padding: 6px 8px; margin: 0 -8px; }
+  .drank li.you + li.you { margin-top: 4px; }
+  .boards ol.list > li:has(.row.you), .boards ol.list > li:has(.row.you) + li, .drank li.you, .drank li.you + li { border-top-color: transparent; }
+  .mscard.you, .trcard.you { border-color: rgba(242,201,76,.35); background: linear-gradient(180deg, rgba(242,201,76,.07), var(--surface)); }
   .boards .rank { width: 24px; height: 24px; line-height: 24px; border-radius: 50%; font: 700 12px var(--display); background: rgba(255,255,255,.1); color: var(--text-2); }
   .boards .rank.r1, .boards .rank.r2, .boards .rank.r3 { width: 24px; height: 24px; line-height: 24px; font-size: 12px; color: var(--bg); }
   .boards .row .who { font-size: 15px; font-weight: 700; }
@@ -253,7 +258,6 @@
   .msw b { font: 700 16px var(--display); line-height: 1.25; letter-spacing: -.01em; }
   .mscard .msw b { font: 600 15px var(--display); line-height: 1.25; color: var(--text-2); }
   .msname { font: 700 16px var(--display); letter-spacing: -.01em; overflow-wrap: anywhere; }
-  .mscard.you { border-color: rgba(184,242,92,.45); }
   .mst .wicon { width: 28px; height: 28px; flex: none; margin: 0; }
   .mst .msic { width: 28px; height: 28px; border-radius: 8px; } .mst .msic svg { width: 16px; height: 16px; }
   .msw small { color: var(--muted); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -287,7 +291,6 @@
   .trgrid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
   .trcard { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; text-decoration: none; color: inherit; min-width: 0; }
   .trcard:hover { border-color: rgba(184,242,92,.45); color: inherit; }
-  .trcard.you { border-color: rgba(184,242,92,.45); }
   .trn { font: 700 16px var(--display); letter-spacing: -.01em; overflow-wrap: anywhere; }
   .trs { display: flex; align-items: center; gap: 10px; min-width: 0; }
   .trs .wicon { width: 28px; height: 28px; flex: none; margin: 0; }
@@ -3378,7 +3381,7 @@ function renderDropOfMonth() {
   // Under the podium: the two Drop of the month lists side by side, then the Latest pet as a bar.
   // Top 3 per list; "View top 25" folds out the rest of the month (places 4+ get a plain number).
   const rank = (key, value) => { const t = dropBest(list, key).slice(0, 25);
-    return t.length ? "<ol class='drank'>" + t.map((d, i) => "<li" + (i >= 3 ? " class='more' hidden" : "") + "><span class='md m" + (i + 1) + "'>" + (i + 1) + "</span><span class='w'><b>" + nameLink(player(d.p)) + "</b><small>" + wikiIcon(d.id, "xs") + esc(item(d)) + (d.q > 1 ? " <span class='muted'>×" + d.q + "</span>" : "") + "</small></span><span class='v num'>" + value(d) + "</span></li>").join("") + "</ol>" +
+    return t.length ? "<ol class='drank'>" + t.map((d, i) => "<li class='" + (i >= 3 ? "more" : "") + rowMark(d.p) + "'" + (i >= 3 ? " hidden" : "") + "><span class='md m" + (i + 1) + "'>" + (i + 1) + "</span><span class='w'><b>" + nameLink(player(d.p)) + "</b><small>" + wikiIcon(d.id, "xs") + esc(item(d)) + (d.q > 1 ? " <span class='muted'>×" + d.q + "</span>" : "") + "</small></span><span class='v num'>" + value(d) + "</span></li>").join("") + "</ol>" +
       (t.length > 3 ? "<p class='dmore'><button type='button' class='linkbtn' aria-expanded='false' data-n='" + t.length + "'>View top " + t.length + "</button></p>" : "")
       : "<p class='none'>No drops yet.</p>"; };
   box.hidden = true; box.innerHTML = "";
