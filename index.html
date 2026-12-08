@@ -54,6 +54,19 @@
   .gear { width: 44px; height: 44px; flex: none; border-radius: 50%; border: 1px solid var(--line-2); background: var(--surface); color: var(--text-2); cursor: pointer; display: grid; place-items: center; }
   .gear:hover, .gear[aria-expanded="true"] { color: var(--lime); border-color: rgba(184,242,92,.5); }
   .gear svg { width: 20px; height: 20px; }
+  .rrow { display: flex; align-items: center; gap: 8px 14px; flex-wrap: wrap; }
+  .rrow .rnote { color: var(--muted); font-size: 13px; }
+  /* phones: the header stays on one row (the CC mark stands for the name) */
+  @media (max-width: 640px) {
+    .top .wrap { flex-wrap: nowrap; gap: 10px; }
+    .brand b { display: none; }
+    .me-wrap { gap: 6px; min-width: 0; }
+    .me { gap: 6px; min-width: 0; }
+    .me select { max-width: 128px; padding: 7px 26px 7px 12px; min-height: 40px; font-size: 14px; text-overflow: ellipsis; }
+    .gear { width: 40px; height: 40px; }
+    .cmp-pick .cmp-side select { font-size: 14px; padding: 8px 24px 8px 10px; }
+  }
+  @media (max-width: 360px) { .me-l { display: none; } }
   .prefs { position: absolute; right: 24px; top: calc(100% + 8px); width: min(380px, calc(100vw - 32px)); max-height: calc(100vh - 100px); overflow-y: auto; z-index: 30;
            background: var(--surface); border: 1px solid var(--line-2); border-radius: 20px; padding: 18px; box-shadow: 0 18px 48px rgba(0,0,0,.5); display: flex; flex-direction: column; gap: 14px; }
   .prefs[hidden] { display: none; }
@@ -85,7 +98,8 @@
   .podium { flex: 1 1 480px; max-width: 640px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: end; }
   .step { display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 0; text-align: center; }
   .avatar { border-radius: 50%; display: grid; place-items: center; font-weight: 700; color: var(--bg); border: 3px solid var(--bg); }
-  .step b { font-size: 16px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .step b { font-size: 16px; max-width: 100%; overflow: hidden; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.2; }
+  @media (max-width: 640px) { .step b, .p1 b { font-size: 15px; } }
   .step .v { color: var(--text-2); font-size: 14px; }
   .block { width: 100%; border-radius: 16px 16px 0 0; display: flex; justify-content: center; padding-top: 10px; font: 700 34px var(--display); }
   .p1 .avatar { width: 80px; height: 80px; font-size: 24px; background: var(--gold); box-shadow: 0 0 0 2px var(--gold); }
@@ -538,7 +552,11 @@
     .stats.prow .stat { padding: 12px 12px; gap: 9px; } .stats.prow .stat .ic { width: 32px; height: 32px; border-radius: 10px; }
     .stats.prow .stat .ic svg { width: 18px; height: 18px; } .stats.prow .stat .v { font-size: 21px; }
     .stats.prow .stat .t, .stats.prow .stat .s { font-size: 12px; } .stats.prow .stat .tx > .s { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } }
-  @media (max-width: 640px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .stat { padding: 10px 12px; gap: 10px; } .stat .ic { width: 34px; height: 34px; border-radius: 10px; } .stat .ic svg { width: 18px; height: 18px; } .stat .v { font-size: 20px; } .stat .t, .stat .s { font-size: 12px; } .stat.comp { grid-column: 1 / -1; } }
+  @media (max-width: 640px) {
+    /* player page on phones: the stat tiles as one swipeable row, so the cards start higher */
+    .stats.prow { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 40%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 0 -16px; padding: 0 16px; scroll-padding: 0 16px; }
+    .stats.prow .stat { scroll-snap-align: start; }
+    .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .stat { padding: 10px 12px; gap: 10px; } .stat .ic { width: 34px; height: 34px; border-radius: 10px; } .stat .ic svg { width: 18px; height: 18px; } .stat .v { font-size: 20px; } .stat .t, .stat .s { font-size: 12px; } .stat.comp { grid-column: 1 / -1; } }
   .pms { display: flex; flex-direction: column; gap: 8px; }
   .pm1[hidden] { display: none; }
   .pm1 { display: flex; gap: 12px; align-items: center; background: var(--bg); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; min-width: 0; }
@@ -595,7 +613,14 @@
   .ptl li .d { flex: none; width: 52px; color: var(--muted); font-size: 12px; font-weight: 600; padding-top: 2px; }
   .ptl li .k { display: block; color: var(--c); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
   .ptl li b { color: var(--text); font-weight: 600; }
-  .ptl li.big { background: linear-gradient(90deg, rgba(242,201,76,.1), transparent); border-radius: 10px; }
+  .ptl li .k { color: var(--muted); }
+  .ptl li.t-gold { --tc: var(--gold); } .ptl li.t-silver { --tc: var(--silver); } .ptl li.t-bronze { --tc: var(--bronze); }
+  .ptl li[class*="t-"] { background: linear-gradient(90deg, color-mix(in srgb, var(--tc) 12%, transparent), transparent 85%); border-radius: 10px; }
+  .ptl li[class*="t-"] .k { color: var(--tc); }
+  .ptl .tags { display: inline; margin-left: 6px; }
+  .ptl .tag { color: var(--muted); font-weight: 500; font-size: 12.5px; }
+  .ptl .tag + .tag::before { content: "·"; margin: 0 5px; opacity: .6; }
+  .ptl .dplace { display: block; margin-top: 1px; }
   .drops { display: flex; flex-direction: column; }
   .drop { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding: 9px 2px; border-top: 1px solid var(--line); }
   .drop:first-child { border-top: 0; }
@@ -1282,7 +1307,7 @@ function renderBoard(b, r) {
   const foot = [];
   const open = !!boardsOpen[b.id];
   if (extra) foot.push("<button type='button' class='linkbtn more' aria-expanded='" + open + "'>" + (open ? "Show less" : "Show all " + live.length) + "</button>");
-  if (!live.length) foot.push("<span>Nothing yet.</span>");
+  if (!live.length) foot.push("<span>No gains in this period yet.</span>");
   if (foot.length) {
     card.insertAdjacentHTML("beforeend", "<p class='bfoot'>" + foot.join("") + "</p>");
     const mb = card.querySelector(".bfoot .more");
@@ -2187,7 +2212,7 @@ function pageChart(canvas, labels, sets) {
 }
 const metricSelect = (id, val) => "<select id='" + id + "' aria-label='Metric'><option value='level:Overall'>Total level</option>" + metricOptions() + "</select>";
 function setSelect(el, val) { if (el.querySelector("option[value='" + CSS.escape(val) + "']")) el.value = val; }
-const backLink = "<a class='back' href='#'>‹ All leaderboards</a>";
+const backLink = "<a class='back' href='#players'>‹ Players</a>";
 
 /* ---------- router: #player/<slug>, #compare/<a>/<b>, #archive ---------- */
 function routeOf() {
@@ -2269,8 +2294,7 @@ function renderPlayerPage(slug) {
   const others = H.players.filter(q => q !== p);
   let html = backLink + "<div class='phead'>" + pAvatar(p, undefined, "xl") + "<div class='grow'><h1>" + nameHtml(p) + "</h1>" +
     "<div class='meta'><span>" + esc(TYPE_LABEL[p.type] || "Main") + "</span>" + (first ? "<span>· tracked since " + esc(niceDate(first.date)) + "</span>" : "") + syncBadge(slug) + "</div></div>" +
-    "<div class='acts'><select id='pvCmp' aria-label='Compare with'><option value=''>Compare with…</option>" + others.map(q => "<option value='" + esc(q.slug) + "'>" + esc(q.name) + "</option>").join("") + "</select>" +
-    "<select id='pvSwitch' aria-label='Other player'>" + H.players.map(q => "<option value='" + esc(q.slug) + "'" + (q === p ? " selected" : "") + ">" + esc(q.name) + "</option>").join("") + "</select></div></div>";
+    "<div class='acts'><select id='pvCmp' aria-label='Compare with'><option value=''>Compare with…</option>" + others.map(q => "<option value='" + esc(q.slug) + "'>" + esc(q.name) + "</option>").join("") + "</select></div></div>";
   if (!e) { host.innerHTML = html + "<p class='empty-note'>No hiscores data for this player yet.</p>"; wirePlayer(p); return; }
 
   const tot = pickRange(7);
@@ -2301,7 +2325,7 @@ function renderPlayerPage(slug) {
   const evs = timelineEvents().filter(x => x.p.slug === slug).slice(0, 60);
   const tlCard = "<article class='card'><h3>" + esc(p.name) + "'s timeline</h3>" + (evs.length
     ? "<ol class='ptl'>" + evs.map(x => { const t = TL_TYPES[x.type];
-        return "<li class='" + (x.big ? "big" : "") + "' style='--c:" + t.c + "'><span class='d'>" + esc(niceDate(x.date)) + "</span><span><span class='k'>" + t.label + "</span>" + x.html.replace(/^./, c => c.toUpperCase()) + "</span></li>"; }).join("") + "</ol>"
+        return "<li class='" + (x.tier ? "t-" + x.tier : "") + "'><span class='d'>" + esc(niceDate(x.date)) + "</span><span><span class='k'>" + t.label + "</span>" + x.html.replace(/^./, c => c.toUpperCase()) + "</span></li>"; }).join("") + "</ol>"
     : "<p class='empty-note'>Level-ups, kills and drops show up here from the second day of snapshots.</p>") + "</article>";
 
   let trophyCard = "<article class='card'><h3>Trophy cabinet</h3>";
@@ -2343,7 +2367,6 @@ function wirePick(host, sel) {
 }
 function wirePlayer(p) {
   $("pvCmp").addEventListener("change", ev => { if (ev.target.value) location.hash = "#compare/" + p.slug + "/" + ev.target.value; });
-  $("pvSwitch").addEventListener("change", ev => { location.hash = "#player/" + ev.target.value; });
 }
 function dropsHtml(slug) {
   const mine = (H.drops || []).filter(d => d.p === slug).sort((a, b) => (b.n || 0) - (a.n || 0) || (b.gp || 0) - (a.gp || 0)).slice(0, 6);
@@ -2815,7 +2838,7 @@ function renderComparePage(a, b) {
   let A = ps.find(p => p.slug === a), B = ps.find(p => p.slug === b);
   if (!A) A = ps.find(p => p.slug === me) || ps[0];
   if (!B || B === A) B = ps.find(p => p !== A && isFriend(p.slug)) || ps.find(p => p !== A);
-  if (!A || !B) { $("pageIn").innerHTML = backLink + "<p class='empty-note'>Comparing needs at least two players.</p>"; return; }
+  if (!A || !B) { $("pageIn").innerHTML = "<p class='empty-note'>Comparing needs at least two players.</p>"; return; }
   if (a !== A.slug || b !== B.slug) try { history.replaceState(null, "", "#compare/" + A.slug + "/" + B.slug); } catch (e) {}
   document.title = A.name + " vs " + B.name + " · " + (H.clan || "Cape CC");
   const ea = lastDay(A.slug), eb = lastDay(B.slug);
@@ -2866,7 +2889,7 @@ function renderComparePage(a, b) {
   const side = (P, cls, n, extra) => "<div class='cmp-side " + cls + "' style='--ca:var(--" + (cls === "a" ? "pa" : "pb") + ")'><select id='cmp" + cls.toUpperCase() + "' aria-label='Player " + cls.toUpperCase() + "'>" + opts(P) + "</select>" +
     "<span class='cmp-who'>" + pAvatar(P, undefined, "lg") + "<span><span class='score num'>" + n + "</span><span class='s2'>stats won</span></span></span><span style='display:flex;gap:8px;flex-wrap:wrap'>" + nameLink(P, "Player page ›") + "</span>" + extra + syncBadge(P.slug) + "</div>";
   const cabinet = P => { const c = trophyCounts(trophies()[P.slug]); return "<span class='s2'>" + ([[c.g1, "gold"], [c.g2, "silver"], [c.g3, "bronze"], [c.gd, "drop win"]].filter(x => x[0]).map(x => x[0] + " " + x[1] + (x[0] > 1 && x[1] === "drop win" ? "s" : "")).join(" · ") || "no trophies yet") + "</span>"; };
-  let html = backLink + "<div><h1 style='font-size:clamp(34px,5vw,52px);letter-spacing:-.03em'>Compare</h1></div>" +
+  let html = "<div><h1 style='font-size:clamp(34px,5vw,52px);letter-spacing:-.03em'>Compare</h1></div>" +
     "<div class='cmp-pick'>" + side(A, "a", score.a, cabinet(A)) + "<div class='cmp-mid'><span class='vs-badge'>VS</span><button type='button' id='cmpSwap' title='Swap' aria-label='Swap players'>⇄</button></div>" + side(B, "b", score.b, cabinet(B)) + "</div>";
   html += "<div class='stats cstats2'>" + over + "</div>";
   const skillsCard = "<article class='card'><div class='ch'><h3 class='tip' title='" + esc(A.name + " leads " + skWins.a + ", " + B.name + " leads " + skWins.b) + "'>Skills</h3></div><div class='skills'>" + skillRows + "</div></article>";
@@ -2911,7 +2934,7 @@ function renderArchivePage() {
   const tro = trophies();
   const cab = H.players.map(p => ({ p, c: trophyCounts(tro[p.slug]), n: (tro[p.slug] || []).length })).filter(x => x.n)
     .sort((a, b) => b.c.g1 - a.c.g1 || b.c.g2 - a.c.g2 || b.c.g3 - a.c.g3 || b.c.gd - a.c.gd || a.p.name.localeCompare(b.p.name));
-  let html = backLink + "<div><h1 style='font-size:clamp(34px,5vw,52px);letter-spacing:-.03em'>Hall of fame</h1></div>";
+  let html = "<div><h1 style='font-size:clamp(34px,5vw,52px);letter-spacing:-.03em'>Hall of fame</h1></div>";
   html += "<section><div class='head' style='margin-bottom:14px'><div><h2 style='font-size:28px'>Trophy cabinet</h2></div></div>" + (cab.length
     ? "<div class='cabinet'>" + cab.map(x => "<a class='cab' href='#player/" + esc(x.p.slug) + "'><span class='nm'>" + nameHtml(x.p) + "</span><span class='cnt'>" +
         [["g1", "1"], ["g2", "2"], ["g3", "3"], ["gd", "◆"]].filter(([k]) => x.c[k]).map(([k, t]) => "<span class='medal'><i class='" + k + "'>" + t + "</i>×" + x.c[k] + "</span>").join("") + "</span></a>").join("") + "</div>"
@@ -2977,7 +3000,7 @@ function renderPlayersPage() {
       "<span class='who'><span class='nm'>" + helm(p.type) + "<span>" + esc(p.name) + "</span>" + syncIcon(p.slug) + "</span>" + (p.slug === me || medals ? "<span class='ty'>" + (p.slug === me ? "you" : "") + medals + "</span>" : "") + "</span>" +
       (e ? "<span class='lvl'><b class='num'>" + fmt(lv(e, p.slug, "Overall")) + "</b><small>total level</small></span>" : "") + "<span class='chev' aria-hidden='true'>›</span></a>";
   }).join("");
-  $("pageIn").innerHTML = backLink + "<div><h1 style='font-size:clamp(34px,5vw,52px);letter-spacing:-.03em'>Players</h1></div><div class='roster'>" + cards + "</div>";
+  $("pageIn").innerHTML = "<div><h1 style='font-size:clamp(34px,5vw,52px);letter-spacing:-.03em'>Players</h1></div><div class='roster'>" + cards + "</div>";
 }
 
 /* ---------- new since the last visit ---------- */
@@ -3341,9 +3364,15 @@ function renderMilestones() {
 
 /* ---------- time range for the progress charts ---------- */
 const RANGES = [[7, "7D", "Last 7 days"], [30, "30D", "Last 30 days"], [90, "90D", "Last 90 days"], [365, "1Y", "Last 365 days"], [0, "All", "All time"]];
-const chartRange = () => (RANGES.some(r => r[0] === prefs.chartRange) ? prefs.chartRange : 30);
-const rangeSeg = id => "<div class='seg small' id='" + id + "' role='group' aria-label='Time range'>" +
-  RANGES.map(([n, l, t]) => "<button type='button' data-n='" + n + "' title='" + t + "' aria-label='" + t + "' aria-pressed='" + (chartRange() === n) + "'>" + l + "</button>").join("") + "</div>";
+// Tracking started recently: a range only shows once we have more history than the range before it.
+const trackedDays = () => daysBetween(H.days[0].date, todayNL());
+const tracked = () => "Tracked since " + niceDate(H.days[0].date);
+const shownRanges = () => RANGES.filter((r, i) => !i || trackedDays() > (RANGES[i - 1][0]));
+const chartRange = () => { const sh = shownRanges(); return sh.some(r => r[0] === prefs.chartRange) ? prefs.chartRange : sh.some(r => r[0] === 30) ? 30 : sh[sh.length - 1][0]; };
+const rangeSeg = (id, quiet) => { const sh = shownRanges(), note = !quiet && trackedDays() < 365 ? "<span class='rnote'>" + tracked() + "</span>" : "";
+  if (sh.length < 2) return "<div class='rrow' id='" + id + "'>" + note + "</div>";
+  return "<div class='rrow'><div class='seg small' id='" + id + "' role='group' aria-label='Time range'>" +
+  sh.map(([n, l, t]) => "<button type='button' data-n='" + n + "' title='" + t + "' aria-label='" + t + "' aria-pressed='" + (chartRange() === n) + "'>" + l + "</button>").join("") + "</div>" + note + "</div>"; };
 function wireRange(id, redraw) {
   $(id).querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
     prefs.chartRange = Number(b.dataset.n); savePrefs();
@@ -3381,7 +3410,7 @@ function renderClanProgress() {
   const host = $("prog");
   host.hidden = false;
   host.innerHTML = "<div class='head'><div><h2 id='progTitle' class='tip' title='What the clan gained in the chosen period, per member. Click a band to open that player.'>Clan progress</h2></div>" + metricSelect("clanMetric") + "</div>" +
-    "<div class='card'><div class='cstats' id='clanStats'></div>" + rangeSeg("clanRange") +
+    "<div class='card'><div class='cstats' id='clanStats'></div>" + rangeSeg("clanRange", true) +
     "<div class='chartbox'><canvas id='clanChart' role='img' aria-label='Clan progress per member over time'></canvas></div><div class='clegend' id='clanLegend'></div></div>";
   const sel = $("clanMetric"); setSelect(sel, prefs.clanMetric || "xp");
   const draw = () => {
@@ -3390,8 +3419,8 @@ function renderClanProgress() {
     const g7 = gain(7), g30 = gain(30), top = (() => { const r = pickRange(7); if (!r.span) return null;
       return H.players.map(p => ({ p, v: hasData(r.s, p.slug) && hasData(r.e, p.slug) ? progressValue(r.e, p.slug, m) - progressValue(r.s, p.slug, m) : 0 })).sort((a, b) => b.v - a.v)[0]; })();
     $("clanStats").innerHTML = "<div><small>Clan total</small><b class='num'>" + short(last) + "</b></div>" +
-      "<div><small>Last 7 days</small><b class='num gain'>" + (g7 == null ? "–" : "+" + short(g7)) + "</b></div>" +
-      "<div><small>Last 30 days</small><b class='num gain'>" + (g30 == null ? "–" : "+" + short(g30)) + "</b></div>" +
+      "<div><small>" + (trackedDays() < 7 ? "Since " + niceDate(H.days[0].date) : "Last 7 days") + "</small><b class='num gain'>" + (g7 == null ? "–" : "+" + short(g7)) + "</b></div>" +
+      (trackedDays() > 7 ? "<div><small>" + (trackedDays() < 30 ? "Since " + niceDate(H.days[0].date) : "Last 30 days") + "</small><b class='num gain'>" + (g30 == null ? "–" : "+" + short(g30)) + "</b></div>" : "") +
       "<div><small>Top this week</small><b>" + (top && top.v > 0 ? nameLink(top.p) + " <span class='gain num' style='font-size:14px'>+" + short(top.v) + "</span>" : "–") + "</b></div>";
     const rows = clanGains(days, m), on = rows.filter(r => r.total > 0).sort((a, b) => b.total - a.total), off = rows.filter(r => r.total <= 0);
     const total = on.reduce((s, r) => s + r.total, 0);
@@ -3591,7 +3620,7 @@ fetch("data/history.json", { cache: "no-cache" }).then(r => r.json()).then(h => 
   renderBoards(); renderDryBoard(); renderLuckBoard(); renderTimeline(); renderMilestones(); renderClanProgress(); renderDropOfMonth();
   // the pages use the current competition, so they open once competition.json is in
   renderCompetition().then(() => { checkSeen(); addEventListener("hashchange", route); route(); askMe(); });
-}).catch(e => { $("sub").textContent = "Could not load data/history.json."; console.error(e); });
+}).catch(e => { ["compPill", "stage", "boards"].forEach(id => { if ($(id)) $(id).style.display = "none"; }); $("compLead").textContent = "The stats couldn't load right now. Try again in a minute."; console.error(e); });
 </script>
 <script>
 /* ---------- what's new: lines from updates.json (newest first), behind the (i) button ---------- */
