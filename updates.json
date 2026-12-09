@@ -1,4 +1,5 @@
 [
+  { "date": "2026-12-09", "text": "Luck and dry streaks no longer count the Immaculate mole skin, and Barrows only counts for ironmen, since older drops are missing from the collection log.", "pr": 95 },
   { "date": "2026-12-08", "text": "Easier on phones: the header fits on one row, the podium shows full names, the player stats swipe, and charts say since when we track.", "pr": 94 },
   { "date": "2026-12-08", "text": "Leaderboard rows now light up when you hover them and a click anywhere on a row opens its breakdown (for example which raids were done); names there no longer open the player page.", "pr": 93 },
   { "date": "2026-12-08", "text": "The timeline now puts the lines of a day in the order they happened, where that is known.", "pr": 92 },
