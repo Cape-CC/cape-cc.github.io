@@ -1008,7 +1008,7 @@
 <div class="layout">
 <aside class="tl" id="timeline" aria-labelledby="tlTitle">
   <div class="tl-head">
-    <div><h2 id="tlTitle" class="tip" title="Level-ups, kills, drops and more, newest first">Clan timeline<span class="newpill" id="tlNew" hidden></span></h2></div>
+    <div><h2 id="tlTitle" class="tip" title="Level-ups, kills, drops and more, newest first">Clan timeline<span class="newpill" id="tlNew" hidden></span></h2><p id="tlSync" hidden></p></div>
     <div class="chips" id="tlFilters" role="group" aria-label="Show in the timeline"></div>
   </div>
   <ol class="tl-list" id="tlList"><li class="tl-empty">Loading…</li></ol>
@@ -3635,6 +3635,25 @@ fetch("data/history.json", { cache: "no-cache" }).then(r => r.json()).then(h => 
   // the pages use the current competition, so they open once competition.json is in
   renderCompetition().then(() => { checkSeen(); addEventListener("hashchange", route); route(); askMe(); });
 }).catch(e => { ["compPill", "stage", "boards"].forEach(id => { if ($(id)) $(id).style.display = "none"; }); $("compLead").textContent = "The stats couldn't load right now. Try again in a minute."; console.error(e); });
+</script>
+<script>
+/* ---------- last refresh, small under the timeline heading (data/sync.json; the visitor's own time) ---------- */
+(function () {
+  const el = document.getElementById("tlSync");
+  const when = t => {
+    const d = new Date(t), now = new Date(), y = new Date(now); y.setDate(now.getDate() - 1);
+    const hm = d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+    return d.toDateString() === now.toDateString() ? "today " + hm : d.toDateString() === y.toDateString() ? "yesterday " + hm
+      : d.toLocaleDateString("en-GB", { day: "numeric", month: "short" }) + ", " + hm;
+  };
+  fetch("data/sync.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).then(j => {
+    const t = j && j.hiscores && j.hiscores.t;
+    if (!t || isNaN(Date.parse(t))) return;
+    el.textContent = "Refreshed " + when(t);
+    if (j.temple && j.temple.t && !isNaN(Date.parse(j.temple.t))) el.title = "Hiscores every hour, TempleOSRS every 3 hours (last: " + when(j.temple.t) + ").";
+    el.hidden = false;
+  }).catch(() => {});
+})();
 </script>
 <script>
 /* ---------- what's new: lines from updates.json (newest first), behind the (i) button ---------- */
