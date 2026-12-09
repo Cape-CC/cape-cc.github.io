@@ -2473,9 +2473,11 @@ const DRY_TABLE = [
   ["Grotesque Guardians", ["Grotesque Guardians"], [["Granite gloves", 500], ["Granite ring", 500], ["Granite hammer", 750], ["Black tourmaline core", 1000], ["Jar of stone", 5000], ["Noon", 3000]]],
   ["Sarachnis", ["Sarachnis"], [["Sarachnis cudgel", 384], ["Jar of eyes", 2000], ["Sraracha", 3000]]],
   ["Phantom Muspah", ["Phantom Muspah"], [["Ancient icon", 50], ["Venator shard", 100], ["Muphin", 2500]]],
-  // Each titan's crown and prayer scroll are 1/75 when you loot that titan (Fire crown + Mystic vigour from Branda, Ice crown + Deadeye from Eldric);
-  // the Giantsoul amulet (1/16) and Desiccated pages are common, so they are only in the boss log, not in luck and dry.
-  ["The Royal Titans", ["The Royal Titans"], [["Fire element staff crown", 75], ["Ice element staff crown", 75], ["Mystic vigour prayer scroll", 75], ["Deadeye prayer scroll", 75], ["Bran", 3000]]],
+  // Each titan's crown and prayer scroll are 1/75, but only when you loot that titan (Fire crown + Mystic vigour from Branda, Ice crown + Deadeye
+  // from Eldric), and after a kill you loot one of the two. We don't know which, so every item counts at 1/150 per kill (half the kills on each
+  // titan); with the duo of DRY_GROUP that is 1/300 (OSRS Wiki, December 2026). Kills where "Take pages" was chosen roll no uniques at all, but
+  // can't be told apart. The Giantsoul amulet (1/16) and Desiccated pages are common, so they are only in the boss log, not in luck and dry.
+  ["The Royal Titans", ["The Royal Titans"], [["Fire element staff crown", 150], ["Ice element staff crown", 150], ["Mystic vigour prayer scroll", 150], ["Deadeye prayer scroll", 150], ["Bran", 3000]]],
   ["Yama", ["Yama"], [["Oathplate helm", 600], ["Oathplate chest", 600], ["Oathplate legs", 600], ["Soulflame horn", 300], ["Yami", 2500]]],
   ["Duke Sucellus", ["Duke Sucellus"], [["Magus vestige", 720], ["Eye of the duke", 720], ["Virtus mask", 2160], ["Virtus robe top", 2160], ["Virtus robe bottom", 2160], ["Baron", 2500]]],
   ["Vardorvis", ["Vardorvis"], [["Ultor vestige", 1088], ["Executioner's axe head", 1088], ["Virtus mask", 3264], ["Virtus robe top", 3264], ["Virtus robe bottom", 3264], ["Butch", 3000]]],
@@ -2526,6 +2528,9 @@ const DRY_ITEMS = (() => { const m = {};
 // older Giant Mole kills never had a chance to show it; Barrows only counts for ironmen, since mains had Barrows drops
 // before the collection log existed. They stay in the boss logs.
 const DRY_SKIP = new Set(["immaculate mole skin"]);
+// Items that drop only once: the Royal Titans prayer scrolls are never dropped again after you read one (OSRS Wiki), so a second copy
+// is not "missing" luck. Per-boss luck counts them as have it / not yet.
+const DRY_ONCE = new Set(["mystic vigour prayer scroll", "deadeye prayer scroll"]);
 const DRY_IRON_ONLY = new Set(["Barrows"]);
 // The collection log stops counting many items at 250 (owner's note, December 2026), so an item at exactly 250 has an unknown
 // real count: it is left out of luck (and, being in the log, is never dry). luckCounts gives such an item (or an "any piece"
@@ -2675,9 +2680,10 @@ function luckList(slug) {
   const counts = luckCounts(slug);
   const out = [], by = {};
   Object.keys(DRY_ITEMS).filter(k => counts[k] > 0).forEach(k => {
-    const d = dryness(day, slug, k), n = counts[k];
+    const d = dryness(day, slug, k), once = DRY_ONCE.has(k), n = once ? 1 : counts[k];
+    if (d && once) d.x = 1 - Math.exp(-d.x);  // drops only once: expected = the chance to have it by now
     if (!d || n <= d.x) return;
-    const l = Object.assign(d, { n, ratio: n / d.x, luck: 1 - atLeast(n, d.x), more: [] });
+    const l = Object.assign(d, { n, ratio: n / d.x, luck: once ? 1 - d.x : 1 - atLeast(n, d.x), more: [] });
     if (anyParts(d.item)) { const pc = anyCounts(d.item, counts).sort((a, b) => b[1] - a[1]); out.push(Object.assign(l, { item: pc[0][0], more: pc.slice(1).map(x => x[0]), pc: Object.fromEntries(pc), shared: true })); return; }
     const g = d.label + "|" + d.x.toFixed(6) + "|" + n;
     if (by[g]) by[g].more.push(d.item); else out.push(by[g] = l);
@@ -2781,9 +2787,11 @@ function bossLuck(slug) {
   DRY_TABLE.forEach(t => { const kc = t[1].reduce((s, n) => s + (act(day, slug, n) || 0), 0);
     if (kc > 0) by[t[0]] = { boss: t[0], icon: t[1].find(n => act(day, slug, n) > 0), kc, lam: 0, n: 0, items: [], z: [], est: isRaidTable(t) || !!DRY_GROUP[t[0]] }; });
   Object.keys(DRY_ITEMS).forEach(k => { if (counts[k] === -1) return; const d = dryness(day, slug, k); if (!d || !by[d.boss]) return;
-    const b = by[d.boss], c = counts[k] || 0; b.lam += d.x; b.n += c; b.items.push([d.item, c, d.x, null, anyParts(d.item) ? anyCounts(d.item, counts) : null]);
+    // an item that drops only once (DRY_ONCE) is just "have it or not": expected = the chance to have it by now
+    const once = DRY_ONCE.has(k), c = once ? Math.min(1, counts[k] || 0) : counts[k] || 0, ex = once ? 1 - Math.exp(-d.x) : d.x;
+    const b = by[d.boss]; b.lam += ex; b.n += c; b.items.push([d.item, c, ex, null, anyParts(d.item) ? anyCounts(d.item, counts) : null]);
     // this item's own percentile (mid-p: ties count half), as a z-score
-    const u = 1 - atLeast(c, d.x) + (atLeast(c, d.x) - atLeast(c + 1, d.x)) / 2; b.z.push(normInv(u)); b.items[b.items.length - 1][3] = b.z[b.z.length - 1]; });
+    const u = once ? (c ? 1 - ex / 2 : (1 - ex) / 2) : 1 - atLeast(c, d.x) + (atLeast(c, d.x) - atLeast(c + 1, d.x)) / 2; b.z.push(normInv(u)); b.items[b.items.length - 1][3] = b.z[b.z.length - 1]; });
   // Bosses within about 54% either way (|z| < 0.1) are neither dry nor lucky and stay off the lists.
   // Every unique weighs the same, however rare: the item z-scores are combined (Stouffer), so one very rare drop
   // is not outweighed by many copies of a common one. luck = share of players with this KC who'd do worse.

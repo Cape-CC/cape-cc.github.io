@@ -1,4 +1,5 @@
 [
+  { "date": "2026-12-09", "text": "Royal Titans dry streaks and luck now count that you loot only one of the two titans per kill, so they are no longer far too dry.", "pr": 105 },
   { "date": "2026-12-09", "text": "Luck no longer counts items that sit at 250 in the collection log, since the log often stops counting there.", "pr": 104 },
   { "date": "2026-12-09", "text": "Every boss and raid log now shows all its collection log slots, also the ones you don't have yet, and shared items like Godsword shards show at every boss that drops them.", "pr": 103 },
   { "date": "2026-12-09", "text": "Click a member on the Clogger board to see which collection log items they got in that period.", "pr": 101 },
