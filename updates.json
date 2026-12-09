@@ -1,4 +1,5 @@
 [
+  { "date": "2026-12-09", "text": "New collection log items from the day a member first synced with TempleOSRS now show on the timeline and count as drops.", "pr": 100 },
   { "date": "2026-12-09", "text": "The (i) button now also shows when the site last checked the OSRS hiscores and TempleOSRS.", "pr": 99 },
   { "date": "2026-12-09", "text": "Luck and dry streaks no longer count the Immaculate mole skin, and Barrows only counts for ironmen, since older drops are missing from the collection log.", "pr": 95 },
   { "date": "2026-12-08", "text": "Easier on phones: the header fits on one row, the podium shows full names, the player stats swipe, and charts say since when we track.", "pr": 94 },
