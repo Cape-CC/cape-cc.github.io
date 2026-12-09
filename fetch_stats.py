@@ -271,6 +271,12 @@ def fetch_temple(name, player_slug):
     counts = lambda raw: {k: v["count"] for k, v in temple_items(raw)[0].items()}
     if prev and counts(prev) == counts({"log": log}):
         return "unchanged"
+    if prev is None:
+        # A player's first sync: also keep it as yesterday's file. Snapshots are one file per day, so a second
+        # sync later today would otherwise overwrite it, and the drops in between could never be found.
+        day_before = (datetime.fromisoformat(TODAY) - timedelta(days=1)).date().isoformat()
+        (SNAP / f"{day_before}-{player_slug}-temple.json").write_text(
+            json.dumps({"log": log, "recent": None}, ensure_ascii=False), encoding="utf-8")
     time.sleep(1.5)
     try:
         recent = get_json(TEMPLE_RECENT_URL + q)
@@ -326,7 +332,7 @@ def temple_items(raw):
 
 def temple_syncs():
     """Per player slug: the day of each saved TempleOSRS sync (Temple's last_checked), oldest first,
-    with a flag for catch-ups (CATCHUP_DAYS or more after the previous sync)."""
+    with a flag for catch-ups (CATCHUP_DAYS or more after the previous sync) and the sync's time (UTC ISO or None)."""
     out = {}
     for f in sorted(SNAP.glob("*-temple.json")):
         parsed = parse_name(f.name)
@@ -340,7 +346,7 @@ def temple_syncs():
         synced = (d.get("last_checked") or "")[:10] or (d.get("last_changed") or "")[:10] or f.name[:10]
         lst = out.setdefault(parsed[1], [])
         catchup = bool(lst) and (datetime.fromisoformat(synced) - datetime.fromisoformat(lst[-1][0])).days >= CATCHUP_DAYS
-        lst.append((synced, catchup))
+        lst.append((synced, catchup, temple_time(d.get("last_checked"))))
     return out
 
 
@@ -695,13 +701,16 @@ def build_history(config, drops=None, latest_pet=None):
     for pslug, syncs in temple_syncs().items():
         if pslug in clogs:
             clogs[pslug]["since"] = syncs[0][0]
-            clogs[pslug]["catchup"] = [d for d, c in syncs if c]
+            # The exact time of that first sync: items that came in later on the same day still count.
+            if syncs[0][2]:
+                clogs[pslug]["sinceT"] = syncs[0][2]
+            clogs[pslug]["catchup"] = [d for d, c, _ in syncs if c]
     # The time (UTC "HH:MM") of items that came in after tracking started, as a 4th value: [count, date, category, time].
     for c in clogs.values():
         times = c.pop("times", {})
         for iid, v in c["items"].items():
             t = times.get(iid)
-            if t and t[:10] == v[1] and v[1] > c.get("since", "9999"):
+            if t and t[:10] == v[1] and (v[1] > c.get("since", "9999") or t > c.get("sinceT", "9999")):
                 v.append(t[11:16])
     players = [{"name": p["name"], "type": p.get("type", "main"), "slug": slug(p["name"])}
                for p in config["players"]]
