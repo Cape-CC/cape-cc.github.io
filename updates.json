@@ -1,5 +1,6 @@
 [
   { "date": "2026-12-09", "text": "Luck no longer counts items that sit at 250 in the collection log, since the log often stops counting there.", "pr": 104 },
+  { "date": "2026-12-09", "text": "Every boss and raid log now shows all its collection log slots, also the ones you don't have yet, and shared items like Godsword shards show at every boss that drops them.", "pr": 103 },
   { "date": "2026-12-09", "text": "Click a member on the Clogger board to see which collection log items they got in that period.", "pr": 101 },
   { "date": "2026-12-09", "text": "The timeline now says when the OSRS hiscores and TempleOSRS were last refreshed, right under its heading.", "pr": 102 },
   { "date": "2026-12-09", "text": "New collection log items from the day a member first synced with TempleOSRS now show on the timeline and count as drops.", "pr": 100 },

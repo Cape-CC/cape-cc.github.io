@@ -2473,7 +2473,9 @@ const DRY_TABLE = [
   ["Grotesque Guardians", ["Grotesque Guardians"], [["Granite gloves", 500], ["Granite ring", 500], ["Granite hammer", 750], ["Black tourmaline core", 1000], ["Jar of stone", 5000], ["Noon", 3000]]],
   ["Sarachnis", ["Sarachnis"], [["Sarachnis cudgel", 384], ["Jar of eyes", 2000], ["Sraracha", 3000]]],
   ["Phantom Muspah", ["Phantom Muspah"], [["Ancient icon", 50], ["Venator shard", 100], ["Muphin", 2500]]],
-  ["The Royal Titans", ["The Royal Titans"], [["Fire element staff crown", 75], ["Ice element staff crown", 75], ["Bran", 3000]]],
+  // Each titan's crown and prayer scroll are 1/75 when you loot that titan (Fire crown + Mystic vigour from Branda, Ice crown + Deadeye from Eldric);
+  // the Giantsoul amulet (1/16) and Desiccated pages are common, so they are only in the boss log, not in luck and dry.
+  ["The Royal Titans", ["The Royal Titans"], [["Fire element staff crown", 75], ["Ice element staff crown", 75], ["Mystic vigour prayer scroll", 75], ["Deadeye prayer scroll", 75], ["Bran", 3000]]],
   ["Yama", ["Yama"], [["Oathplate helm", 600], ["Oathplate chest", 600], ["Oathplate legs", 600], ["Soulflame horn", 300], ["Yami", 2500]]],
   ["Duke Sucellus", ["Duke Sucellus"], [["Magus vestige", 720], ["Eye of the duke", 720], ["Virtus mask", 2160], ["Virtus robe top", 2160], ["Virtus robe bottom", 2160], ["Baron", 2500]]],
   ["Vardorvis", ["Vardorvis"], [["Ultor vestige", 1088], ["Executioner's axe head", 1088], ["Virtus mask", 3264], ["Virtus robe top", 3264], ["Virtus robe bottom", 3264], ["Butch", 3000]]],
@@ -3197,7 +3199,7 @@ const BOSS_CAT = { "Dagannoth Rex": "dagannoth_kings", "Dagannoth Prime": "dagan
 const CAT_SPLIT = new Set(["dagannoth_kings"]);
 let clogCats = null;
 function bossCat(name) {
-  if (!clogCats) { clogCats = new Set(); Object.values(H.clogs || {}).forEach(c => Object.values(c.items || {}).forEach(x => clogCats.add(x[2]))); }
+  if (!clogCats) { clogCats = new Set(Object.keys(H.clogCats || {})); Object.values(H.clogs || {}).forEach(c => Object.values(c.items || {}).forEach(x => clogCats.add(x[2]))); }
   const raw = name.replace(/\s*(:|-)\s*(hard|expert|entry|challenge|corrupted)?\s*mode$/i, "");
   if (BOSS_CAT[raw]) return BOSS_CAT[raw];
   const sl = raw.toLowerCase().replace(/['’]/g, "").replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
@@ -3209,11 +3211,16 @@ function bossLogHtml(name, A, B) { return catLogHtml(bossCat(name), [name], A, B
 function catLogHtml(cat, names, A, B) {
   const ia = (H.clogs || {})[A.slug], ib = B ? (H.clogs || {})[B.slug] : null, items = {};
   if (!clogIds) itemImg("");
-  DRY_TABLE.filter(r => r[1].some(n => names.includes(n))).forEach(r => r[2].forEach(([n]) => { const id = clogIds[n.toLowerCase()]; items[id || n] = { id, n }; }));
+  // in a list (not an object keyed by id, which would sort the ids): the in-game order of the log
+  // a tracked unique ("Tumeken's shadow") is the log's "Tumeken's shadow (uncharged)": it is only added when no log item has that name
+  const list = [], ids = new Set(), keys = new Set(), add = (id, n, loose) => { if (id ? ids.has(id) : false) return; if (loose && keys.has(dryKey(n))) return;
+    if (id) ids.add(id); keys.add(dryKey(n)); list.push({ id, n }); };
   // a category shared by several bosses (Dagannoth Kings) shows, for one boss, only what that boss drops (its DRY_TABLE row)
   const split = names.length === 1 && CAT_SPLIT.has(cat) && DRY_TABLE.some(r => r[1].includes(names[0]));
-  if (!split) [ia, ib].forEach(c => c && Object.entries(c.items || {}).forEach(([id, x]) => { if (x[2] === cat) items[id] = { id, n: itemName(id) }; }));
-  const list = Object.values(items);
+  // every slot of the boss's log (TempleOSRS's full list, also the slots nobody has yet), then the tracked uniques and owned items it may lack
+  if (!split) ((H.clogCats || {})[cat] || []).forEach(id => add(id, itemName(id)));
+  DRY_TABLE.filter(r => r[1].some(n => names.includes(n))).forEach(r => r[2].forEach(([n]) => (anyParts(n) || [n]).forEach(x => add(clogIds[x.toLowerCase()], x, true))));
+  if (!split) [ia, ib].forEach(c => c && Object.entries(c.items || {}).forEach(([id, x]) => { if (x[2] === cat) add(id, itemName(id)); }));
   const cnt = (c, it) => !c ? null : it.id && c.items[it.id] ? c.items[it.id][0] : 0;
   const who = { a: A.name, b: B && B.name, s: A.name };
   const tag = (v, k) => "<span class='bl-" + k + (v ? "" : " no") + "' title='" + esc(who[k] + ": " + (v == null ? "no sync" : fmt(v || 0))) + "'>" + (v == null ? "?" : v ? fmt(v) : "–") + "</span>";
@@ -3303,14 +3310,21 @@ function bossCats() {
   Object.keys(catBosses).forEach(c => catBosses[c] = [...catBosses[c]].sort());
   return catBosses;
 }
+// The categories an item is in (TempleOSRS's full list); without that list only the one Temple filed it under.
+let itemCats = null;
+function catsOf(id, fallback) {
+  if (!itemCats) { itemCats = {}; Object.entries(H.clogCats || {}).forEach(([c, ids]) => ids.forEach(i => (itemCats[i] = itemCats[i] || []).push(c))); }
+  return itemCats[id] || [fallback];
+}
 function clogAllHtml(A, B) {
   const ca = (H.clogs || {})[A.slug], cb = B ? (H.clogs || {})[B.slug] : null;
   if (!(ca && ca.items) && !(cb && cb.items)) return "";
   const ea = lastDay(A.slug), eb = B ? lastDay(B.slug) : null, bc = bossCats();
   const kcOf = (e, s, names) => e ? names.reduce((t, n) => t + (act(e, s, n) || 0), 0) : 0;
   const groups = {};
-  [[ca, "a"], [cb, "b"]].forEach(([c, k]) => c && Object.entries(c.items || {}).forEach(([id, v]) => { const cat = v[2] || "miscellaneous";
-    if (/pets$/.test(cat)) return; const g = groups[cat] = groups[cat] || {}; (g[id] = g[id] || { id, a: 0, b: 0 })[k] = v[0] || 1; }));
+  // an item can be in several categories (Godsword shards, Virtus, Dragon pickaxe): it counts in each of them, like in-game
+  [[ca, "a"], [cb, "b"]].forEach(([c, k]) => c && Object.entries(c.items || {}).forEach(([id, v]) => catsOf(id, v[2] || "miscellaneous").forEach(cat => {
+    if (/pets$/.test(cat)) return; const g = groups[cat] = groups[cat] || {}; (g[id] = g[id] || { id, a: 0, b: 0 })[k] = v[0] || 1; })));
   // bosses either of them has killed show up even without log items
   Object.entries(bc).forEach(([cat, names]) => { if (!groups[cat] && kcOf(ea, A.slug, names) + kcOf(eb, B && B.slug, names) > 0) groups[cat] = {}; });
   const groupOf = cat => bc[cat] ? (bc[cat].some(isRaid) ? "Raids" : "Bosses") : /treasure_trail|scroll_cases|^gilded$/.test(cat) ? "Clues" : CLOG_MINIGAMES.has(cat) ? "Minigames" : "Other";
@@ -3331,14 +3345,16 @@ function clogAllHtml(A, B) {
         "<span class='b num" + (w === "b" ? " win" : "") + "'>" + nn(cb, b) + "</span></div>"; }
     return "<div class='clk " + cls + "'" + extra + " role='button' tabindex='0' aria-expanded='false'><span>" + icon + name + (sub ? " <small class='kc'>" + sub + "</small>" : "") + "</span><b class='num'>" + nn(ca, a) + "</b></div>";
   };
-  const row = cat => { const g = groups[cat], list = Object.values(g).sort((x, y) => itemName(x.id).localeCompare(itemName(y.id))), names = bc[cat];
+  // every slot of the category in the in-game order (TempleOSRS's full list); without that list only the obtained items, by name
+  const row = cat => { const g = groups[cat], full = (H.clogCats || {})[cat], names = bc[cat];
+    const list = full ? full.map(id => g[id] || { id, a: 0, b: 0 }) : Object.values(g).sort((x, y) => itemName(x.id).localeCompare(itemName(y.id)));
     const a = has(g, "a"), b = has(g, "b");
     if (names) { const ka = kcOf(ea, A.slug, names), kb = kcOf(eb, B && B.slug, names);
       const sub = B ? fmt(ka) + " vs " + fmt(kb) + " kc" : fmt(ka) + " kc";
       const one = names.length === 1;
       return head(one ? "crow pick" : "crow", one ? " data-m='" + esc("activity:" + names[0]) + "'" : "", topicIcon(names[0], "sm"), esc(nameOf(cat)), sub, a, b) + catLogHtml(cat, names, A, B); }
     const icon = list.length ? "<span class='cico'>" + wikiIcon(list[0].id, "sm") + "</span>" : "";
-    return head("crow", "", icon, esc(clogCatName(cat)), "", a, b) + "<div class='blog' hidden>" + leg + "<div class='bl-grid'>" + list.map(it => "<div class='bl-it' title='" + esc(itemName(it.id)) + "'><span class='pic'>" + wikiIcon(it.id, "sm") +
+    return head("crow", "", icon, esc(clogCatName(cat)), "", a, b) + "<div class='blog' hidden>" + leg + "<div class='bl-grid'>" + list.map(it => "<div class='bl-it" + (it.a || it.b ? "" : " none") + "' title='" + esc(itemName(it.id)) + "'><span class='pic'>" + wikiIcon(it.id, "sm") +
       "</span><b>" + esc(itemName(it.id)) + "</b>" + (B ? tag(it.a, "a", ca) + tag(it.b, "b", cb) : tag(it.a, "s", ca)) + "</div>").join("") + "</div></div>"; };
   const gsum = (l, k) => l.reduce((t, cat) => t + has(groups[cat], k), 0);
   const ico = { Bosses: "⚔", Raids: "⛨", Clues: "✉", Minigames: "♜", Other: "✦" };
