@@ -2525,6 +2525,17 @@ const DRY_ITEMS = (() => { const m = {};
 // before the collection log existed. They stay in the boss logs.
 const DRY_SKIP = new Set(["immaculate mole skin"]);
 const DRY_IRON_ONLY = new Set(["Barrows"]);
+// The collection log stops counting many items at 250 (owner's note, December 2026), so an item at exactly 250 has an unknown
+// real count: it is left out of luck (and, being in the log, is never dry). luckCounts gives such an item (or an "any piece"
+// row with a piece at 250) the count -1.
+const CLOG_CAP = 250;
+function luckCounts(slug) {
+  const counts = {};
+  Object.entries(H.clogs[slug].items).forEach(([id, v]) => { const k = dryKey(itemName(id)), n = v && v[0] || 0;
+    counts[k] = counts[k] === -1 || n === CLOG_CAP ? -1 : Math.max(counts[k] || 0, n); });
+  Object.entries(DRY_ANY).forEach(([k, parts]) => { counts[k] = parts.some(x => counts[x] === -1) ? -1 : parts.reduce((n, x) => n + (counts[x] || 0), 0); });
+  return counts;
+}
 const isIron = slug => { const p = H.players.find(q => q.slug === slug); return !!p && !!p.type && p.type !== "main"; };
 function dryness(day, slug, key) {
   if (DRY_SKIP.has(key)) return null;
@@ -2592,7 +2603,7 @@ const rateTxt = n => "1/" + fmt(n);
 function dryInfo(slug, extra) {
   const have = slug && (H.clogs || {})[slug] ? logKeys(slug) : null;
   return "<details class='dryinfo'><summary>Which items count?</summary><p class='note'>Boss uniques and pets, with the drop rate per kill from the OSRS Wiki (at group bosses your own share for the assumed team size)" + (have ? ". ✓ = already in your log" : "") +
-    ". Items that also drop from ordinary monsters without a kill count (Occult necklace, Kraken tentacle, Granite maul, Dragon chainbody, Draconic visage), Nex and the Hueycoatl (group bosses: the team size differs per kill) and non-boss logs (skilling, minigames, clues) are left out. The Immaculate mole skin is not counted (it joined the collection log later), and Barrows only counts for ironmen (mains had Barrows drops before the collection log).</p><div class='dinfo'>" +
+    ". Items that also drop from ordinary monsters without a kill count (Occult necklace, Kraken tentacle, Granite maul, Dragon chainbody, Draconic visage), Nex and the Hueycoatl (group bosses: the team size differs per kill) and non-boss logs (skilling, minigames, clues) are left out. The Immaculate mole skin is not counted (it joined the collection log later), nor is an item at 250 in the log (where the log often stops counting), and Barrows only counts for ironmen (mains had Barrows drops before the collection log).</p><div class='dinfo'>" +
     DRY_TABLE.map(t => "<div><b>" + topicIcon(t[1][0], "xs") + esc(t[0]) + (isRaidTable(t) ? " <span class='muted' style='font-weight:500'>(estimate)</span>" : DRY_GROUP[t[0]] ? " <span class='muted' style='font-weight:500'>(" + groupTxt(t[0]) + ")</span>" : DRY_IRON_ONLY.has(t[0]) ? " <span class='muted' style='font-weight:500'>(ironmen only)</span>" : "") + "</b><span>" +
       t[2].map(([n, r]) => "<span class='" + (have && have.has(dryKey(n)) ? "got" : "") + "'>" + (have && have.has(dryKey(n)) ? "✓ " : "") + esc(anyLabel(n)) + " <small>" +
         (DRY_SKIP.has(dryKey(n)) ? "not counted" : Array.isArray(r) ? r.map((x, i) => rateTxt(x) + " " + esc(t[1][i].replace(/^The /, ""))).join(", ") : rateTxt(groupRate(t[0], n, r))) + "</small></span>").join("") + "</span></div>").join("") +
@@ -2659,9 +2670,7 @@ function atLeast(k, lam) { let term = Math.exp(-lam), cdf = 0; for (let i = 0; i
 // ratio = count / expected; luck = share of players with that KC who'd have fewer, 1 - P(X >= count).
 function luckList(slug) {
   const day = dryDay(slug); if (!day) return null;
-  const counts = {};
-  Object.entries(H.clogs[slug].items).forEach(([id, v]) => { const k = dryKey(itemName(id)); counts[k] = Math.max(counts[k] || 0, v && v[0] || 0); });
-  Object.entries(DRY_ANY).forEach(([k, parts]) => { counts[k] = parts.reduce((n, x) => n + (counts[x] || 0), 0); });
+  const counts = luckCounts(slug);
   const out = [], by = {};
   Object.keys(DRY_ITEMS).filter(k => counts[k] > 0).forEach(k => {
     const d = dryness(day, slug, k), n = counts[k];
@@ -2765,13 +2774,11 @@ function normInv(p) {
 }
 function bossLuck(slug) {
   const day = dryDay(slug); if (!day) return null;
-  const counts = {};
-  Object.entries(H.clogs[slug].items).forEach(([id, v]) => { const k = dryKey(itemName(id)); counts[k] = Math.max(counts[k] || 0, v && v[0] || 0); });
-  Object.entries(DRY_ANY).forEach(([k, parts]) => { counts[k] = parts.reduce((n, x) => n + (counts[x] || 0), 0); });
+  const counts = luckCounts(slug);
   const by = {};
   DRY_TABLE.forEach(t => { const kc = t[1].reduce((s, n) => s + (act(day, slug, n) || 0), 0);
     if (kc > 0) by[t[0]] = { boss: t[0], icon: t[1].find(n => act(day, slug, n) > 0), kc, lam: 0, n: 0, items: [], z: [], est: isRaidTable(t) || !!DRY_GROUP[t[0]] }; });
-  Object.keys(DRY_ITEMS).forEach(k => { const d = dryness(day, slug, k); if (!d || !by[d.boss]) return;
+  Object.keys(DRY_ITEMS).forEach(k => { if (counts[k] === -1) return; const d = dryness(day, slug, k); if (!d || !by[d.boss]) return;
     const b = by[d.boss], c = counts[k] || 0; b.lam += d.x; b.n += c; b.items.push([d.item, c, d.x, null, anyParts(d.item) ? anyCounts(d.item, counts) : null]);
     // this item's own percentile (mid-p: ties count half), as a z-score
     const u = 1 - atLeast(c, d.x) + (atLeast(c, d.x) - atLeast(c + 1, d.x)) / 2; b.z.push(normInv(u)); b.items[b.items.length - 1][3] = b.z[b.z.length - 1]; });
