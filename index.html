@@ -345,6 +345,10 @@
   .detail td { padding: 5px 2px; border-top: 1px solid var(--line); }
   .detail tr:first-child td { border-top: 0; }
   .detail td:last-child { text-align: right; white-space: nowrap; }
+  .detail .clogt td:first-child { overflow-wrap: anywhere; }
+  .detail .clogt .wicon.sm { width: 24px; height: 24px; vertical-align: -7px; }
+  .detail .more-items { font-size: 13px; margin-top: 4px; }
+  .detail .clognote { margin: 6px 0 2px; font-size: 13px; }
   .note { color: var(--muted); font-size: 13px; margin: 0; }
 
   /* insights */
@@ -1276,7 +1280,8 @@ function renderBoard(b, r) {
     const rc = rank === 1 ? "r1" : rank === 2 ? "r2" : rank === 3 ? "r3" : "";
     const pct = top > 0 && !x.d.missing ? Math.max(2, v / top * 100) : 0;
     const sec = x.d.missing ? "" : (!useDelta && x.d.delta > 0 && state.view === "period" ? "+" + fmt(x.d.delta) : "");
-    const canOpen = x.d.parts.length > 0;
+    const clogDet = b.id === "clogs" ? clogDetail(x.p.slug, r, useDelta, x.d.delta) : "";
+    const canOpen = x.d.parts.length > 0 || !!clogDet;
     // A click anywhere on the row opens the breakdown; the name is not a link here (owner's choice, December 2026).
     const row = document.createElement("div");
     row.className = "row" + (canOpen ? "" : " plain") + rowMark(x.p.slug);
@@ -1292,12 +1297,14 @@ function renderBoard(b, r) {
       const shown = x.d.parts.filter(q => b.showAll || (byDelta ? q.delta : q.total) > 0)
         .filter(q => !byDelta || q.delta > 0)
         .sort((a, c) => (byDelta ? c.delta - a.delta : c.total - a.total) || a.name.localeCompare(c.name));
-      det.innerHTML = shown.length
+      det.innerHTML = clogDet ? clogDet : shown.length
         ? "<table>" + shown.map(q => "<tr><td>" + topicIcon(q.name) + esc(q.name) + "</td><td class='num'>" +
             fmt(byDelta ? q.delta : q.total) + (q.of && !byDelta ? "<span class='muted'> / " + fmt(q.of) + "</span>" : "") +
             (!byDelta && q.delta > 0 && state.view === "period" ? " <span class='gain'>+" + fmt(q.delta) + "</span>" : "") + "</td></tr>").join("") + "</table>"
         : "<span class='muted'>Nothing in this period.</span>";
       li.appendChild(det);
+      const mi = det.querySelector(".more-items");
+      if (mi) mi.addEventListener("click", () => { det.querySelectorAll("tr[hidden]").forEach(tr => tr.hidden = false); mi.remove(); });
       const btn = row.querySelector("button.chev");
       row.addEventListener("click", ev => {
         if (ev.target.closest("a")) return;
@@ -1321,6 +1328,21 @@ function renderBoard(b, r) {
   if (b.id === "clogs" && H.players.some(p => syncInfo(p.slug).k !== "ok"))
     card.insertAdjacentHTML("beforeend", "<p class='legend tip' title='Not synced with TempleOSRS, or no sync in 30+ days. Their new drops don&#39;t count for Drop of the month.'>" + syncIcon(null, "none") + "not synced " + syncIcon(null, "old") + "30+ days</p>");
   return card;
+}
+
+// Clogger breakdown: the log items behind the slots of this period (or the latest additions in All time), newest first.
+function clogDetail(slug, r, useDelta, delta) {
+  const list = useDelta ? clogGains(slug, r.s.date, r.e.date, r.since) : clogGains(slug, null, r.e.date);
+  if (!list) return "<span class='muted'>" + esc(syncInfo(slug).text) + ", so the items aren't known.</span>";
+  const SHOW = 8, extra = useDelta ? delta - list.length : 0;
+  const rows = list.slice(0, useDelta ? list.length : 12).map((x, i) => "<tr" + (i >= SHOW ? " hidden" : "") + "><td>" + (wikiIcon(x.id, "sm") || "") + esc(itemName(x.id)) +
+    (isPetId(slug, x.id) ? " <span class='pettag'>Pet</span>" : "") + "</td><td class='num muted'>" + esc(niceDate(x.date)) + "</td></tr>").join("");
+  const n = Math.min(list.length, useDelta ? list.length : 12);
+  return (useDelta ? "" : list.length ? "<span class='subhead'>Latest additions</span>" : "") +
+    (n ? "<table class='clogt'>" + rows + "</table>" : "") +
+    (n > SHOW ? "<button type='button' class='linkbtn more-items'>Show " + (n - SHOW) + " more</button>" : "") +
+    (extra > 0 ? "<p class='muted clognote'>" + (n ? "+" + fmt(extra) + " more we can't match to an item yet." : "We can't match " + (extra === 1 ? "this slot" : "these " + fmt(extra) + " slots") + " to items yet.") + "</p>" : "") +
+    (!n && extra <= 0 ? "<span class='muted'>" + (useDelta ? "Nothing in this period." : "No new items since tracking started.") + "</span>" : "");
 }
 
 /* ---------- competition (per calendar month) ---------- */
@@ -2007,6 +2029,24 @@ function dotmEvents(add) {
   });
 }
 // TempleOSRS collection log: real drop dates. Notable drops (pets, rare items) get their own line.
+// New collection log slots of one player between two moments, newest first: [{ id, date, t }]. Same rules as the timeline:
+// nothing from before our first sync (unless it came in after that sync on the same day), no catch-up syncs, no bulk re-syncs.
+// from/to are Dutch dates ("YYYY-MM-DD", from is exclusive); fromT (UTC ISO, for the 24-hour view) is used when an item has a time.
+function clogGains(slug, from, to, fromT) {
+  const c = (H.clogs || {})[slug];
+  if (!c || !c.items || !Object.keys(c.items).length) return null;
+  const all = {}, byDate = {};
+  Object.entries(c.items).forEach(([id, v]) => { if (v && v[1]) { all[id] = { id, date: v[1], t: v[3] ? templeT(v[1], v[3]) : null }; (byDate[v[1]] = byDate[v[1]] || []).push(id); } });
+  (c.recent || []).forEach(r => { const d = String(r.date || "").slice(0, 10); if (/^\d{4}-\d{2}-\d{2}$/.test(d) && all[r.id]) all[r.id] = { id: String(r.id), date: d, t: templeT(r.date), exact: true }; });
+  const first = Object.keys(byDate).sort()[0];
+  return Object.values(all).filter(x => {
+    if ((c.catchup || []).includes(x.date)) return false;
+    if (c.since && x.date <= c.since && !(x.date === c.since && c.sinceT && x.t && x.t > c.sinceT)) return false;
+    if (!x.exact && (x.date === first && !(x.date === c.since && c.sinceT) || (byDate[x.date] || []).length >= 60)) return false;
+    if (x.date > to) return false;
+    return fromT ? (x.t ? x.t >= fromT : x.date >= from) : from ? x.date > from : true;
+  }).sort((a, b) => (b.t || b.date).localeCompare(a.t || a.date) || itemName(a.id).localeCompare(itemName(b.id)));
+}
 function templeEvents(add) {
   const names = H.clogNames || {};
   Object.entries(H.clogs || {}).forEach(([slug, c]) => {
