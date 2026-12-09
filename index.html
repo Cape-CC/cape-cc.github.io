@@ -394,6 +394,8 @@
   .tl-head { padding: 18px 18px 12px; display: flex; flex-direction: column; gap: 12px; border-bottom: 1px solid var(--line); }
   .tl-head h2 { font-size: 24px; }
   .tl-head p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+  .tl-head #tlSync { display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 12px; }
+  .tl-head #tlSync b { font-weight: 600; color: var(--text-2); }
   .tl .chips { gap: 5px; }
   .tl .chip { min-height: 32px; padding: 0 11px; font-size: 13px; }
   .tl-list { list-style: none; margin: 0; padding: 6px 12px 12px; }
@@ -1008,7 +1010,7 @@
 <div class="layout">
 <aside class="tl" id="timeline" aria-labelledby="tlTitle">
   <div class="tl-head">
-    <div><h2 id="tlTitle" class="tip" title="Level-ups, kills, drops and more, newest first">Clan timeline<span class="newpill" id="tlNew" hidden></span></h2></div>
+    <div><h2 id="tlTitle" class="tip" title="Level-ups, kills, drops and more, newest first">Clan timeline<span class="newpill" id="tlNew" hidden></span></h2><p id="tlSync" hidden></p></div>
     <div class="chips" id="tlFilters" role="group" aria-label="Show in the timeline"></div>
   </div>
   <ol class="tl-list" id="tlList"><li class="tl-empty">Loading…</li></ol>
@@ -3635,6 +3637,27 @@ fetch("data/history.json", { cache: "no-cache" }).then(r => r.json()).then(h => 
   // the pages use the current competition, so they open once competition.json is in
   renderCompetition().then(() => { checkSeen(); addEventListener("hashchange", route); route(); askMe(); });
 }).catch(e => { ["compPill", "stage", "boards"].forEach(id => { if ($(id)) $(id).style.display = "none"; }); $("compLead").textContent = "The stats couldn't load right now. Try again in a minute."; console.error(e); });
+</script>
+<script>
+/* ---------- last refresh, small under the timeline heading (data/sync.json; the visitor's own time) ---------- */
+(function () {
+  const el = document.getElementById("tlSync");
+  const ok = t => t && !isNaN(Date.parse(t));
+  const when = t => {
+    const d = new Date(t), now = new Date(), y = new Date(now); y.setDate(now.getDate() - 1);
+    const hm = d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+    return d.toDateString() === now.toDateString() ? hm : d.toDateString() === y.toDateString() ? "yesterday " + hm
+      : d.toLocaleDateString("en-GB", { day: "numeric", month: "short" }) + " " + hm;
+  };
+  fetch("data/sync.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).then(j => {
+    if (!j) return;
+    const parts = [["Hiscores", j.hiscores], ["Collection logs", j.temple]].filter(([, s]) => s && ok(s.t));
+    if (!parts.length) return;
+    el.innerHTML = "<span>Last refresh</span>" + parts.map(([n, s]) => "<span>" + n + " <b>" + when(s.t) + "</b></span>").join("");
+    el.title = "The site checks the OSRS hiscores every hour and TempleOSRS every 3 hours. Times are in your own time zone.";
+    el.hidden = false;
+  }).catch(() => {});
+})();
 </script>
 <script>
 /* ---------- what's new: lines from updates.json (newest first), behind the (i) button ---------- */
