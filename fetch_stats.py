@@ -25,6 +25,7 @@ TZ = ZoneInfo("Europe/Amsterdam")  # the clan's day starts at midnight Dutch tim
 NOW = datetime.now(timezone.utc).replace(microsecond=0)
 TODAY = NOW.astimezone(TZ).date().isoformat()
 TEMPLE_EVERY_HOURS = 3  # the collection log changes less often; be extra kind to TempleOSRS
+SYNC_FILE = DATA / "sync.json"  # when we last asked each source, for the (i) panel on the page
 
 HISCORE_URLS = {
     "main":     "https://secure.runescape.com/m=hiscore_oldschool/index_lite.json?player=",
@@ -735,10 +736,26 @@ def build_history(config, drops=None, latest_pet=None):
     return True
 
 
+def save_sync(hiscores_ok, temple_ok, players):
+    """data/sync.json: the time of the last run that got an answer from each source (the hiscores every hour,
+    TempleOSRS every 3 hours), with how many players worked. Small on purpose: the page reads it on demand."""
+    try:
+        old = json.loads(SYNC_FILE.read_text(encoding="utf-8"))
+    except Exception:
+        old = {}
+    out = {k: old[k] for k in ("hiscores", "temple") if isinstance(old.get(k), dict)}
+    if hiscores_ok:
+        out["hiscores"] = {"t": iso(NOW), "ok": hiscores_ok, "of": players}
+    if temple_ok is not None:
+        out["temple"] = {"t": iso(NOW), "ok": temple_ok, "of": players}
+    SYNC_FILE.write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
+
+
 def main():
     config = load_config()
     SNAP.mkdir(parents=True, exist_ok=True)
     failed = []
+    temple_ok, temple_failed = 0, 0
     do_temple = NOW.hour % TEMPLE_EVERY_HOURS == 0 or os.environ.get("FORCE_TEMPLE") == "1"
     for p in config["players"]:
         name, ptype = p["name"], p.get("type", "main")
@@ -759,8 +776,11 @@ def main():
         time.sleep(1.5)
         if do_temple:
             try:  # optional source: never makes the run fail
-                print(f"{name}: TempleOSRS {fetch_temple(name, slug(name))}")
+                res = fetch_temple(name, slug(name))
+                temple_ok += res != "not synced"
+                print(f"{name}: TempleOSRS {res}")
             except Exception as e:
+                temple_failed += 1
                 print(f"{name}: TempleOSRS failed ({e})", file=sys.stderr)
             time.sleep(1.5)
     drops, latest_pet = [], None
@@ -771,6 +791,9 @@ def main():
     except Exception as e:
         print(f"Drop of the month failed ({e})", file=sys.stderr)
     print("history.json " + ("updated" if build_history(config, drops, latest_pet) else "unchanged"))
+    # TempleOSRS counts as checked when it answered for at least one player (players who never synced get a clean "no").
+    n = len(config["players"])
+    save_sync(n - len(failed), (temple_ok if temple_failed < n else None) if do_temple else None, n)
     # A single player failing (hiscores hiccup, renamed account) is only logged, so an hourly run
     # does not send a failure e-mail every hour. The run fails only when nobody could be fetched.
     sys.exit(1 if failed and len(failed) == len(config["players"]) else 0)

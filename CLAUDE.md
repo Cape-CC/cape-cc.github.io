@@ -77,6 +77,7 @@ GitHub token in the page: anyone could read it.
 An (i) button next to the My settings gear opens "What's new": short lines from `updates.json` (newest first, grouped by day). With every PR that
 changes something visitors notice, add one line at the top: `{ "date": "YYYY-MM-DD", "text": "...", "pr": N }` (English, one sentence, no jargon).
 Lines added since your last look give the button a small lime dot and are highlighted (`clanNewsSeen` in localStorage; the first visit shows nothing as new).
+At the top of that panel, "Last checked" shows when the site last asked the OSRS hiscores and TempleOSRS (in the visitor's own time, plus "17 min ago"; the member counts are in the row's tooltip; owner's request, December 2026). `fetch_stats.py` (`save_sync`) writes `data/sync.json` on every run (`hiscores` / `temple`: `t`, `ok`, `of`; a source keeps its old time when it was not asked or nobody answered), so the workflow now commits every hour; the page only fetches it when the panel opens.
 
 ## The five leaderboards
 In this order (owner's names and order, December 2026): Raider (raid completions, with a breakdown per raid), Clogger (collection log slots), Boss (boss kills without raids, `isBossKill`, breakdown per boss),

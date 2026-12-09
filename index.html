@@ -895,6 +895,10 @@
   .news li::before { content: ""; position: absolute; left: 2px; top: .6em; width: 6px; height: 6px; border-radius: 50%; background: var(--line-2); }
   .news li.new { color: var(--text); }
   .news li.new::before { background: var(--lime); }
+  .news .lastsync { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; margin-bottom: 2px; }
+  .news .lastsync div { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; color: var(--text-2); }
+  .news .lastsync b { font-weight: 600; color: var(--text); white-space: nowrap; }
+  .news .lastsync span { color: var(--muted); text-align: right; }
 
   /* mobile tab bar */
   .tabbar { display: none; }
@@ -3641,6 +3645,7 @@ fetch("data/history.json", { cache: "no-cache" }).then(r => r.json()).then(h => 
   const day = d => new Date(d + "T12:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
   function render() {
     let html = "<div style='display:flex;justify-content:space-between;align-items:center;gap:12px'><h3>What's new</h3><button type='button' class='star' id='newsClose' aria-label='Close' style='font-size:18px'>✕</button></div>";
+    html += syncHtml();
     if (!list.length) html += "<p class='note' style='margin:0'>Nothing here yet.</p>";
     let last = "";
     list.forEach(u => {
@@ -3650,10 +3655,35 @@ fetch("data/history.json", { cache: "no-cache" }).then(r => r.json()).then(h => 
     box.innerHTML = html + (last ? "</ul>" : "");
     box.querySelector("#newsClose").addEventListener("click", () => { open(false); btn.focus(); });
   }
+  // Last checks: data/sync.json (written by every hourly run), read only when the panel opens. Times in the visitor's own clock.
+  let sync = null;
+  const ago = t => {
+    const m = Math.max(0, Math.round((Date.now() - Date.parse(t)) / 6e4));
+    return m < 1 ? "just now" : m < 60 ? m + " min ago" : m < 48 * 60 ? Math.round(m / 60) + (Math.round(m / 60) === 1 ? " hour ago" : " hours ago") : Math.round(m / 1440) + " days ago";
+  };
+  const when = t => {
+    const d = new Date(t), now = new Date(), y = new Date(now); y.setDate(now.getDate() - 1);
+    const hm = d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+    return d.toDateString() === now.toDateString() ? hm : d.toDateString() === y.toDateString() ? "yesterday " + hm
+      : d.toLocaleDateString("en-GB", { day: "numeric", month: "short" }) + " " + hm;
+  };
+  function syncHtml() {
+    if (!sync) return "";
+    const row = (label, s, tip) => s && s.t && !isNaN(Date.parse(s.t))
+      ? "<div title='" + e(tip(s)) + "'><b>" + label + "</b><span>" + e(when(s.t)) + " · " + e(ago(s.t)) + "</span></div>" : "";
+    const rows = row("OSRS hiscores", sync.hiscores, s => "Checked every hour. " + (s.ok < s.of ? s.ok + " of " + s.of + " members answered." : "All " + s.of + " members answered."))
+      + row("TempleOSRS", sync.temple, s => "Collection logs, checked every 3 hours. " + s.ok + " of " + s.of + " members have a synced log.");
+    return rows ? "<div class='nday'>Last checked</div><div class='lastsync'>" + rows + "</div>" : "";
+  }
+  function loadSync() {
+    fetch("data/sync.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).then(j => {
+      if (j && typeof j === "object") { sync = j; if (!box.hidden) render(); }
+    }).catch(() => {});
+  }
   function open(on) {
     box.hidden = !on; btn.setAttribute("aria-expanded", String(on));
     if (on) {
-      render(); box.focus(); dot.hidden = true; remember();
+      render(); loadSync(); box.focus(); dot.hidden = true; remember();
     } else fresh.clear();
   }
   btn.addEventListener("click", () => open(box.hidden));
