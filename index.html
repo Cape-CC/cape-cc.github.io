@@ -2471,9 +2471,16 @@ const DRY_ITEMS = (() => { const m = {};
   return m; })();
 // How dry a kill count is: x = expected drops (kc / rate, added up over every source), and the chance
 // that you would have had the item by now, 1 - (1 - 1/rate)^kc, which is "drier than X% of players".
+// Left out of luck and dry (owner's request, December 2026): the Immaculate mole skin joined the collection log later, so
+// older Giant Mole kills never had a chance to show it; Barrows only counts for ironmen, since mains had Barrows drops
+// before the collection log existed. They stay in the boss logs.
+const DRY_SKIP = new Set(["immaculate mole skin"]);
+const DRY_IRON_ONLY = new Set(["Barrows"]);
+const isIron = slug => { const p = H.players.find(q => q.slug === slug); return !!p && !!p.type && p.type !== "main"; };
 function dryness(day, slug, key) {
+  if (DRY_SKIP.has(key)) return null;
   const it = DRY_ITEMS[key], bosses = []; let x = 0, logMiss = 0, kc = 0, boss = "", best = 0, est = false;
-  it.src.forEach(s => s.kc.forEach(([n, r]) => { const k = act(day, slug, n); if (!k || !r) return;
+  it.src.filter(s => !DRY_IRON_ONLY.has(s.boss) || isIron(slug)).forEach(s => s.kc.forEach(([n, r]) => { const k = act(day, slug, n); if (!k || !r) return;
     x += k / r; logMiss += k * Math.log1p(-1 / r); kc += k; if (k / r > best) { best = k / r; boss = s.boss; } est = est || s.raid;
     if (!bosses.includes(s.boss)) bosses.push(s.boss); }));
   // boss = the source that counts most (for grouping); label names every boss that counts.
@@ -2536,10 +2543,10 @@ const rateTxt = n => "1/" + fmt(n);
 function dryInfo(slug, extra) {
   const have = slug && (H.clogs || {})[slug] ? logKeys(slug) : null;
   return "<details class='dryinfo'><summary>Which items count?</summary><p class='note'>Boss uniques and pets, with the drop rate per kill from the OSRS Wiki (at group bosses your own share for the assumed team size)" + (have ? ". ✓ = already in your log" : "") +
-    ". Items that also drop from ordinary monsters without a kill count (Occult necklace, Kraken tentacle, Granite maul, Dragon chainbody, Draconic visage), Nex and the Hueycoatl (group bosses: the team size differs per kill) and non-boss logs (skilling, minigames, clues) are left out.</p><div class='dinfo'>" +
-    DRY_TABLE.map(t => "<div><b>" + topicIcon(t[1][0], "xs") + esc(t[0]) + (isRaidTable(t) ? " <span class='muted' style='font-weight:500'>(estimate)</span>" : DRY_GROUP[t[0]] ? " <span class='muted' style='font-weight:500'>(" + groupTxt(t[0]) + ")</span>" : "") + "</b><span>" +
+    ". Items that also drop from ordinary monsters without a kill count (Occult necklace, Kraken tentacle, Granite maul, Dragon chainbody, Draconic visage), Nex and the Hueycoatl (group bosses: the team size differs per kill) and non-boss logs (skilling, minigames, clues) are left out. The Immaculate mole skin is not counted (it joined the collection log later), and Barrows only counts for ironmen (mains had Barrows drops before the collection log).</p><div class='dinfo'>" +
+    DRY_TABLE.map(t => "<div><b>" + topicIcon(t[1][0], "xs") + esc(t[0]) + (isRaidTable(t) ? " <span class='muted' style='font-weight:500'>(estimate)</span>" : DRY_GROUP[t[0]] ? " <span class='muted' style='font-weight:500'>(" + groupTxt(t[0]) + ")</span>" : DRY_IRON_ONLY.has(t[0]) ? " <span class='muted' style='font-weight:500'>(ironmen only)</span>" : "") + "</b><span>" +
       t[2].map(([n, r]) => "<span class='" + (have && have.has(dryKey(n)) ? "got" : "") + "'>" + (have && have.has(dryKey(n)) ? "✓ " : "") + esc(anyLabel(n)) + " <small>" +
-        (Array.isArray(r) ? r.map((x, i) => rateTxt(x) + " " + esc(t[1][i].replace(/^The /, ""))).join(", ") : rateTxt(groupRate(t[0], n, r))) + "</small></span>").join("") + "</span></div>").join("") +
+        (DRY_SKIP.has(dryKey(n)) ? "not counted" : Array.isArray(r) ? r.map((x, i) => rateTxt(x) + " " + esc(t[1][i].replace(/^The /, ""))).join(", ") : rateTxt(groupRate(t[0], n, r))) + "</small></span>").join("") + "</span></div>").join("") +
     "</div>" + (extra ? "<p class='note' style='margin-top:10px'>" + extra + "</p>" : "") + "</details>";
 }
 // One click handler for every dry streak list: "+N more" and "Show all".
