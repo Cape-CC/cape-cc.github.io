@@ -37,6 +37,10 @@ HISCORE_URLS = {
 # with the TempleOSRS RuneLite plugin; everyone else gets an error and is skipped.
 TEMPLE_CLOG_URL = "https://templeosrs.com/api/collection-log/player_collection_log.php?categories=all&includenames=1&player="
 TEMPLE_RECENT_URL = "https://templeosrs.com/api/collection-log/player_recent_items.php?count=200&player="
+# The full collection log: every category with its item ids in the in-game order, and every item's name. Used by the page
+# to show every slot of a boss (also the ones nobody has yet). Asked at most once a day, kept in data/clog_meta.json.
+TEMPLE_CATS_URL = "https://templeosrs.com/api/collection-log/categories.php"
+TEMPLE_ITEMS_URL = "https://templeosrs.com/api/collection-log/items.php"
 # Drop of the month: drop rates from the OSRS Wiki drop tables, GE prices from the Wiki's price API.
 # Both are only asked for items that actually dropped, and remembered in data/drops.json.
 WIKI_DROPS_URL = "https://oldschool.runescape.wiki/api.php?action=bucket&format=json&query="
@@ -285,6 +289,30 @@ def fetch_temple(name, player_slug):
         recent = None
     save(player_slug, "temple", {"log": log, "recent": recent})
     return "saved"
+
+
+CLOG_META_FILE = DATA / "clog_meta.json"
+
+
+def clog_meta(refresh):
+    """{"cats": {category: [item id, ...]}, "names": {item id: name}} from TempleOSRS; refreshed at most once a day
+    (only on a TempleOSRS run), the old copy is kept when Temple does not answer."""
+    try:
+        meta = json.loads(CLOG_META_FILE.read_text(encoding="utf-8"))
+    except Exception:
+        meta = {}
+    if refresh and meta.get("day") != TODAY:
+        try:
+            groups = get_json(TEMPLE_CATS_URL)
+            time.sleep(1.5)
+            names = get_json(TEMPLE_ITEMS_URL).get("items") or {}
+            cats = {c: [str(i) for i in ids] for g in groups.values() if isinstance(g, dict) for c, ids in g.items()}
+            if cats and names:
+                meta = {"day": TODAY, "cats": cats, "names": {str(k): v for k, v in names.items()}}
+                CLOG_META_FILE.write_text(json.dumps(meta, ensure_ascii=False, sort_keys=True, indent=0), encoding="utf-8")
+        except Exception as e:
+            print(f"TempleOSRS collection log list failed ({e})", file=sys.stderr)
+    return meta
 
 
 def compact_temple(raw):
@@ -676,8 +704,9 @@ def update_latest_pet(found):
     return new
 
 
-def build_history(config, drops=None, latest_pet=None):
-    days, clogs, clog_names = {}, {}, {}
+def build_history(config, drops=None, latest_pet=None, meta=None):
+    meta = meta or {}
+    days, clogs, clog_names = {}, {}, dict(meta.get("names") or {})
     for f in sorted(SNAP.glob("*.json")):
         parsed = parse_name(f.name)
         if not parsed:
@@ -721,6 +750,8 @@ def build_history(config, drops=None, latest_pet=None):
            "ago24": {p["slug"]: a for p in players if (a := ago24(p["slug"]))},
            # TempleOSRS collection logs per player slug, and item id -> name for all of them.
            "clogs": clogs, "clogNames": clog_names,
+           # Every log category with all its item ids in the in-game order (TempleOSRS), so a boss shows every slot.
+           "clogCats": meta.get("cats") or {},
            # item id -> Wiki picture for items whose file is not "<name>.png" ("" = the Wiki has none).
            "clogImg": clog_images(clog_names),
            # All drops since tracking started (Drop of the month, archive, player pages; see find_drops).
@@ -799,7 +830,7 @@ def main():
         latest_pet = update_latest_pet(found)
     except Exception as e:
         print(f"Drop of the month failed ({e})", file=sys.stderr)
-    print("history.json " + ("updated" if build_history(config, drops, latest_pet) else "unchanged"))
+    print("history.json " + ("updated" if build_history(config, drops, latest_pet, clog_meta(do_temple)) else "unchanged"))
     # TempleOSRS counts as checked when it answered for at least one player (players who never synced get a clean "no").
     n = len(config["players"])
     save_sync(n - len(failed), (temple_ok if temple_failed < n else None) if do_temple else None, n)
