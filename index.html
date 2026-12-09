@@ -2473,7 +2473,9 @@ const DRY_TABLE = [
   ["Grotesque Guardians", ["Grotesque Guardians"], [["Granite gloves", 500], ["Granite ring", 500], ["Granite hammer", 750], ["Black tourmaline core", 1000], ["Jar of stone", 5000], ["Noon", 3000]]],
   ["Sarachnis", ["Sarachnis"], [["Sarachnis cudgel", 384], ["Jar of eyes", 2000], ["Sraracha", 3000]]],
   ["Phantom Muspah", ["Phantom Muspah"], [["Ancient icon", 50], ["Venator shard", 100], ["Muphin", 2500]]],
-  ["The Royal Titans", ["The Royal Titans"], [["Fire element staff crown", 75], ["Ice element staff crown", 75], ["Bran", 3000]]],
+  // Each titan's crown and prayer scroll are 1/75 when you loot that titan (Fire crown + Mystic vigour from Branda, Ice crown + Deadeye from Eldric);
+  // the Giantsoul amulet (1/16) and Desiccated pages are common, so they are only in the boss log (BOSS_LOG), not in luck and dry.
+  ["The Royal Titans", ["The Royal Titans"], [["Fire element staff crown", 75], ["Ice element staff crown", 75], ["Mystic vigour prayer scroll", 75], ["Deadeye prayer scroll", 75], ["Bran", 3000]]],
   ["Yama", ["Yama"], [["Oathplate helm", 600], ["Oathplate chest", 600], ["Oathplate legs", 600], ["Soulflame horn", 300], ["Yami", 2500]]],
   ["Duke Sucellus", ["Duke Sucellus"], [["Magus vestige", 720], ["Eye of the duke", 720], ["Virtus mask", 2160], ["Virtus robe top", 2160], ["Virtus robe bottom", 2160], ["Baron", 2500]]],
   ["Vardorvis", ["Vardorvis"], [["Ultor vestige", 1088], ["Executioner's axe head", 1088], ["Virtus mask", 3264], ["Virtus robe top", 3264], ["Virtus robe bottom", 3264], ["Butch", 3000]]],
@@ -3188,6 +3190,10 @@ const BOSS_CAT = { "Dagannoth Rex": "dagannoth_kings", "Dagannoth Prime": "dagan
   "Spindel": "venenatis_and_spindel", "Artio": "callisto_and_artio", "Crystalline Hunllef": "the_gauntlet", "Corrupted Hunllef": "the_gauntlet" };
 // TempleOSRS has one log for the three Dagannoth Kings; per king only that king's own drops are shown (OSRS Wiki, December 2026)
 const CAT_SPLIT = new Set(["dagannoth_kings"]);
+// The full collection log of a boss, in the in-game order (OSRS Wiki), where DRY_TABLE leaves common items out; names as TempleOSRS spells them.
+// A boss log then always shows every slot, also the ones nobody has yet.
+const BOSS_LOG = { "The Royal Titans": ["Bran", "Deadeye prayer scroll", "Mystic vigour prayer scroll", "Ice element staff crown", "Fire element staff crown",
+  "Giantsoul amulet (uncharged)", "Desiccated page"] };
 let clogCats = null;
 function bossCat(name) {
   if (!clogCats) { clogCats = new Set(); Object.values(H.clogs || {}).forEach(c => Object.values(c.items || {}).forEach(x => clogCats.add(x[2]))); }
@@ -3202,6 +3208,7 @@ function bossLogHtml(name, A, B) { return catLogHtml(bossCat(name), [name], A, B
 function catLogHtml(cat, names, A, B) {
   const ia = (H.clogs || {})[A.slug], ib = B ? (H.clogs || {})[B.slug] : null, items = {};
   if (!clogIds) itemImg("");
+  names.forEach(b => (BOSS_LOG[b] || []).forEach(n => { const id = clogIds[n.toLowerCase()]; items[id || n] = { id, n }; }));
   DRY_TABLE.filter(r => r[1].some(n => names.includes(n))).forEach(r => r[2].forEach(([n]) => { const id = clogIds[n.toLowerCase()]; items[id || n] = { id, n }; }));
   // a category shared by several bosses (Dagannoth Kings) shows, for one boss, only what that boss drops (its DRY_TABLE row)
   const split = names.length === 1 && CAT_SPLIT.has(cat) && DRY_TABLE.some(r => r[1].includes(names[0]));
