@@ -7,7 +7,7 @@ const fs = require("fs");
 const BASE = process.env.BASE || "http://localhost:8000/";
 const players = JSON.parse(fs.readFileSync("players.json", "utf8")).players.map(p => p.name.toLowerCase().split(/\s+/).join("-"));
 for (const f of ["competition.json", "updates.json", "data/history.json"]) JSON.parse(fs.readFileSync(f, "utf8")); // valid JSON
-const PAGES = ["", "#player/" + players[0], "#compare/" + players[0] + "/" + players[1], "#players", "#archive", "#timeline"];
+const PAGES = ["", "#player/" + players[0], "#compare/" + players[0] + "/" + players[1], "#players", "#archive", "#timeline", "#wrapped/" + players[0]];
 const SCREENS = { desktop: { viewport: { width: 1440, height: 900 } }, phone: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } };
 
 (async () => {

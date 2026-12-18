@@ -971,6 +971,87 @@
     #periodSeg button { padding: 0 12px; min-height: 38px; font-size: 14px; }
     .tabbar a { font-size: 11px; white-space: nowrap; }
   }
+  /* ---------- Wrapped: a personal year in review as full-screen slides (owner's request, December 2026) ---------- */
+  .wbanner { display: flex; align-items: center; gap: 14px; padding: 12px 14px 12px 16px; border-radius: 18px; text-decoration: none; color: var(--text);
+    background: linear-gradient(110deg, rgba(184,242,92,.22), rgba(54,211,194,.16) 55%, rgba(152,135,239,.2)); border: 1px solid rgba(184,242,92,.35);
+    box-shadow: 0 10px 30px rgba(0,0,0,.25); backdrop-filter: blur(8px); max-width: 640px; }
+  .wbanner[hidden] { display: none; }
+  .wbanner:hover { color: var(--text); border-color: var(--lime); }
+  .wbanner .wgift { flex: none; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--lime); color: var(--bg); }
+  .wbanner .wgift svg, .wrapbtn svg { width: 22px; height: 22px; }
+  .wbanner .wt { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
+  .wbanner .wt b { font: 700 17px var(--display); }
+  .wbanner .wt small { color: var(--text-2); font-size: 13px; }
+  .wbanner .wgo { flex: none; font-weight: 700; color: var(--lime); font-size: 14px; white-space: nowrap; }
+  .wbanner .wx { flex: none; width: 32px; height: 32px; border-radius: 50%; border: 0; background: transparent; color: var(--muted); cursor: pointer; font-size: 15px; }
+  .wbanner .wx:hover { color: var(--text); background: rgba(255,255,255,.08); }
+  .wrapbtn { gap: 6px; }
+  .wrapbtn svg { width: 18px; height: 18px; }
+  body.wrapping { overflow: hidden; }
+  .wrapx { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; background: rgba(3,12,14,.92); backdrop-filter: blur(6px); }
+  .wcard { --wc: var(--lime); position: relative; width: min(440px, 100vw); height: min(820px, 100dvh); overflow: hidden; border-radius: 26px; user-select: none; -webkit-user-select: none;
+    background: radial-gradient(120% 70% at 85% 0%, color-mix(in srgb, var(--wc) 38%, transparent), transparent 60%),
+      radial-gradient(90% 60% at 0% 100%, color-mix(in srgb, var(--wc) 22%, transparent), transparent 65%), #071c20;
+    box-shadow: 0 30px 80px rgba(0,0,0,.5), inset 0 0 0 1px rgba(255,255,255,.07); transition: background .5s; cursor: pointer; touch-action: pan-y; }
+  @media (max-width: 480px), (max-height: 600px) { .wcard { border-radius: 0; width: 100vw; height: 100dvh; } }
+  .wbars { position: absolute; top: 12px; left: 14px; right: 14px; display: flex; gap: 4px; z-index: 3; }
+  .wbars i { flex: 1; height: 3px; border-radius: 3px; background: rgba(255,255,255,.22); overflow: hidden; }
+  .wbars i::after { content: ""; display: block; height: 100%; width: 0; background: #fff; }
+  .wbars i.done::after { width: 100%; }
+  .wbars i.on::after { animation: wfill var(--wdur, 7s) linear forwards; }
+  .wcard.paused .wbars i.on::after { animation-play-state: paused; }
+  .wbars.still i.on::after { animation: none; width: 100%; }
+  @keyframes wfill { to { width: 100%; } }
+  .wtop { position: absolute; top: 24px; left: 16px; right: 10px; display: flex; align-items: center; gap: 8px; z-index: 3; font-size: 13px; color: rgba(255,255,255,.75); }
+  .wtop b { font: 700 13px var(--display); color: #fff; letter-spacing: .02em; }
+  .wtop .grow { flex: 1; }
+  .wclose { width: 40px; height: 40px; border-radius: 50%; border: 0; background: rgba(0,0,0,.25); color: #fff; font-size: 17px; cursor: pointer; }
+  .wclose:hover { background: rgba(0,0,0,.45); }
+  .ws { position: absolute; inset: 0; padding: 86px 28px 36px; display: none; flex-direction: column; justify-content: center; gap: 14px; }
+  .ws.on { display: flex; }
+  .ws.on > * { animation: wup .55s cubic-bezier(.2,.8,.2,1) both; }
+  .ws.on > *:nth-child(2) { animation-delay: .12s; } .ws.on > *:nth-child(3) { animation-delay: .24s; } .ws.on > *:nth-child(4) { animation-delay: .36s; } .ws.on > *:nth-child(n+5) { animation-delay: .48s; }
+  @keyframes wup { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .ws.on > * { animation: none; } .wcard { transition: none; } }
+  .ws .wk { font: 700 13px var(--display); letter-spacing: .14em; text-transform: uppercase; color: var(--wc); }
+  .ws h2 { font-size: clamp(34px, 9vw, 44px); line-height: 1.02; letter-spacing: -.035em; }
+  .ws .wbig { font: 700 clamp(56px, 17vw, 84px) / .95 var(--display); letter-spacing: -.05em; color: #fff; }
+  .ws .wbig small { font-size: .38em; letter-spacing: -.02em; color: var(--wc); margin-left: 6px; }
+  .ws .wsub { margin: 0; font-size: 17px; color: var(--text-2); }
+  .ws .wsub b { color: #fff; }
+  .ws .wpic { width: 88px; height: 88px; border-radius: 24px; display: grid; place-items: center; background: rgba(0,0,0,.28); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--wc) 60%, transparent); }
+  .ws .wpic .wicon { width: 60px; height: 60px; margin: 0; object-fit: contain; }
+  .ws .pav.xl { width: 96px; height: 96px; }
+  .wlist { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
+  .wrow { display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-radius: 16px; background: rgba(0,0,0,.24); }
+  .wrow .wicon { width: 30px; height: 30px; margin: 0; object-fit: contain; flex: none; }
+  .wrow .wrk { flex: none; min-width: 38px; font: 700 18px var(--display); color: var(--wc); }
+  .wrow .wrk.r1 { color: var(--gold); } .wrow .wrk.r2 { color: var(--silver); } .wrow .wrk.r3 { color: var(--bronze); }
+  .wrow span { flex: 1; min-width: 0; line-height: 1.3; }
+  .wrow small { display: block; color: var(--muted); font-size: 13px; }
+  .wrow b.num { flex: none; color: #fff; }
+  .wtap { margin-top: 10px; font-size: 13px; color: rgba(255,255,255,.55); }
+  .wsum { padding: 18px; border-radius: 20px; background: rgba(0,0,0,.28); box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); display: grid; grid-template-columns: 1fr 1fr; gap: 14px 12px; }
+  .wsum .wfull { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; }
+  .wsum .wfull b { font: 700 22px var(--display); line-height: 1.1; }
+  .wsum .wfull small, .wsum div > small { display: block; color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; }
+  .wsum div > b { font: 700 18px var(--display); color: #fff; }
+  .wsum .pav { width: 52px; height: 52px; } .wsum .pav.boss .wicon { width: 36px; height: 36px; }
+  .wshare { display: flex; flex-wrap: wrap; gap: 8px; position: relative; z-index: 4; }
+  .wshare .btn { flex: 1 1 auto; min-height: 44px; }
+  .wshare .btn.wa { background: #25d366; border-color: #25d366; color: #062b14; font-weight: 700; }
+  .wshare .btn.wa:hover { background: #4ae181; }
+  .wshare .btn svg { width: 18px; height: 18px; }
+  .wpick { display: flex; flex-wrap: wrap; gap: 8px; position: relative; z-index: 4; }
+  .wpick a { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px 6px 6px; border-radius: 999px; background: rgba(0,0,0,.28); color: #fff; text-decoration: none; font-weight: 600; box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); }
+  .wpick a:hover { box-shadow: inset 0 0 0 1px var(--lime); }
+  .wpick .pav { width: 32px; height: 32px; font-size: 12px; } .wpick .pav.boss .wicon { width: 22px; height: 22px; }
+  .wnav { position: fixed; top: 50%; transform: translateY(-50%); width: 48px; height: 48px; border-radius: 50%; border: 1px solid rgba(255,255,255,.15); background: rgba(255,255,255,.06); color: #fff; font-size: 22px; cursor: pointer; z-index: 1001; }
+  .wnav:hover { background: rgba(255,255,255,.14); }
+  .wnav.l { left: calc(50% - 300px); } .wnav.r { right: calc(50% - 300px); }
+  .wnav[disabled] { opacity: .25; cursor: default; }
+  @media (max-width: 700px) { .wnav { display: none; } }
+  .wraplist { display: flex; flex-wrap: wrap; gap: 10px; }
 </style>
 </head>
 <body>
@@ -999,6 +1080,7 @@
 
 <section class="hero" id="comp" aria-labelledby="compTitle">
   <div class="wrap">
+    <a class="wbanner" id="wrapBanner" hidden></a>
     <div>
       <span class="pill" id="compPill"><i></i><span id="compPillText">Loading…</span></span>
       <h1 id="compTitle" style="margin-top:14px">Cape CC</h1>
@@ -1600,7 +1682,7 @@ function askMe() {
   setTimeout(() => { if (me) return; document.body.appendChild(box); requestAnimationFrame(() => box.classList.add("on")); }, 1200);
 }
 function meChanged() {
-  renderBoards(); renderCompetition(); renderPrefs(); renderTimeline(); renderMilestones(); renderDropOfMonth(); renderDryBoard(); renderLuckBoard();
+  renderWrapBanner(); renderBoards(); renderCompetition(); renderPrefs(); renderTimeline(); renderMilestones(); renderDropOfMonth(); renderDryBoard(); renderLuckBoard();
 }
 
 function metricOptions() {
@@ -2271,7 +2353,7 @@ const backLink = "<a class='back' href='#players'>‹ Players</a>";
 function routeOf() {
   let h = location.hash.slice(1);
   try { h = decodeURIComponent(h); } catch (e) {}
-  const m = h.match(/^(players|player|compare|archive)(?:\/(.*))?$/);
+  const m = h.match(/^(players|player|compare|archive|wrapped)(?:\/(.*))?$/);
   return m ? { page: m[1], args: (m[2] || "").split("/").filter(Boolean) } : null;
 }
 let lastRoute = "";
@@ -2279,6 +2361,9 @@ let routed = false;
 function route() {
   if (!H || !H.days.length) return;
   const first = !routed; routed = true;
+  wrapStop();
+  // closing a Wrapped goes back to where it was opened from
+  if (curHash !== location.hash) { if (/^#wrapped/.test(location.hash) && !/^#wrapped/.test(curHash)) wrapBack = curHash; curHash = location.hash; }
   const r = routeOf(), wasSub = document.body.classList.contains("sub");
   pageCharts.forEach(c => c.destroy()); pageCharts = [];
   const tab = !r ? (location.hash === "#timeline" ? "timeline" : "home") : r.page === "player" ? "players" : r.page;
@@ -2303,6 +2388,7 @@ function route() {
   if (r.page === "player") renderPlayerPage(r.args[0]);
   else if (r.page === "compare") renderComparePage(r.args[0], r.args[1]);
   else if (r.page === "players") renderPlayersPage();
+  else if (r.page === "wrapped") renderWrapped(r.args[0]);
   else renderArchivePage();
   // switching players on the compare page keeps the scroll position
   if (r.page !== lastRoute || r.page === "player") scrollTo(0, 0);
@@ -2347,7 +2433,7 @@ function renderPlayerPage(slug) {
   const others = H.players.filter(q => q !== p);
   let html = backLink + "<div class='phead'>" + pAvatar(p, undefined, "xl") + "<div class='grow'><h1>" + nameHtml(p) + "</h1>" +
     "<div class='meta'><span>" + esc(TYPE_LABEL[p.type] || "Main") + "</span>" + (first ? "<span>· tracked since " + esc(niceDate(first.date)) + "</span>" : "") + syncBadge(slug) + "</div></div>" +
-    "<div class='acts'><select id='pvCmp' aria-label='Compare with'><option value=''>Compare with…</option>" + others.map(q => "<option value='" + esc(q.slug) + "'>" + esc(q.name) + "</option>").join("") + "</select></div></div>";
+    "<div class='acts'>" + (wrapShown() && wrapSpan(slug, WRAP_YEAR) ? "<a class='btn slim wrapbtn' href='#wrapped/" + esc(slug) + "'>" + GIFT + WRAP_YEAR + " Wrapped</a>" : "") + "<select id='pvCmp' aria-label='Compare with'><option value=''>Compare with…</option>" + others.map(q => "<option value='" + esc(q.slug) + "'>" + esc(q.name) + "</option>").join("") + "</select></div></div>";
   if (!e) { host.innerHTML = html + "<p class='empty-note'>No hiscores data for this player yet.</p>"; wirePlayer(p); return; }
 
   const tot = pickRange(7);
@@ -3016,6 +3102,9 @@ function renderArchivePage() {
     ? "<div class='cabinet'>" + cab.map(x => "<a class='cab' href='#player/" + esc(x.p.slug) + "'><span class='nm'>" + nameHtml(x.p) + "</span><span class='cnt'>" +
         [["g1", "1"], ["g2", "2"], ["g3", "3"], ["gd", "◆"]].filter(([k]) => x.c[k]).map(([k, t]) => "<span class='medal'><i class='" + k + "'>" + t + "</i>×" + x.c[k] + "</span>").join("") + "</span></a>").join("") + "</div>"
     : "<p class='empty-note'>Still empty.</p>") + "</section>";
+  const wl = wrapShown() ? H.players.filter(q => wrapSpan(q.slug, WRAP_YEAR)) : [];
+  if (wl.length) html += "<section><div class='head' style='margin-bottom:14px'><div><h2 style='font-size:28px'>Wrapped " + WRAP_YEAR + "</h2></div></div><div class='wpick wraplist'>" +
+    wl.map(q => "<a href='#wrapped/" + esc(q.slug) + "' style='background:var(--surface)'>" + pAvatar(q, undefined, "sm") + esc(q.name) + "</a>").join("") + "</div></section>";
   html += "<section><div class='head' style='margin-bottom:14px'><div><h2 style='font-size:28px'>Month by month</h2></div></div><div class='months'>";
   if (!months.length) html += "<p class='empty-note'>Nothing here yet.</p>";
   months.forEach(m => {
@@ -3690,6 +3779,238 @@ function renderDropOfMonth() {
     hide(); cur = el; show(el); });
   document.addEventListener("focusout", hide);
 })();
+/* ---------- Wrapped: a personal year in review (owner's request, December 2026) ---------- */
+// #wrapped/<slug> opens full-screen slides like a story: XP and favourite skill, bosses, collection log and drops,
+// luck, the player's place in the clan and a title, then a summary card to share (phone share sheet, WhatsApp,
+// save as picture, copy link). Everything comes from history.json for that year only, so it stays the same afterwards.
+// The home page shows a banner in December and January; every player page has a "2026 Wrapped" button.
+const WRAP_YEAR = 2026, WRAP_HIDE = "clanWrapHide", WRAP_MS = 7000;
+const wrapSeason = () => { const t = todayNL(); return t >= WRAP_YEAR + "-12-01" && t <= (WRAP_YEAR + 1) + "-01-31"; };
+const wrapShown = () => todayNL() >= WRAP_YEAR + "-12-01";
+const GIFT = "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><rect x='3' y='8' width='18' height='4' rx='1'/><path d='M12 8v13M19 12v9H5v-9'/><path d='M7.5 8a2.5 2.5 0 010-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 010 5'/></svg>";
+const wrapSpan = (slug, year) => { const y0 = year + "-01-01", y1 = year + "-12-31";
+  const ds = H.days.filter(d => d.date >= y0 && d.date <= y1 && hasData(d, slug)); return ds.length ? { s: ds[0], e: ds[ds.length - 1], ds } : null; };
+const WRAP_M = {
+  xp: { get: (d, s) => xp(d, s, "Overall"), t: "XP gained", f: short },
+  kills: { get: (d, s) => sumAct(d, s, isBossKill), t: "Boss kills", f: fmt },
+  raids: { get: (d, s) => sumAct(d, s, isRaid), t: "Raids", f: fmt },
+  slots: { get: (d, s) => act(d, s, "Collections Logged"), t: "New log slots", f: fmt },
+  levels: { get: (d, s) => lv(d, s, "Overall"), t: "Levels gained", f: fmt },
+};
+const WRAP_TITLES = {
+  xp: ["The Grinder", "Nobody put in more hours. The XP bar never stood still."],
+  kills: ["The Boss Hunter", "If it had a health bar, you were there."],
+  slots: ["The Clogger", "Every slot counts, and you counted the most."],
+  raids: ["The Raider", "Purple dreams, one raid at a time."],
+  levels: ["The Leveller", "Level after level after level."],
+  lucky: ["The Lucky One", "The RNG gods smiled on you this year."],
+  dry: ["The Survivor", "Bone dry and still clicking. Respect."],
+  none: ["The Adventurer", "A quiet year on the hiscores. Next year is yours."],
+};
+function wrapData(slug, year) {
+  const p = H.players.find(q => q.slug === slug), sp = p && wrapSpan(slug, year); if (!sp) return null;
+  const { s, e, ds } = sp, gain = (get, q, r) => r ? get(r.e, q) - get(r.s, q) : 0;
+  const spans = H.players.map(q => [q.slug, wrapSpan(q.slug, year)]).filter(x => x[1]);
+  const ranks = {};
+  Object.entries(WRAP_M).forEach(([k, m]) => {
+    const rows = spans.map(([q, r]) => [q, gain(m.get, q, r)]).filter(x => x[1] > 0), v = gain(m.get, slug, sp);
+    ranks[k] = { v, rank: v > 0 ? 1 + rows.filter(x => x[1] > v).length : null, of: rows.length };
+  });
+  const skills = Object.keys(pd(e, slug).xp || {}).filter(n => n !== "Overall").map(n => ({ n, g: xp(e, slug, n) - xp(s, slug, n), lv: lv(e, slug, n), from: lv(s, slug, n) }));
+  const topSkill = skills.filter(k => k.g > 0).sort((a, b) => b.g - a.g)[0] || null;
+  const new99 = skills.filter(k => k.lv >= 99 && k.from < 99).map(k => k.n);
+  let bigDay = null;
+  for (let i = 1; i < ds.length; i++) if (daysBetween(ds[i - 1].date, ds[i].date) === 1) {
+    const v = WRAP_M.xp.get(ds[i], slug) - WRAP_M.xp.get(ds[i - 1], slug); if (v > 0 && (!bigDay || v > bigDay.v)) bigDay = { v, date: ds[i].date }; }
+  const bosses = Object.keys(pd(e, slug).act || {}).filter(isBoss).map(n => ({ n, g: act(e, slug, n) - act(s, slug, n), kc: act(e, slug, n) })).filter(b => b.kc > 0);
+  const topBoss = bosses.filter(b => b.g > 0).sort((a, b) => b.g - a.g)[0] || null, mostKc = bosses.slice().sort((a, b) => b.kc - a.kc)[0] || null;
+  const drops = (H.drops || []).filter(d => d.p === slug && String(d.d).startsWith(year + "-"));
+  const rarest = drops.filter(d => d.n).sort((a, b) => b.n - a.n)[0] || null, richest = drops.filter(d => d.gp).sort((a, b) => b.gp - a.gp)[0] || null;
+  const dropGp = drops.reduce((t, d) => t + (d.gp || 0) * (d.q || 1), 0);
+  const pets = petLog(slug), newPets = (pets || []).filter(x => String(x.date || "").startsWith(year + "-"));
+  const luck = (luckList(slug) || [])[0] || null, dry = (dryList(slug) || [])[0] || null;
+  const comps = allComps().filter(c => compMonth(c).startsWith(year + "-")).map(c => { const pl = placed(compStandings(c).rows).find(x => x.p.slug === slug);
+    return pl && pl.place <= 3 ? { c, place: pl.place, v: pl.v, live: compStatus(c) !== "done" } : null; }).filter(Boolean);
+  const dotm = [];
+  [...new Set((H.drops || []).map(d => String(d.d).slice(0, 7)))].filter(m => m.startsWith(year + "-")).sort().forEach(m => { const l = dropsIn(m);
+    const r = dropBest(l, "n")[0], v = dropBest(l, "gp")[0];
+    if (r && r.p === slug) dotm.push({ m, kind: "Rarest drop", d: r }); if (v && v.p === slug) dotm.push({ m, kind: "Most valuable drop", d: v }); });
+  // a title: the board where the player ranks best (a 1st place wins), else luck, else their best rank
+  const cand = ["xp", "kills", "slots", "raids", "levels"].filter(k => ranks[k].rank).sort((a, b) => ranks[a].rank - ranks[b].rank);
+  let title = cand.length && ranks[cand[0]].rank === 1 ? cand[0] : luck && luck.luck >= 0.9 ? "lucky" : dry && dry.x >= 2 ? "dry" : cand[0] || "none";
+  return { p, year, s, e, from: s.date, to: e.date, ranks, topSkill, new99, bigDay, topBoss, mostKc, drops, rarest, richest, dropGp,
+    pets, newPets, luck, dry, comps, dotm, title, total: lv(e, slug, "Overall"), slots: act(e, slug, "Collections Logged") };
+}
+const ordinal = n => n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th");
+const rankTxt = r => r && r.rank ? "#" + r.rank + " of " + r.of + " in the clan" : "";
+function wrapSlides(W) {
+  const p = W.p, R = W.ranks, out = [];
+  const sl = (c, html) => out.push({ c, html });
+  const row = (lead, main, sub, val) => "<div class='wrow'>" + lead + "<span>" + main + (sub ? "<small>" + sub + "</small>" : "") + "</span>" + (val ? "<b class='num'>" + val + "</b>" : "") + "</div>";
+  const period = niceDate(W.from) + " – " + niceDate(W.to);
+  const partYear = W.from > W.year + "-01-01";
+  sl("var(--lime)", pAvatar(p, W.e, "xl") + "<div class='wk'>" + esc(H.clan || "Cape CC") + " Wrapped " + W.year + "</div><h2>" + esc(p.name) + ",<br>this was your " + W.year + ".</h2>" +
+    "<p class='wsub'>" + (partYear ? "Counted from the day tracking started: <b>" + esc(period) + "</b>." : "<b>" + esc(period) + "</b>.") + "</p><p class='wtap'>Tap to continue ›</p>");
+  if (R.xp.v > 0) sl("var(--teal)", "<div class='wk'>Experience</div><div class='wbig num'>+" + short(R.xp.v) + "<small>XP</small></div><p class='wsub'>" + (R.xp.rank ? "That puts you <b>" + ordinal(R.xp.rank) + " of " + R.xp.of + "</b> in the clan." : "") + "</p><div class='wlist'>" +
+    (W.topSkill ? row(topicIcon(W.topSkill.n, "md"), "Favourite skill: <b>" + esc(W.topSkill.n) + "</b>", "now level " + W.topSkill.lv, "+" + short(W.topSkill.g)) : "") +
+    (W.bigDay ? row(topicIcon("Overall", "md"), "Biggest day", esc(niceDate(W.bigDay.date)), "+" + short(W.bigDay.v)) : "") +
+    (R.levels.v > 0 ? row(topicIcon("Overall", "md"), "Levels gained", "total level " + fmt(W.total), "+" + fmt(R.levels.v)) : "") +
+    (W.new99.length ? row(topicIcon(W.new99[0], "md"), "New 99" + (W.new99.length > 1 ? "s" : ""), esc(listText(W.new99)), "") : "") + "</div>");
+  const b = W.topBoss || W.mostKc;
+  if (b) sl("#e76624", "<div class='wpic'>" + topicIcon(b.n, "md") + "</div><div class='wk'>Bossing</div>" + (W.topBoss
+      ? "<div class='wbig num'>+" + fmt(b.g) + "<small>kills</small></div><p class='wsub'>at <b>" + esc(b.n) + "</b>, your favourite boss this year (" + fmt(b.kc) + " kc).</p>"
+      : "<h2>" + esc(b.n) + "</h2><p class='wsub'>Still your most-killed boss, at <b>" + fmt(b.kc) + "</b> kills.</p>") + "<div class='wlist'>" +
+    (R.kills.v > 0 ? row("<span class='wrk'>⚔</span>", "Boss kills", rankTxt(R.kills), "+" + fmt(R.kills.v)) : "") +
+    (R.raids.v > 0 ? row("<span class='wrk'>◈</span>", "Raids", rankTxt(R.raids), "+" + fmt(R.raids.v)) : "") + "</div>");
+  if (R.slots.v > 0 || W.rarest || W.richest) sl("#5fb7f0", "<div class='wk'>Collection log</div>" + (R.slots.v > 0
+      ? "<div class='wbig num'>+" + fmt(R.slots.v) + "<small>slots</small></div><p class='wsub'>Your log now holds <b>" + fmt(W.slots) + "</b> items." + (R.slots.rank ? " " + ordinal(R.slots.rank) + " of " + R.slots.of + " in the clan." : "") + "</p>"
+      : "<h2>Drops worth remembering</h2>") + "<div class='wlist'>" +
+    (W.rarest ? row(wikiIcon(W.rarest.id, "md"), "Rarest drop: <b>" + esc(itemName(W.rarest.id)) + "</b>", esc(niceDate(W.rarest.d)) + (W.rarest.src ? " · " + esc(W.rarest.src) : ""), "1/" + fmt(W.rarest.n)) : "") +
+    (W.richest && W.richest !== W.rarest ? row(wikiIcon(W.richest.id, "md"), "Most valuable: <b>" + esc(itemName(W.richest.id)) + "</b>", esc(niceDate(W.richest.d)), gpShort(W.richest.gp) + " gp") : "") +
+    (W.drops.length ? row("<span class='wrk'>◆</span>", W.drops.length + " tracked drop" + (W.drops.length > 1 ? "s" : ""), W.dropGp ? "worth " + gpShort(W.dropGp) + " gp together" : "", "") : "") + "</div>");
+  if (W.newPets.length) sl("var(--gold)", "<div class='wpic'>" + wikiIcon(W.newPets[0].id, "md") + "</div><div class='wk'>Pets</div><h2>" + (W.newPets.length > 1 ? W.newPets.length + " new pets!" : "A new pet!") + "</h2>" +
+    "<p class='wsub'><b>" + esc(listText(W.newPets.map(x => x.name))) + "</b> joined you this year. " + (W.pets ? "Your pet log: " + W.pets.length + " of " + PET_TOTAL + "." : "") + "</p>");
+  if (W.luck || W.dry) sl("#0aac23", "<div class='wk'>Luck</div><h2>" + (W.luck && (!W.dry || W.luck.luck >= 0.75) ? "The RNG was on your side." : "Not every roll went your way.") + "</h2><div class='wlist'>" +
+    (W.luck ? row(itemImg(W.luck.item, "md"), "Luckiest: <b>" + esc(anyLabel(W.luck.item)) + "</b>", "luckier than " + luckPct(W.luck.luck) + " of players with your kc", W.luck.ratio.toFixed(1) + "×") : "") +
+    (W.dry ? row(itemImg(W.dry.item, "md"), "Driest: <b>" + esc(W.dry.item) + "</b>", "drier than " + dryPct(W.dry.pct) + " · " + esc(W.dry.label), dryX(W.dry.x)) : "") +
+    "</div><p class='wtap'>Lucky: times the expected number of drops. Dry: times the drop rate without it.</p>");
+  const rk = ["xp", "kills", "raids", "slots", "levels"].filter(k => R[k].rank).sort((a, c) => R[a].rank - R[c].rank);
+  if (rk.length || W.comps.length || W.dotm.length) sl("var(--gold)", "<div class='wk'>In the clan</div><h2>How you stacked up</h2><div class='wlist'>" +
+    rk.map(k => row("<span class='wrk" + (R[k].rank <= 3 ? " r" + R[k].rank : "") + "'>#" + R[k].rank + "</span>", esc(WRAP_M[k].t), "of " + R[k].of + " members", (k === "xp" ? "+" + short(R[k].v) : "+" + fmt(R[k].v)))).join("") +
+    W.comps.map(x => row("<span class='wrk r" + x.place + "'>" + ordinal(x.place) + "</span>", esc(x.c.name || "Competition"), esc(monthName(compMonth(x.c))) + (x.live ? " · still running" : ""), "+" + short(x.v))).join("") +
+    W.dotm.map(x => row("<span class='wrk r1'>◆</span>", esc(x.kind) + " of " + esc(MONTHS[Number(x.m.slice(5, 7)) - 1]), esc(itemName(x.d.id)), "")).join("") + "</div>");
+  const T = WRAP_TITLES[W.title];
+  sl("#9887ef", "<div class='wk'>Your " + W.year + " title</div><h2 style='font-size:clamp(44px,12vw,60px)'>" + T[0] + "</h2><p class='wsub'>" + T[1] + "</p>");
+  sl("var(--lime)", wrapSummary(W) + "<div class='wshare'>" + (navigator.share ? "<button type='button' class='btn primary' data-ws='share'>Share</button>" : "") +
+    "<button type='button' class='btn wa' data-ws='wa'>WhatsApp</button><button type='button' class='btn' data-ws='save'>Save picture</button><button type='button' class='btn' data-ws='copy'>Copy link</button></div>");
+  return out;
+}
+function wrapFacts(W) {
+  const R = W.ranks, f = [];
+  if (R.xp.v > 0) f.push(["XP gained", "+" + short(R.xp.v)]);
+  if (W.topSkill) f.push(["Top skill", W.topSkill.n]);
+  if (R.kills.v > 0) f.push(["Boss kills", "+" + fmt(R.kills.v)]);
+  if (W.topBoss || W.mostKc) f.push(["Top boss", (W.topBoss || W.mostKc).n]);
+  if (R.slots.v > 0) f.push(["New log slots", "+" + fmt(R.slots.v)]);
+  if (W.rarest) f.push(["Rarest drop", itemName(W.rarest.id)]);
+  if (R.raids.v > 0) f.push(["Raids", "+" + fmt(R.raids.v)]);
+  if (f.length < 6) f.push(["Total level", fmt(W.total)]);
+  return f.slice(0, 6);
+}
+function wrapSummary(W) {
+  return "<div class='wk'>Wrapped " + W.year + "</div><div class='wsum'><div class='wfull'>" + pAvatar(W.p, W.e) + "<div><small>" + esc(H.clan || "Cape CC") + "</small><b>" + esc(W.p.name) + "</b><small style='text-transform:none;letter-spacing:0;color:var(--lime);font-size:14px;font-weight:600'>" + WRAP_TITLES[W.title][0] + "</small></div></div>" +
+    wrapFacts(W).map(([t, v]) => "<div><small>" + esc(t) + "</small><b>" + esc(v) + "</b></div>").join("") + "</div>";
+}
+// The summary as a picture (1080×1350, text only: Wiki images can't be drawn on a canvas that is saved).
+async function wrapImage(W) {
+  try { await Promise.all([document.fonts.load("700 80px 'Space Grotesk'"), document.fonts.load("500 30px Inter")]); } catch (e) {}
+  const c = document.createElement("canvas"); c.width = 1080; c.height = 1350;
+  const x = c.getContext("2d"), lime = "#b8f25c", D = "'Space Grotesk', Inter, system-ui, sans-serif", I = "Inter, system-ui, sans-serif";
+  x.fillStyle = "#071c20"; x.fillRect(0, 0, 1080, 1350);
+  let g = x.createRadialGradient(950, 0, 0, 950, 0, 900); g.addColorStop(0, "rgba(184,242,92,.35)"); g.addColorStop(1, "rgba(184,242,92,0)"); x.fillStyle = g; x.fillRect(0, 0, 1080, 1350);
+  g = x.createRadialGradient(0, 1350, 0, 0, 1350, 800); g.addColorStop(0, "rgba(152,135,239,.32)"); g.addColorStop(1, "rgba(152,135,239,0)"); x.fillStyle = g; x.fillRect(0, 0, 1080, 1350);
+  const fit = (t, max, font, size) => { let s = size; do { x.font = font.replace("#", s); s -= 2; } while (x.measureText(t).width > max && s > 20); return t; };
+  x.fillStyle = lime; x.font = "700 34px " + D; x.fillText((H.clan || "Cape CC").toUpperCase() + "  ·  WRAPPED " + W.year, 80, 130);
+  x.fillStyle = "#ffffff"; fit(W.p.name, 920, "700 #px " + D, 110); x.fillText(W.p.name, 80, 260);
+  x.fillStyle = lime; fit(WRAP_TITLES[W.title][0], 920, "700 #px " + D, 64); x.fillText(WRAP_TITLES[W.title][0], 80, 350);
+  x.fillStyle = "#c9dedb"; x.font = "400 30px " + I; x.fillText(niceDate(W.from) + " – " + niceDate(W.to) + " " + W.year, 80, 405);
+  wrapFacts(W).forEach(([t, v], i) => { const cx = 80 + (i % 2) * 470, cy = 500 + Math.floor(i / 2) * 230;
+    x.fillStyle = "rgba(0,0,0,.28)"; x.beginPath(); (x.roundRect ? x.roundRect(cx, cy, 450, 200, 28) : x.rect(cx, cy, 450, 200)); x.fill();
+    x.fillStyle = "#9db8b5"; x.font = "600 26px " + I; x.fillText(t.toUpperCase(), cx + 34, cy + 66);
+    x.fillStyle = "#ffffff"; fit(v, 390, "700 #px " + D, 58); x.fillText(v, cx + 34, cy + 146); });
+  x.fillStyle = "#9db8b5"; x.font = "500 28px " + I; x.fillText(location.host || "cape-cc.github.io", 80, 1270);
+  return new Promise(r => c.toBlob(r, "image/png"));
+}
+let wrapState = null;
+function wrapStop() {
+  if (!wrapState) return;
+  removeEventListener("keydown", wrapState.key); document.removeEventListener("visibilitychange", wrapState.vis);
+  document.body.classList.remove("wrapping"); wrapState = null;
+}
+let wrapBack = "", curHash = "";
+function renderWrapped(slug) {
+  const host = $("pageIn");
+  document.body.classList.add("wrapping");
+  const close = () => { location.hash = wrapBack || (slug ? "#player/" + slug : "#"); };
+  const W = slug && wrapData(slug, WRAP_YEAR);
+  const shell = (inner, n, c) => "<div class='wrapx' role='dialog' aria-modal='true' aria-label='Wrapped " + WRAP_YEAR + "'>" +
+    "<button type='button' class='wnav l' aria-label='Previous'>‹</button><div class='wcard' style='--wc:" + c + "'><div class='wbars" + (reducedMotion() ? " still" : "") + "' style='--wdur:" + WRAP_MS + "ms'>" + "<i></i>".repeat(n) + "</div>" +
+    "<div class='wtop'><b>" + esc(H.clan || "Cape CC") + "</b><span>Wrapped " + WRAP_YEAR + "</span><span class='grow'></span><button type='button' class='wclose' aria-label='Close'>✕</button></div>" + inner + "</div>" +
+    "<button type='button' class='wnav r' aria-label='Next'>›</button></div>";
+  if (!W) {
+    document.title = "Wrapped " + WRAP_YEAR + " · " + (H.clan || "Cape CC");
+    const list = H.players.filter(q => wrapSpan(q.slug, WRAP_YEAR));
+    host.innerHTML = shell("<section class='ws on'><div class='wk'>Wrapped " + WRAP_YEAR + "</div><h2>" + (slug ? "No " + WRAP_YEAR + " stats for this player." : "Whose year do you want to see?") + "</h2>" +
+      "<div class='wpick'>" + list.map(q => "<a href='#wrapped/" + esc(q.slug) + "'>" + pAvatar(q, undefined, "sm") + esc(q.name) + "</a>").join("") + "</div></section>", 1, "var(--lime)");
+    host.querySelector(".wbars i").className = "done";
+    wrapState = { key: ev => { if (ev.key === "Escape") close(); }, vis: () => {} };
+    addEventListener("keydown", wrapState.key);
+    host.querySelector(".wclose").addEventListener("click", close);
+    host.querySelectorAll(".wnav").forEach(b => b.disabled = true);
+    return;
+  }
+  document.title = W.p.name + "'s Wrapped " + WRAP_YEAR + " · " + (H.clan || "Cape CC");
+  const slides = wrapSlides(W);
+  host.innerHTML = shell(slides.map(s => "<section class='ws'>" + s.html + "</section>").join(""), slides.length, slides[0].c);
+  const card = host.querySelector(".wcard"), secs = [...card.querySelectorAll(".ws")], bars = [...card.querySelectorAll(".wbars i")];
+  const [prevB, nextB] = host.querySelectorAll(".wnav");
+  let i = -1, blob = null;
+  const url = location.origin + location.pathname + "#wrapped/" + encodeURIComponent(slug);
+  const text = W.p.name + "'s " + WRAP_YEAR + " on " + (H.clan || "Cape CC") + ": " + WRAP_TITLES[W.title][0] + ". See yours:";
+  const go = n => {
+    n = Math.max(0, Math.min(slides.length - 1, n)); if (n === i) return; i = n;
+    secs.forEach((s, k) => s.classList.toggle("on", k === i));
+    bars.forEach((b, k) => { b.className = k < i ? "done" : ""; });
+    void card.offsetWidth;
+    bars[i].className = i === slides.length - 1 || reducedMotion() ? "done" : "on";
+    card.style.setProperty("--wc", slides[i].c);
+    prevB.disabled = i === 0; nextB.disabled = i === slides.length - 1;
+    if (i === slides.length - 1 && !blob) wrapImage(W).then(b => { blob = b; });
+  };
+  bars.forEach(b => b.addEventListener("animationend", () => { if (b.classList.contains("on")) go(i + 1); }));
+  let downX = null, downT = 0;
+  card.addEventListener("pointerdown", ev => { if (ev.target.closest("button, a")) return; downX = ev.clientX; downT = Date.now(); card.classList.add("paused"); });
+  const up = ev => { card.classList.remove("paused"); if (downX == null) return;
+    const dx = ev.clientX - downX, held = Date.now() - downT; downX = null;
+    if (Math.abs(dx) > 50) return go(i + (dx < 0 ? 1 : -1));
+    if (held > 400) return;  // holding pauses, like a story
+    const r = card.getBoundingClientRect(); go(i + (ev.clientX - r.left < r.width * 0.33 ? -1 : 1)); };
+  card.addEventListener("pointerup", up); card.addEventListener("pointercancel", () => { downX = null; card.classList.remove("paused"); });
+  prevB.addEventListener("click", () => go(i - 1)); nextB.addEventListener("click", () => go(i + 1));
+  card.querySelector(".wclose").addEventListener("click", close);
+  const file = () => new File([blob], "wrapped-" + WRAP_YEAR + "-" + slug + ".png", { type: "image/png" });
+  card.querySelectorAll("[data-ws]").forEach(btn => btn.addEventListener("click", async () => {
+    const k = btn.dataset.ws;
+    if (k === "share") {
+      // the picture goes with it where the phone allows (it is made when the last slide opens, so the tap stays a tap)
+      try { if (blob && navigator.canShare && navigator.canShare({ files: [file()] })) await navigator.share({ files: [file()], title: "Wrapped " + WRAP_YEAR, text: text + " " + url });
+        else await navigator.share({ title: "Wrapped " + WRAP_YEAR, text, url }); } catch (e) {}
+    } else if (k === "wa") window.open("https://wa.me/?text=" + encodeURIComponent(text + " " + url), "_blank", "noopener");
+    else if (k === "save") { const b = blob || await wrapImage(W); blob = b; const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "wrapped-" + WRAP_YEAR + "-" + slug + ".png";
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
+    else if (k === "copy") { try { await navigator.clipboard.writeText(url); btn.textContent = "Copied!"; } catch (e) { prompt("Copy this link:", url); } setTimeout(() => btn.textContent = "Copy link", 1800); }
+  }));
+  wrapState = {
+    key: ev => { if (ev.key === "Escape") close(); else if (ev.key === "ArrowRight" || ev.key === " ") { ev.preventDefault(); go(i + 1); } else if (ev.key === "ArrowLeft") go(i - 1); },
+    vis: () => card.classList.toggle("paused", document.hidden),
+  };
+  addEventListener("keydown", wrapState.key); document.addEventListener("visibilitychange", wrapState.vis);
+  go(0);
+}
+// The banner on the home page (December and January): straight to your own Wrapped when "I am" is set, else the picker.
+function renderWrapBanner() {
+  const el = $("wrapBanner"); if (!el) return;
+  let hide = false; try { hide = localStorage.getItem(WRAP_HIDE) === String(WRAP_YEAR); } catch (e) {}
+  const mine = me && wrapSpan(me, WRAP_YEAR);
+  el.hidden = hide || !wrapSeason() || !H.players.some(q => wrapSpan(q.slug, WRAP_YEAR));
+  if (el.hidden) return;
+  el.href = "#wrapped" + (mine ? "/" + me : "");
+  el.innerHTML = "<span class='wgift'>" + GIFT + "</span><span class='wt'><b>" + (mine ? "Your " + WRAP_YEAR + " Wrapped is here" : "Wrapped " + WRAP_YEAR + " is here") + "</b><small>" +
+    (mine ? "Your year on " + esc(H.clan || "Cape CC") + " in a few slides." : "Pick a member and relive their year.") + "</small></span><span class='wgo'>Open ›</span>" +
+    "<button type='button' class='wx' aria-label='Hide' title='Hide'>✕</button>";
+  el.querySelector(".wx").addEventListener("click", ev => { ev.preventDefault(); ev.stopPropagation(); try { localStorage.setItem(WRAP_HIDE, String(WRAP_YEAR)); } catch (e) {} el.hidden = true; });
+}
+
 fetch("data/history.json", { cache: "no-cache" }).then(r => r.json()).then(h => {
   H = h;
   if (h.clan) { $("clanName").textContent = h.clan; document.title = h.clan + " leaderboards"; }
@@ -3708,7 +4029,7 @@ fetch("data/history.json", { cache: "no-cache" }).then(r => r.json()).then(h => 
   document.addEventListener("keydown", ev => { if (ev.key === "Escape" && !$("prefs").hidden) { openPrefs(false); $("prefsBtn").focus(); } });
   document.addEventListener("click", ev => { if (ev.target.isConnected && !$("prefs").hidden && !$("prefs").contains(ev.target) && !ev.target.closest("#prefsBtn")) openPrefs(false); });
   periodButtons();
-  renderBoards(); renderDryBoard(); renderLuckBoard(); renderTimeline(); renderMilestones(); renderClanProgress(); renderDropOfMonth();
+  renderBoards(); renderDryBoard(); renderLuckBoard(); renderTimeline(); renderMilestones(); renderClanProgress(); renderDropOfMonth(); renderWrapBanner();
   // the pages use the current competition, so they open once competition.json is in
   renderCompetition().then(() => { checkSeen(); addEventListener("hashchange", route); route(); askMe(); });
 }).catch(e => { ["compPill", "stage", "boards"].forEach(id => { if ($(id)) $(id).style.display = "none"; }); $("compLead").textContent = "The stats couldn't load right now. Try again in a minute."; console.error(e); });
